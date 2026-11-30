@@ -200,9 +200,9 @@ const VIBES=[
   ['Phonk drift','Tuned cowbell tune, fuzz sub, dark stabs, hard 808 drums',{set:12,key:6,bpm:128,kit:'808',swing:0,space:.4},'phonk',true,['bass'],
     {a2snd:'vblip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'fuzz',bpat:'grid',asnd:'vblip',apat:'up:3',arate:'16',aoct:1,aacc:'acc',lead:'cowbell',lenv:'pluck',ldt:'8d',ldly:.3,ltone:.9,lrep:'16',srhy:'off',arr:'fall',lin:'dip',pre:4,fill:'8',bvar:'4',pump:.55,rvb:'room',dlyt:'slap',tex:'tape',texv:.3,
      grid:GD({k:[0,3,8,11],s:[4,12],c:[4,12],h:H8,o:[14],p:[2,6,10],b:{0:1,3:1,8:1,11:3}}),gridB:GD({k:[0,3,8,10,11],s:[4,12,15],c:[4,12],h:[0,2,4,6,8,10,12,13,14],o:[6,14],p:[2,6,10],b:{0:1,3:1,8:1,10:2,11:3}})}],
-  ['Afro dusk','Warm afro house: FM piano, kalimba, a soft plucked tune, rubber bass, rolling percussion',{set:4,key:9,bpm:118,kit:'house',swing:.1,space:.6},'afro',true,['bass','arp'],
-    {a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'normal',achance:'85',bpre:'rubber',bpat:'grid',asnd:'kalimba',apat:'conv',arate:'16',aoct:1,aacc:'acc',lead:'softp',lenv:'own',ldt:'8d',ldly:.45,ltone:.85,vib:.1,vdel:.4,srhy:'tres',arr:'curve',lin:'swell',pre:8,fill:'off',bvar:'4',pump:.45,rvb:'plate',dlyt:'ping',tex:'off',
-     grid:GD({k:[0,4,8,12],c:[4,12],h:OFF,o:[6,14],p:[3,6,10,13],b:{0:1,3:1,6:2,10:1,13:3}}),gridB:GD({k:[0,4,8,12],c:[4,12],s:[15],h:OFF,o:[6,14],p:[1,3,6,9,10,13],b:{0:1,3:1,6:2,10:1,11:2,13:3}})}]
+  ['Eerie 84','Slow analog arpeggio over dark pads, a pulsing bass, a heartbeat kick, tape hiss',{set:3,key:4,bpm:84,kit:'808',swing:0,space:.7},'juno',true,['bass','arp'],
+    {a2snd:'soft',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'85',bpre:'roll',bpat:'pulse',asnd:'saw',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'gsaw',lenv:'swell',lglide:.35,ldt:'8d',ldly:.45,ltone:.6,vib:.2,vdel:.6,bcut:.3,bres:.3,bsc:.4,srhy:'fbreath',arr:'sfan',lin:'swell',pre:16,fill:'off',bvar:'4',pump:.25,rvb:'hall',dlyt:'tape',tex:'tape',texv:.35,
+     grid:GD({k:[0,8],p:[12],h:[4,12]}),gridB:GD({k:[0,8,10],p:[6,12],h:[4,12],o:[14]})}]
 ];
 /* install as an app: Android/desktop Chrome offers a real install prompt; iPhone needs Share > Add to Home Screen */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if($('#pick').classList.contains('open')&&$('#pbox .vibes'))quickStart()});

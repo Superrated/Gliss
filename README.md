@@ -56,7 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
-- **0.941** — Hyper bounce replaced by **Afro dusk** (warm afro house: FM piano, kalimba, soft pluck lead, rubber bass).
+- **0.941** — Hyper bounce replaced by **Eerie 84**: a slow analog arpeggio over dark pads, pulsing bass, a heartbeat kick and tape hiss, like an 80s mystery score.
 - **0.940** — Guide: a new page "Your own sample" and the SMP row on the Beat page. Both tours mention the sample slot (the long tour has 37 steps).
 - **0.939** — **Sample slot**: one short sound of your own on a new SMP row in the beat grid. Record from the microphone or load a file; trim the start and end and tune it ±12 semitones. Kept small on purpose (mono, 11 kHz, 8-bit, at most 1.5 seconds), stored on the device.
 - **0.938** — Two new vibes: **Phonk drift** (cowbell tune, fuzz sub) and **Hyper bounce** (zap lead, donk bass). Arp 2 gets the four new arp sounds. The MIDI file now carries recorded Mutes (channel volume) and Energy (brightness on the chords). A guide page lists the newer sounds.
