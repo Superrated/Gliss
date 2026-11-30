@@ -1,6 +1,6 @@
 # Gliss
 
-> **ui branch:** a fresh redesign in progress (experimental beta 0.895 · UI). The Jam page shows eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More); a new **Glide** tab shows how one chord flows into the next as a picture; touching the glide view adds vibrato (left-right) and tremolo (up-down); Sound has Vibrato and Tremolo settings. The parked version is on the `parked-0.894` branch and on `main`.
+> **ui branch:** a fresh redesign in progress (experimental beta 0.896 · UI). The Jam page shows eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More); a new **Glide** tab shows how one chord flows into the next as a picture; touching the glide view adds vibrato (left-right) and tremolo (up-down); Sound has Vibrato and Tremolo settings. **Rec lead** (next to the glide view) is a simple lead looper: tap to record from the next bar, tap again to close the loop; while it plays, tap to overdub (what you play replaces that part), hold to delete. The parked version is on the `parked-0.894` branch and on `main`.
 
 
 A live-playable synth for gliding chords, by Superrated. Currently an experimental beta.

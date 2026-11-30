@@ -102,7 +102,7 @@ header{display:flex;align-items:center;gap:10px;flex:none}
 #play{min-width:96px;height:42px;font-size:15px;font-weight:800;border-radius:21px;flex:none;letter-spacing:.02em}
 #play.on{box-shadow:0 0 18px rgba(255,179,71,.5)}
 #play.stop{background:linear-gradient(180deg,#2a2f55,#1d2140);border-color:#4a5190;color:var(--text)}
-.scoperow{display:flex;gap:6px;flex:1.5 1 0;min-height:44px;max-height:200px}.hs{display:flex;gap:6px;flex:none}.hs .chip{height:auto!important;width:66px;border-radius:14px;font-size:13px}
+.scoperow{display:flex;gap:6px;flex:1.5 1 0;min-height:44px;max-height:200px}.hs{display:flex;gap:6px;flex:none}#hook{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}#hook b{font-size:13px}#hook small{font-size:9.5px;font-weight:600;opacity:.75;white-space:nowrap}#hook::before{content:'';position:absolute;left:0;bottom:0;height:4px;width:calc(var(--hp,0)*100%);background:currentColor;opacity:.5}#hook.recl{background:#c8354a;border-color:#ff5b6e;color:#fff;box-shadow:0 0 16px rgba(255,80,100,.45)}#hook.arm{animation:labblink .9s steps(2) infinite}.hs .chip{height:auto!important;width:66px;border-radius:14px;font-size:13px}
 .scope{position:relative;flex:1 1 auto;min-width:0;border-radius:16px;background:linear-gradient(180deg,#1c2040,#12142a);border:1px solid #232849;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .now{position:absolute;left:14px;top:9px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.01em;line-height:1;text-shadow:0 1px 8px var(--ink)}
@@ -238,14 +238,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.895 · UI</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.896 · UI</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
   </header>
   <div class="pages">
     <section class="pg" id="pg-jam">
-      <div class="scoperow"><div class="scope"><canvas id="cv"></canvas><div class="now" id="now"></div><div class="next" id="next"></div></div><div class="hs"><button class="chip" id="hook" aria-label="Hook: keep two bars of lead and repeat them">Hook</button></div></div>
+      <div class="scoperow"><div class="scope"><canvas id="cv"></canvas><div class="now" id="now"></div><div class="next" id="next"></div></div><div class="hs"><button class="chip" id="hook" aria-label="Lead loop: tap to record, tap to overdub, hold to delete">Rec lead</button></div></div>
       <div class="row" id="looprow"><button class="chip" id="setbtn" style="height:32px" aria-label="Change chord set"></button><canvas id="tl"></canvas><button class="chip" id="lbars" style="height:32px" aria-label="Loop length"></button><button class="chip" id="lab" style="height:32px;padding:0 9px" aria-label="Switch between loop A and loop B; hold for a chain like A A B A" hidden></button><button class="chip" id="undo" style="height:32px;padding:0 10px" aria-label="Undo last loop change" hidden>↶</button><button class="chip" id="loop" style="height:32px">Loop</button></div>
       <div class="bends" id="bends"></div>
       <div class="pads" id="pads"></div>
@@ -619,7 +619,7 @@ const lineLevel=i=>(!on('low')||i>=4||i===upRank()[0]?1:0)*duckF[i];
 function leadRoom(m,t){if(!ctx||!LN[0]||!LN[0].nodes)return;const up=[0,1,2,3],top=up.reduce((a,b)=>LN[b].midi>LN[a].midi?b:a,0);
   for(let i=0;i<6;i++){let f=1;if(m!=null&&i<4){const d=Math.abs(LN[i].midi-m),pc=Math.min(d%12,12-d%12);if(i===top)f=.7;if((pc===1||pc===2)&&d<=14)f=.35}duckF[i]=f}
   applyVary(t)}
-const leadBusy=()=>leadM!=null||hook.st==='play'||hook.st==='cap2';
+const leadBusy=()=>leadM!=null||hook.st==='play'||hook.st==='dub';
 function applyVary(t,stagger){
   if(!ctx||!LN[0].nodes)return;const ur=upRank(),order=IDX.slice().sort((x,y)=>LN[x].midi-LN[y].midi),sd=60/P.bpm/4;
   LN.forEach((L,i)=>{const lv=lineLevel(i),g=L.nodes.mg.gain,r=order.indexOf(i);
@@ -978,13 +978,15 @@ function schedStep(s,t,dur){
     if(im.bs.some((v,k)=>v!==bsL[k])){const nb=im.bs.slice();uiQ.push({t,f:()=>{for(let k=0;k<4;k++)bsL[k]=nb[k]}})}
     if(im.rb!==null&&im.rb!==undefined){const l=strumLad(),sg=Math.floor(im.rb*l.length);if(sg!==loopSeg){strumNote(l[sg],t,loopSeg>=0);loopSeg=sg}}else{if(loopSeg>=0&&ribLive===null)strumEnd(t);loopSeg=-1}
   }
-  /* hook: two bars of lead strip, kept and repeated; the notes follow every chord change */
-  /* the lead strip is always remembered for the last few bars, so Hook can keep what you just played */
+  /* lead loop: what you play on the strip is recorded from the next bar and repeats; the notes follow every chord change.
+     Overdub: what you play replaces that part of the loop, the rest keeps playing */
   capRing[s%64]={s,rb:ribLive};if(ribLive!==null)lastPlay=s;
-  if(hook.st==='cap'&&s>=hook.capEnd)uiQ.push({t,f:()=>hookTake(hook.capEnd)});
-  if(hook.st==='cap2'&&s>=hook.capEnd)uiQ.push({t,f:()=>hookTake(hook.capEnd)});
-  if((hook.st==='play'||hook.st==='cap2')&&s>=hook.start){const o=((s-hook.start)%hook.len+hook.len)%hook.len,pass=Math.floor((s-hook.start)/hook.len);let rb=hook.rb[o];
-    if(rb!=null&&pass%2===1&&o>=hook.len*.6)rb=Math.max(0,Math.min(.999,rb+(o>=hook.len*.75?-.13:.07)));
+  if(hook.st==='arm'&&b===0){hook.st='rec';hook.start=s;hook.rb=[];uiQ.push({t,f:paint})}
+  if(hook.st==='rec'){const o=s-hook.start;hook.rb[o]=ribLive;
+    if((hook.closeAt!=null&&s+1>=hook.closeAt)||o+1>=128){const kept=hook.rb.some(x=>x!=null);hook.len=o+1;hook.closeAt=null;hook.st=kept?'play':'off';
+      uiQ.push({t,f:()=>{paint();say(kept?'Lead loop: '+Math.round(hook.len/16)+' bar'+(hook.len>16?'s':'')+'. Tap to overdub, hold to delete.':'Nothing played, so no lead loop was kept.')}})}}
+  if((hook.st==='play'||hook.st==='dub')&&s>=hook.start){const o=((s-hook.start)%hook.len+hook.len)%hook.len;
+    if(hook.st==='dub'&&ribLive!==null)hook.rb[o]=ribLive;const rb=hook.rb[o];
     if(rb!=null&&ribLive===null&&loopSeg<0){const l=strumLad(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==hookSeg){strumNote(l[sg],t,hookSeg>=0);hookSeg=sg}}
     else if(hookSeg>=0){if(ribLive===null&&loopSeg<0)strumEnd(t);hookSeg=-1}}
   if(leadM!=null&&ribLive===null&&!A.L.on&&t-leadT>.6){leadM=null;leadRoom(null,t)}
@@ -1138,6 +1140,7 @@ function softStop(){if(!playing||fading)return;const t=ctx.currentTime;hold(A.vo
 function start(){
   if(fading){clearTimeout(fading);fading=0;hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.05);paint();return}
   if(!ctx)init();ctx.resume();wake(true);
+  if(hook.st==='play'||hook.st==='dub'){hook.st='play';hook.start=0}else if(hook.st!=='off')hook={st:'off',start:0,len:32,rb:[]};
   playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();ribSound=false;
   Object.values(TR).flat().forEach(tr=>{tr.ev=[];tr.hist=[]});arpV=[];barV=[];
   const t=ctx.currentTime;nextT=t+.08;hold(A.sf.frequency,t);A.sf.frequency.setTargetAtTime(18000,t,.02);
@@ -1182,13 +1185,16 @@ let odState={},fTouch={},chain='',ci=0,hook={st:'off',start:0,len:32,rb:[]},hook
 function hookTake(end){const take=n=>{const r=[];for(let k=0;k<n;k++){const st=end-n+k,c=capRing[((st%64)+64)%64];r.push(c&&c.s===st?c.rb:null)}return r};
   let rb=take(32);if(rb.slice(0,16).every(x=>x==null))rb=rb.slice(16);if(rb.every(x=>x==null)){hook.st=hook.st==='cap2'?'play':'off';paint();say('Nothing to keep there: play on the lead strip, then tap Hook.');return}
   const nb=Math.ceil(step/16)*16;hook={st:'play',start:Math.max(end,nb),len:rb.length,rb,made:step};hookSeg=-1;paint();say('Hook kept: it repeats and follows the chords. Play again and tap Hook to redo it.')}
-function hookTap(){if(!playing){say('Start playing, play a phrase on the lead strip, then tap Hook.');return}
-  if(hook.st==='cap'||hook.st==='cap2'){hook.st=hook.st==='cap2'?'play':'off';paint();return}
-  if(hook.st==='play'&&!(lastPlay>hook.made)){hook={st:'off',start:0,len:32,rb:[]};if(ctx&&hookSeg>=0)strumEnd(ctx.currentTime);hookSeg=-1;say('Hook stopped.');paint();return}
-  if(lastPlay<step-48){say('Play something on the lead strip first, then tap Hook. Hold Hook for a suggestion.');return}
-  const bar=Math.floor(step/16)*16;
-  if(lastPlay>=bar){hook.capEnd=bar+16;hook.st=hook.st==='play'?'cap2':'cap';paint();say('Keeping your phrase at the end of this bar…')}
-  else hookTake(bar)}
+/* the lead loop button: tap to record (from the next bar), tap again to close the loop at the end of that bar.
+   While it plays: tap to overdub, tap again to stop overdubbing. Hold to delete. */
+function hookTap(){if(!playing){say('Press Play first, then tap Rec lead.');return}
+  if(hook.st==='off'){hook={st:'arm',start:0,len:0,rb:[]};say('Recording from the next bar: play on the lead strip, then tap again to close the loop.')}
+  else if(hook.st==='arm'){hook={st:'off',start:0,len:32,rb:[]};say('Cancelled.')}
+  else if(hook.st==='rec'){hook.closeAt=Math.ceil((step+1)/16)*16;say('The loop closes at the end of this bar.')}
+  else if(hook.st==='play'){hook.st='dub';say('Overdub: what you play replaces that part. Tap again to stop.')}
+  else if(hook.st==='dub'){hook.st='play';say('Overdub off.')}
+  paint()}
+function hookDel(){const had=hook.st!=='off';hook={st:'off',start:0,len:32,rb:[]};if(ctx&&hookSeg>=0)strumEnd(ctx.currentTime);hookSeg=-1;paint();if(had)say('Lead loop deleted.')}
 const AK=['filt','res','chd','space','drv'];
 const touching=k=>k==='filt'||k==='res'?xyDown:performance.now()-(fTouch[k]||0)<700;
 /* end of the first recording pass: keep only the knobs that really moved, and hand locked buttons over to the loop */
@@ -1330,7 +1336,7 @@ function paint(){const sgs=playing?suggest():[];
     if(key!==lastGlow){lastGlow=key;$('#lglow').innerHTML=l.map(m=>`<i class="${m%12===root?'r':tri.includes(m%12)?'t':''}"></i>`).join('')}}
   $('#beaton').textContent=on('beat')?'Beat is on':'Beat is off';$('#beaton').classList.toggle('on',on('beat'));
   const pl=playing&&!fading;$('#play').textContent=pl?'■ Stop':'▶ Play';$('#play').setAttribute('aria-label',pl?'Stop':'Play');$('#play').classList.toggle('on',!pl);$('#play').classList.toggle('stop',pl);
-  $('#arrbtn').textContent=(ARR.find(a=>a[0]===P.arr)||ARR[0])[1]+'  ▾';{const o=CYC.srhy[1].find(x=>x[0]===P.srhy)||CYC.srhy[1][0];$('#hook').textContent=hook.st==='cap'||hook.st==='cap2'?'Hook…':'Hook';$('#hook').classList.toggle('on',hook.st==='play');$('#hook').classList.toggle('arm',hook.st==='cap'||hook.st==='cap2');$('#lift').textContent=liftPend>0?'Lift…':liftPend<0?'Drop…':(innerWidth<440?'Lift':'Lift ↑');$('#lift').classList.toggle('on',!!liftPend);$('#qbtn').textContent={bar:'1 bar','2bar':'2 bars',beat:'Beat',now:'Now'}[P.quant]||'1 bar';$('#srbtn').textContent='Stab '+({'8':'8ths',off:'Offbt',dot:'Sync','16':'16ths','4':'4ths',tres:'3-3-2',skank:'Skank',fpump:'Pump',fwob:'Wobble',fgate:'Gate',fsweep:'Sweep'}[P.srhy]||o[1].split(' ')[0])+(innerWidth<400?'':' ▾');$('#strumb').classList.toggle('on',P.astrum==='on')}
+  $('#arrbtn').textContent=(ARR.find(a=>a[0]===P.arr)||ARR[0])[1]+'  ▾';{const o=CYC.srhy[1].find(x=>x[0]===P.srhy)||CYC.srhy[1][0];{const hb=$('#hook'),L={off:['Rec','lead'],arm:['Rec','next bar'],rec:['● Rec','tap: close'],play:['▶ Lead','tap: overdub'],dub:['● Dub','tap: stop']}[hook.st]||['Rec','lead'];hb.innerHTML='<b>'+L[0]+'</b><small>'+L[1]+'</small>';hb.classList.toggle('on',hook.st==='play');hb.classList.toggle('arm',hook.st==='arm');hb.classList.toggle('recl',hook.st==='rec'||hook.st==='dub')}$('#lift').textContent=liftPend>0?'Lift…':liftPend<0?'Drop…':(innerWidth<440?'Lift':'Lift ↑');$('#lift').classList.toggle('on',!!liftPend);$('#qbtn').textContent={bar:'1 bar','2bar':'2 bars',beat:'Beat',now:'Now'}[P.quant]||'1 bar';$('#srbtn').textContent='Stab '+({'8':'8ths',off:'Offbt',dot:'Sync','16':'16ths','4':'4ths',tres:'3-3-2',skank:'Skank',fpump:'Pump',fwob:'Wobble',fgate:'Gate',fsweep:'Sweep'}[P.srhy]||o[1].split(' ')[0])+(innerWidth<400?'':' ▾');$('#strumb').classList.toggle('on',P.astrum==='on')}
   document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',!!latched[k]||!!held[k]||!!shots[k]);b.classList.toggle('lock',!!latched[k]);b.classList.toggle('lp',!!loopOn[k]&&!latched[k]&&!held[k]);b.classList.toggle('hold',!!held[k])});
   {const bu=document.querySelector('.pb[data-k=build]');if(bu){bu.classList.toggle('on',bld.on||bld.rel);bu.classList.toggle('hold',bld.on)}document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
   {const bb=document.querySelector('.pb[data-k=beat]');if(bb)(bb.querySelector('b')||bb).textContent=on('beat')&&P.blite?'LIGHT':'BEAT'}
@@ -1451,7 +1457,7 @@ function build(){
   });
   $('#bends').innerHTML='<div style="display:flex"><div class="bs" id="lead" style="--c:var(--text);flex:1;min-width:0"><div class="glow" id="lglow"></div><span>LEAD: slide across to play</span></div></div>';
   {const hb=$('#hook');let ht=0;hb._long=false;
-    hb.addEventListener('pointerdown',()=>{hb._long=false;ht=setTimeout(()=>{hb._long=true;buzz(15);suggestHook()},550)});
+    hb.addEventListener('pointerdown',()=>{hb._long=false;ht=setTimeout(()=>{hb._long=true;buzz(25);hookDel()},550)});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,()=>clearTimeout(ht)))}
   $('#hook').addEventListener('click',()=>{if($('#hook')._long){$('#hook')._long=false;return}hookTap()});
   const showOct=()=>{const o=P.loct||0;$('#loct').textContent='Lead '+(o>0?'+1':o<0?'−1':'0');$('#loct').classList.toggle('on',!!o)};
@@ -1601,7 +1607,7 @@ function build(){
       return (SETS[q.set]||SETS[0]).n+' · '+NOTE[q.key]+' · '+q.bpm+' bpm · '+(SOUNDS[q.snd]||SOUNDS.saw)[0]+(m.song?((m.song.bank[0]&&m.song.bank[1])?' · loops A+B':(m.song.bank[0]||m.song.bank[1])?' · loop':'')+(m.song.chain?' · '+m.song.chain:'')+(m.song.hook?' · hook':''):m.loop?' · loop':'')+(on?' · '+on:'')};
     const songData=()=>({P:JSON.parse(JSON.stringify(P)),lat:Object.keys(latched).filter(k=>latched[k]),flv:JSON.parse(JSON.stringify(FLV)),cur,when:Date.now(),
       loop:null,song:(()=>{const pk=x=>x?{len:x.len,ev:x.ev,mv:x.mv,im:x.im,au:x.au||{},brk:x.brk||{},snd:x.snd||null}:null,bank=[lbank[0],lbank[1]];
-        bank[lslot]=loop&&loopSt==='play'?loop:lbank[lslot];return{bank:bank.map(pk),lslot,chain,hook:hook.st==='play'||hook.st==='cap2'?{len:hook.len,rb:hook.rb}:null}})()});
+        bank[lslot]=loop&&loopSt==='play'?loop:lbank[lslot];return{bank:bank.map(pk),lslot,chain,hook:hook.st==='play'||hook.st==='dub'?{len:hook.len,rb:hook.rb}:null}})()});
     const store=i=>{const a=rd();a[i]=songData();wr(a);say('Saved in slot '+(i+1)+'.')};
     const load=i=>songLoad(rd()[i],'Loaded slot '+(i+1)+'.');
     const songLoad=(m,msg)=>{if(!m||!m.P)return false;Object.assign(P,m.P);Object.keys(latched).forEach(k=>delete latched[k]);m.lat.forEach(k=>latched[k]=true);
@@ -1755,7 +1761,7 @@ const TOUR=[
   ['Welcome to Gliss','Tap a chord pad to start. Tap another pad and all the notes glide to it: the pad fills up while it waits and flashes when the chord lands.','#pads','jam'],
   ['Brighter, darker, two at once','Swipe a pad up for a brighter version of its chord, down for a darker one. Tap two pads quickly for two chords in one bar (the second is marked ½).','#pads','jam'],
   ['Under the pads','Lead moves the lead strip an octave. Lift moves everything up a step (hold for down). 1 bar / 2 bars sets how long each chord lasts. Stab picks how the Stab button chops the chords.','.jrow','jam'],
-  ['Play a lead','Slide across this strip to play notes that always fit the chord. Played something nice? Tap Hook: your last 2 bars repeat and follow the chords. To redo it, play again and tap Hook again; tap Hook without playing to stop. Hold Hook for a suggested one.','#lead','jam'],
+  ['Play a lead','Slide across this strip to play notes that always fit the chord. To loop it: tap Rec lead, play from the next bar, and tap again to close the loop. Tap it again to overdub (what you play replaces that part), hold it to delete.','#lead','jam'],
   ['Moves','Build: hold to build up, let go to drop. Echo throws the chords into a long echo while held. Freeze holds the chord, Breathe spreads the lines and pulls them back. Arp, Beat and Stab add layers. More holds the other moves. Tap to lock a move on, hold to use it only while held.','#punchJ','jam'],
   ['Touch the glide view','Put a finger on the top view while it plays: left-right adds vibrato, up-down adds tremolo. Let go and it eases back.','.scope','jam'],
   ['Filter pad','Drag left or right to make everything darker or brighter, and up for a more resonant sound. It stays where you leave it.','#xyp','jam'],
@@ -1819,6 +1825,7 @@ $('#glin').innerHTML=CYC.lin[1].map(([v,n])=>`<button data-v="${v}">${n}</button
     if(!playing){start();return}tapPad(cur===0?3:0)};
   gv.addEventListener('pointerup',up);gv.addEventListener('pointercancel',()=>{down=null})}
 addEventListener('resize',()=>requestAnimationFrame(drawGlideAll));
+setInterval(()=>{const hb=$('#hook');if(!hb)return;const on=playing&&(hook.st==='play'||hook.st==='dub'||hook.st==='rec');hb.style.setProperty('--hp',on&&hook.st!=='rec'&&hook.len?(((visStep-hook.start)%hook.len+hook.len)%hook.len+1)/hook.len:on?((visStep-hook.start)%16+1)/16:0)},90);
 setTimeout(()=>{gMark();drawGlideAll()},50);
 /* the glide view is also a touch pad: left-right adds vibrato, up-down adds tremolo, while your finger is on it */
 {const sc=document.querySelector('.scope');sc.style.touchAction='none';
