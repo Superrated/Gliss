@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.930** — Arrangement tools: **Push** (Glide tab: chords land an 8th note before the bar), **Borrow** (hold for darker chords from the minor key) and **Turnaround** (a passing chord just before each change) as moves. Lead and bass each get their own **A / B** loops, separate from the chord loops.
 - **0.929** — Switching apps: Gliss fades out and pauses its sound engine while you are away, then picks up where it was and fades back in (no more crunchy, warbly catch-up). Fix: Chords, Lead and Arp no longer show red in Mute when they are not muted.
 - **0.928** — Dark techno replaced by **8-bit quest** (a retro game adventure: square-wave lead, fast chip arps, gallop bass). Fix: the guide's Moves chapter was missing its first page.
 - **0.927** — Scenes: ＋ Save then a slot (no accidental saves), a 3-2-1 countdown, hold a scene for its menu (name, morph, copy, clear). MIDI export adds Arp 1, Arp 2, the preset bassline, drum accents and your own pad chords. Sharper vibes: Festival (replaces Anthem), Sunday bossa (replaces Lounge keys), a livelier Lo-fi and a Deep dub that carries on phone speakers. Guide, help and tour updated.
