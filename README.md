@@ -1,6 +1,13 @@
 # Gliss
 
-> **ui branch:** a fresh redesign in progress (experimental beta 0.896 · UI). The Jam page shows eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More); a new **Glide** tab shows how one chord flows into the next as a picture; touching the glide view adds vibrato (left-right) and tremolo (up-down); Sound has Vibrato and Tremolo settings. **Rec lead** (next to the glide view) is a simple lead looper: tap to record from the next bar, tap again to close the loop; while it plays, tap to overdub (what you play replaces that part), hold to delete. The parked version is on the `parked-0.894` branch and on `main`.
+> **ui branch:** a fresh redesign in progress (experimental beta 0.897 · UI). The parked version is on the `parked-0.894` branch and on `main`.
+> - **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves plus Mute (tap) and Solo (hold) for chords, lead, arp, bass and drums. Hold Beat for a fill into the next bar.
+> - **Scenes A–D** next to Rec: save the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a saved scene takes over at the next bar.
+> - **Strip:** LEAD / BASS switch; slide up or down while holding a note to bend it. **Rec** loops whatever the strip plays: tap to record from the next bar, tap to close, tap to overdub, hold to delete.
+> - **Glide tab:** the chord change as a picture (drag the start point, tap to hear), Arrive and Lines move as drawings, glide time, uneven speed, one by one, chord starts, before chord (now with Cascade), and Gravity (pads glow by how strongly they pull; the lines lean towards your choice).
+> - **Sound:** vibrato, vibrato delay (late vibrato on chords), tremolo, Scoop (notes slide in from below), Answer (a second voice echoes, mirrors or harmonises your lead loop), Bass dive. Touch the glide view for live vibrato (left-right) and tremolo (up-down).
+> - **Stab styles:** Doubles, and filter styles Fade, Swell, Breath, Dub chops, Steps and Doubles, next to Pump, Wobble, Gate and Sweep.
+> - **Beat:** open hat and perc rows, a Bass row (root, fifth, octave), and a part B that plays every 4th or 2nd bar.
 
 
 A live-playable synth for gliding chords, by Superrated. Currently an experimental beta.
