@@ -67,6 +67,33 @@ header{display:flex;align-items:center;gap:10px;flex:none}
 #play::after,#lift::after,#hook::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}#play,#lift,#hook{position:relative}
 #lpads[hidden],#llay[hidden]{display:none}
 .logo small{white-space:nowrap}
+#pg-jam{position:relative}
+.vthint{position:absolute;right:8px;bottom:5px;font-size:9.5px;color:rgba(201,205,240,.45);pointer-events:none;letter-spacing:.02em}.scope.vt .vthint{display:none}
+.vtdot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:rgba(255,179,71,.35);box-shadow:0 0 20px var(--hot);pointer-events:none}
+.vtlab{position:absolute;left:8px;bottom:5px;font-size:11px;font-weight:700;color:#fff;pointer-events:none;text-shadow:0 1px 3px #000}.scope.vt{border-color:var(--hot)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pb.big{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;letter-spacing:.04em;border-radius:13px;transition:transform .08s,filter .08s}
+.pb.big svg{width:19px;height:19px;flex:none}.pb.big b{font-weight:700}
+.pb.more{border-style:dashed}.pb.more.lit{border-color:var(--l2);border-style:solid;color:#fff}.pb.more.on{background:#262b4e;color:#fff;box-shadow:none;border-color:var(--l2)}
+.pb.press{transform:scale(.93);filter:brightness(1.35)}
+@keyframes pbp{0%,100%{box-shadow:0 0 0 2px #fff,0 0 8px var(--c)}50%{box-shadow:0 0 0 3px #fff,0 0 26px var(--c)}}
+.pb.hold{animation:pbp .8s ease-in-out infinite}
+.pb.tail::after{content:'';position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:2px;background:var(--c);transform-origin:left;animation:pbt var(--tl,2s) linear forwards}
+@keyframes pbt{from{transform:scaleX(1);opacity:1}to{transform:scaleX(0);opacity:.3}}
+.morep{position:absolute;left:0;right:0;bottom:0;z-index:6;background:rgba(13,15,32,.97);border:1px solid #2a2f55;border-radius:18px 18px 0 0;padding:10px 8px 8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.morep[hidden]{display:none}.morep .prow{flex:1 1 0;min-height:0}.morep .prow .pb{height:auto;min-height:36px}
+.mhd{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#c9cdf0}.mhd small{font-weight:500;color:var(--mute);margin-left:6px}.mhd .chip{height:30px}
+@media (prefers-reduced-motion:reduce){.pb.hold{animation:none}.pb.tail::after{animation-duration:.01s}}
+.gview{position:relative;flex:1 1 auto;min-height:120px;border-radius:16px;background:linear-gradient(180deg,#1c2040,#12142a);border:1px solid #232849;overflow:hidden;touch-action:none}
+#gcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glab{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mute);margin-top:2px}.glab small{font-weight:500;letter-spacing:0;margin-left:6px;opacity:.8}
+.gthumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;flex:none}.gthumbs.g3{grid-template-columns:repeat(3,1fr)}
+.gthumbs button{position:relative;height:46px;border-radius:10px;background:#141730;border:1px solid #262b4e;padding:0;overflow:hidden;color:#c9cdf0}
+.gthumbs button canvas{position:absolute;inset:0;width:100%;height:100%}.gthumbs button span{position:absolute;left:5px;bottom:2px;font-size:9.5px;font-weight:600;text-shadow:0 1px 2px #000}
+.gthumbs button.on{border:2px solid var(--hot);background:#1d2140}
+.gseg{flex:none}.gseg button{min-height:34px!important;font-size:11.5px;flex:1 1 auto}.gseg button.on{background:var(--hot);color:var(--ink);border-color:var(--hot)}
+#fadersG{grid-template-columns:1fr 1fr;column-gap:16px;row-gap:2px}#fadersG .fd{grid-template-columns:1fr auto;height:auto;gap:0 6px}
+#fadersG .fd label,#fadersG .fd output{font-size:10px}#fadersG .fd output{grid-row:1;grid-column:2}#fadersG .fd input{grid-column:1/-1;height:22px}
 #pg-shape .cyc{flex:1 1 auto;grid-auto-rows:minmax(44px,1fr);max-height:340px}#pg-shape .cyc button{height:auto!important;min-height:44px}
 #fadersS{flex:1 1 auto;align-content:space-evenly}
 @media (max-width:420px){.prow .pb{font-size:9px;letter-spacing:-.02em;padding:0 1px}.prow{gap:4px}#punchJ .rl,.hvt{width:38px}.jrow .chip{font-size:11.5px;padding:0 6px}}
@@ -197,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   .cyc{gap:8px}.cyc button{height:50px;font-size:12px!important}.cyc button small{font-size:9.5px}
   #fadersS{row-gap:6px;column-gap:22px}#fadersS .fd label,#fadersS .fd output{font-size:12px}
   .sheet .box{max-width:720px;border-radius:18px;margin-bottom:24px}.setl button b{font-size:18px}.setl button small{font-size:11px}}
-@media (min-width:900px){#pg-jam[hidden]{display:flex}.tabs [data-pg=jam]{display:none}#pg-drums{flex:1}#pg-drums,#pg-shape{border-left:1px solid #232849;padding-left:26px}.pages{gap:26px}#pg-jam{flex:1.45}#pg-shape{flex:1}
+@media (min-width:900px){#pg-jam[hidden]{display:flex}.tabs [data-pg=jam]{display:none}#pg-drums{flex:1}#pg-drums,#pg-shape,#pg-glide{border-left:1px solid #232849;padding-left:26px}.pages{gap:26px}#pg-jam{flex:1.45}#pg-shape,#pg-glide{flex:1}
 }
 @media (min-width:900px) and (max-height:820px){.pads{min-height:110px}.xyrow{height:60px}.bs{height:48px}.prow .pb{height:40px}.cyc button{height:44px}.scope{min-height:40px}}
 @media (max-height:640px){.cyc{gap:4px}#fadersS{row-gap:0}.cyc button{height:29px}#pg-shape .chip{height:28px}.fd{height:22px}#fadersS .fd input{height:16px}#fadersS input::-webkit-slider-thumb{width:18px;height:18px;margin-top:-4px}#fadersS input::-moz-range-thumb{width:18px;height:18px}.app{gap:5px;padding-top:6px}.pg{gap:5px}.chip{height:30px}.prow .pb{height:28px;min-height:28px}.bs{height:42px}#tl{height:24px}#loop,#lbars,#setbtn,#undo,#lab{height:24px!important}
@@ -211,8 +238,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.894</small><small class="by">by Superrated</small></div>
-    <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="shape">Shape</button><button class="chip" data-pg="drums">Drums</button></div>
+    <div class="logo">GLISS<small>experimental beta 0.895 · UI</small><small class="by">by Superrated</small></div>
+    <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
   </header>
@@ -223,8 +250,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       <div class="bends" id="bends"></div>
       <div class="pads" id="pads"></div>
       <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="loct" aria-label="Lead octave"></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Lift ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="strumb" style="height:30px;flex:none;padding:0 10px" aria-label="Auto strum: a harp run on every chord change, on or off">Strum</button></div>
-      <div class="punch" id="punchJ"></div>
+      <div class="punch" id="punchJ"></div><div class="morep" id="morep" hidden></div>
       <div class="xyrow"><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas></div>
+    </section>
+    <section class="pg" id="pg-glide" hidden>
+      <div class="gview" id="gview"><canvas id="gcv" aria-label="Glide picture: drag the dot to set when the glide starts, tap to hear it"></canvas></div>
+      <div class="glab">ARRIVE <small>how the lines travel</small></div><div class="gthumbs" id="garr"></div>
+      <div class="glab">LINES MOVE <small>which note each line goes to</small></div><div class="gthumbs g3" id="glm"></div>
+      <div class="faders" id="fadersG"></div>
+      <div class="glab">CHORD STARTS</div><div class="seg gseg" id="gq"></div>
+      <div class="glab">BEFORE CHORD</div><div class="seg gseg" id="glin"></div>
     </section>
     <section class="pg" id="pg-shape" hidden>
       
@@ -260,13 +295,13 @@ const SETS=[
   {n:'Cliché',c:[[0,'min'],[0,'mM'],[0,'m7'],[0,'m6'],[8,'maj9'],[7,'alt']]},
   {n:'Planing',c:[[0,'m9'],[10,'m9'],[8,'maj9'],[7,'alt'],[3,'maj9'],[5,'m11']]},
   {n:'Liquid',c:[[0,'maj9'],[4,'m9'],[9,'m11'],[2,'m9'],[10,'d13'],[5,'lyd']]},
-  {n:'Neo-soul',c:[[0,'maj9'],[4,'m9'],[9,'m11'],[2,'m9'],[7,'d13'],[5,'maj9']]},
-  {n:'Lo-fi',c:[[5,'maj9'],[4,'m9'],[2,'m9'],[0,'maj9'],[9,'m7'],[7,'sus']]},
+  {n:'Neo-soul',c:[[0,'m9'],[5,'d13'],[3,'maj9'],[8,'maj9'],[10,'sus'],[7,'alt']]},
+  {n:'Lo-fi',c:[[5,'maj9'],[4,'m9'],[2,'m9'],[0,'maj9'],[9,'m9'],[7,'sus']]},
   {n:'Trance',c:[[9,'min'],[5,'add9'],[0,'add9'],[7,'sus'],[2,'m7'],[4,'m7']]},
   {n:'Synthwave',c:[[9,'m9'],[5,'maj9'],[7,'add9'],[4,'m7'],[2,'m9'],[0,'add9']]},
-  {n:'Dorian',c:[[2,'m11'],[7,'d13'],[2,'m9'],[0,'add9'],[5,'lyd'],[9,'m7']]},
+  {n:'Dorian',c:[[2,'m11'],[7,'d13'],[4,'m9'],[0,'add9'],[5,'lyd'],[9,'m7']]},
   {n:'Jazz turns',c:[[2,'m9'],[7,'d13'],[0,'maj9'],[9,'b9'],[4,'m9'],[1,'alt']]},
-  {n:'Dark',c:[[0,'min'],[1,'maj9'],[10,'add9'],[8,'lyd'],[0,'mM'],[7,'b9']]},
+  {n:'Dark',c:[[0,'min'],[1,'maj9'],[10,'add9'],[8,'lyd'],[5,'m9'],[7,'b9']]},
   {n:'Parallel',c:[[0,'m11'],[2,'m11'],[3,'m11'],[5,'m11'],[7,'m11'],[10,'m11']]}];
 /* four sets of your own, kept on this device */
 const MYSET0=SETS.length;
@@ -280,11 +315,12 @@ const FILLS=[['Pop lift',[[0,'add9'],[7,'add9'],[9,'m9'],[5,'maj9'],[2,'m11'],[7
   for(let k=0;k<4;k++){const c=my&&my[k]&&my[k].length===6&&my[k].every(x=>Q[x[1]])?my[k]:FILLS[k][1].map(x=>x.slice());SETS.push({n:'My set '+(k+1),c,my:true})}}
 SETS.push({n:'Deep',c:[[0,'m11'],[0,'m9'],[8,'lyd'],[10,'sus'],[5,'m9'],[3,'maj9']]});
 const saveMySets=()=>{try{localStorage.setItem('gliss-sets',JSON.stringify(SETS.slice(MYSET0).map(x=>x.c)))}catch(e){}};
+const MAINP=['build','echo','frz','bloomb','arp','beat','stab'];
 const PUNCH=[['arp','ARP','--l3',0],['counter','COUNTER','--l3',0],['bass','REESE','--l3',0],['beat','BEAT','--l3',0],['echo','ECHO','--lead',0],['wash','WASH','--lead',0],
   ['frz','FREEZE','--l4',1],['oct','OCTAVE UP','--l4',1],['smear','SMEAR','--l4',1],['build','BUILD','--l4',1],['stab','STAB','--l4',1],['soft','SOFTER','--l4',1],['nochd','NO CHORDS','--l4',1],['spark','SPARK','--l3',0],
   ['low','LOW ONLY','--l2',2],['vswell','SWELL','--l2',2],['vpulse','PULSE TOP','--l2',2],['stag','ONE BY ONE','--l2',2],['shim','SHIMMER','--l2',2],['pedal','PEDAL','--l2',2],['bloomb','BREATHE','--lead',2]];
 const ARR=[['glide','Glide'],['curve','Curve'],['fan','Fan out'],['coll','Collapse'],['sfan','Slow fan'],['fall','Fall'],['rise','Rise'],['late','One late'],['mix','Mix']];
-const FADERS=[['bpm','TEMPO','D',60,180,1],['swing','SWING','D'],['pump','PUMP','D'],['dvol','DRUM VOLUME','X'],['chd','CHORDS','X'],['mot','MOTION','S'],['space','SPACE','S'],['det','DETUNE','S'],['bloom','BLOOM','S'],['spread','GLIDE SPREAD','S'],['slen','STAB LENGTH','S'],['stag','LINES ONE BY ONE','S'],['drv','DRIVE','S'],['vol','VOLUME','S']];
+const FADERS=[['bpm','TEMPO','D',60,180,1],['swing','SWING','D'],['pump','PUMP','D'],['dvol','DRUM VOLUME','X'],['chd','CHORDS','X'],['mot','MOTION','G'],['space','SPACE','S'],['det','DETUNE','S'],['bloom','BLOOM','S'],['glide','GLIDE TIME','G'],['spread','UNEVEN SPEED','G'],['slen','STAB LENGTH','S'],['stag','ONE BY ONE','G'],['vib','VIBRATO','S'],['vibr','VIBRATO SPEED','S',3,8,.1],['trem','TREMOLO','S'],['drv','DRIVE','S'],['vol','VOLUME','S']];
 const SOUNDS={saw:['Supersaw',{wave:'sawtooth',uni:5,det:.45,bright:1,lq:.8}],raw:['Raw saw',{wave:'sawtooth',uni:1,det:0,bright:1,lq:1.4}],poly:['Analog poly',{wave:'sawtooth',uni:2,det:.14,bright:.5,lq:4}],
   pwm:['PWM',{wave:'square',uni:2,det:.22,bright:.7,lq:1.2}],rsq:['Raw square',{wave:'square',uni:1,det:0,bright:.8,lq:1.4}],brass:['Brass',{wave:'sawtooth',uni:2,det:.08,bright:.38,lq:5}],
   warm:['Warm pad',{wave:'sawtooth',uni:3,det:.22,bright:.3,lq:.5}],glass:['Glass',{wave:'triangle',pw:'glass',uni:3,det:.18,bright:1,lq:.8}],
@@ -342,7 +378,7 @@ const CYC={preset:['SOUND PRESET',[['custom','Custom'],...Object.keys(PRESETS).m
   lin:['BEFORE CHORD',[['off','Nothing'],['swell','Swell'],['run','Note run'],['dip','Dip'],['mix','Mix']]],bpat:['REESE PLAYS',[['hold','Hold'],['pulse','Pulse'],['off','Offbeat'],['gate','Rolling 16ths'],['gal','Gallop']]],
   apat:['ARP SHAPE',[['up','Up'],['down','Down'],['updn','Up-down'],['spiral','Spiral'],['leap','Leap'],['chaos','Chaos'],['up:3','Up · 3 steps'],['up:5','Up · 5 steps'],['updn:7','Up-down · 7 steps'],['spiral:5','Spiral · 5 steps']]],arate:['ARP SPEED',[['8','1/8'],['16','1/16'],['16t','Triplet'],['32','1/32']]],
   kit:['DRUM KIT',Object.keys(KITS).map(k=>[k,KITS[k][0]])],fill:['BEAT FILLS',[['off','Off'],['4','Every 4 bars'],['8','Every 8 bars'],['var','Fills + variation']]],
-  eco:['PHONE LOAD',[['auto','Auto'],['on','Eco (lighter)'],['off','Full quality']]],lcol:['LEAD COLOUR',[['dreamy','Dreamy'],['chord','In chord']]],astrum:['AUTO STRUM',[['off','Off'],['on','On chord change']]],lsus:['STRIP SUSTAIN',[['short','Short'],['long','Long'],['endless','Endless']]],ftype:['FILTER',[['clean','Clean'],['ladder','Ladder (warm)']]],arr:['ARRIVE',ARR.map(x=>x.slice())],vce:['VOICING',[['close','Close'],['open','Open (wide)']]],ens:['ENSEMBLE',[['off','Off'],['light','Light'],['deep','Deep']]],tape:['TAPE',[['off','Off'],['on','Worn tape']]],
+  eco:['PHONE LOAD',[['auto','Auto'],['on','Eco (lighter)'],['off','Full quality']]],tremr:['TREMOLO SPEED',[['4','1/4 notes'],['8','1/8 notes'],['8t','1/8 triplets'],['16','1/16 notes']]],lcol:['LEAD COLOUR',[['dreamy','Dreamy'],['chord','In chord']]],astrum:['AUTO STRUM',[['off','Off'],['on','On chord change']]],lsus:['STRIP SUSTAIN',[['short','Short'],['long','Long'],['endless','Endless']]],ftype:['FILTER',[['clean','Clean'],['ladder','Ladder (warm)']]],arr:['ARRIVE',ARR.map(x=>x.slice())],vce:['VOICING',[['close','Close'],['open','Open (wide)']]],ens:['ENSEMBLE',[['off','Off'],['light','Light'],['deep','Deep']]],tape:['TAPE',[['off','Off'],['on','Worn tape']]],
   uni:['STACK',[[1,'1 voice'],[3,'3 voices'],[5,'5 voices'],[7,'7 voices']]],
   srhy:['STAB STYLE',[['8','8ths'],['off','Offbeats'],['dot','Syncopated'],['16','16ths'],['4','Quarters'],['tres','Tresillo 3-3-2'],['clave','Clave'],['garage','Garage'],['skank','Skank (2 & 4)'],['gallop','Gallop'],['fpump','Pump (filter)'],['fwob','Wobble (filter)'],['fgate','Gate (filter)'],['fsweep','Sweep (filter)']]],
   lvar:['LOOP REPEATS',[[true,'Vary a little'],[false,'Stay the same']]],
@@ -379,7 +415,7 @@ function applyMotion(){const m=P.mot;P.pulse=m<.05?0:Math.min(.85,.3+m*.6);P.dri
 applyMotion();
 
 if(!P.lmove)P.lmove='smooth';
-if(!P.preset)P.preset='custom';if(!P.shsec)P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(!P.eco)P.eco='auto';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
+if(!P.preset)P.preset='custom';if(!P.shsec)P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(P.vib==null)P.vib=0;if(!P.vibr)P.vibr=5;if(P.trem==null)P.trem=0;if(!P.tremr)P.tremr='8';if(!P.eco)P.eco='auto';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
 if(P.lvar===undefined)P.lvar=true;if(!P.srhy)P.srhy='8';if(P.slen===undefined)P.slen=.35;if(!P.gridp)P.gridp='four';if(!P.fill)P.fill='off';if(!P.kit)P.kit='classic';if(P.dvol===undefined)P.dvol=.75;
 const UIR=[];if(!LEADS[P.lead])P.lead='bell';if(!P.lmode)P.lmode='pluck';if(!SOUNDS[P.snd])P.snd='saw';
 let loopOn={};const bsL=[0,0,0,0];
@@ -502,11 +538,11 @@ function init(){
   A.lineBus.connect(hp);hp.connect(air);air.connect(A.gate);
   /* per line: your finger bend, the random drift, and a vibrato that only opens during drift */
   A.lowBus=g(1);A.lowDk=g(1);A.lowBus.connect(A.lowDk);A.lowDk.connect(A.gate);
-  A.lb=[];A.ld=[];A.lvg=[];A.lfk=[];A.lbl=[];
+  A.lb=[];A.ld=[];A.lvg=[];A.lvo=[];A.lfk=[];A.lbl=[];
   for(let i=0;i<NL;i++){A.lfk.push((()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c})());A.lbl.push((()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c})());
     const cs=()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c};
-    A.lb.push(cs());A.ld.push(cs());const v=osc('sine',4.6+.55*i),vg2=g(0);v.connect(vg2);A.lvg.push(vg2)}
-  A.lin=g(1);A.cm=g(1);A.sf=lp(18000,.6);A.gate.connect(A.sf);A.sf.connect(A.pumpG);A.pumpG.connect(A.cm);A.stk=g(1);A.stkF=lp(18000,.5);A.trem=pan(0);A.cm.connect(A.stk);A.stk.connect(A.stkF);A.stkF.connect(A.trem);A.trem.connect(A.lin);A.lin.connect(A.synth);
+    A.lb.push(cs());A.ld.push(cs());const v=osc('sine',4.6+.55*i),vg2=g(0);v.connect(vg2);A.lvg.push(vg2);A.lvo.push(v)}
+  A.lin=g(1);A.cm=g(1);A.sf=lp(18000,.6);A.gate.connect(A.sf);A.sf.connect(A.pumpG);A.pumpG.connect(A.cm);A.stk=g(1);A.stkF=lp(18000,.5);A.trem=pan(0);A.cm.connect(A.stk);A.stk.connect(A.stkF);A.stkF.connect(A.trem);A.trg=g(1);A.trem.connect(A.trg);A.trg.connect(A.lin);{A.trl=osc('sine',4);A.trd=g(0);A.trl.connect(A.trd);A.trd.connect(A.trg.gain)}A.lin.connect(A.synth);
   {const lf=osc('sine',4.6);A.tremD=g(0);lf.connect(A.tremD);A.tremD.connect(A.trem.pan)}
   /* throws: the chords (only while you hold the button) go into a long dub echo or a big reverb wash */
   {/* the throws take the synth after the filter pad, so they match what you hear */
@@ -709,8 +745,15 @@ function applyFx(){if(!ctx)return;setFilterType();A.shape.oversample=ecoOn()?'2x
   A.tLP.frequency.setTargetAtTime(tp?6500:20000,t,.2);A.tH.gain.setTargetAtTime(tp?.0045:0,t,.3)}
 function applyDrive(){const d=P.drv??.2;if(Math.abs(d-drvNow)<.01)return;drvNow=d;const k=.6+d*4.5,cv=new Float32Array(1024);
   for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(k*x)/Math.tanh(k)}A.shape.curve=cv}
+/* vibrato (the pitch of the chord lines wobbles) and tremolo (their volume pulses in time).
+   Set them on Sound; touching the glide view pushes them up live: left-right vibrato, up-down tremolo */
+let vtX=null;
+const vibC=()=>Math.max(P.vib||0,vtX?vtX.v:0)*38;
+function applyVT(tc=.08){if(!ctx||!A.trg)return;const t=ctx.currentTime,v=vibC(),tr=Math.max(P.trem||0,vtX?vtX.t:0)*.85;
+  A.lvg.forEach(g=>{hold(g.gain,t);g.gain.setTargetAtTime(v,t,tc)});A.lvo.forEach((o,i)=>o.frequency.setTargetAtTime((P.vibr||5)*(1+(i-2.5)*.035),t,.05));
+  A.trl.frequency.setTargetAtTime(P.bpm/60*({4:1,8:2,'8t':3,16:4}[P.tremr]||2),t,.05);hold(A.trg.gain,t);A.trg.gain.setTargetAtTime(1-tr/2,t,tc);hold(A.trd.gain,t);A.trd.gain.setTargetAtTime(tr/2,t,tc)}
 function applyMacros(){
-  if(!ctx)return;const t=ctx.currentTime,f=90*Math.pow(200,P.filt);
+  if(!ctx)return;applyVT();const t=ctx.currentTime,f=90*Math.pow(200,P.filt);
   A.f1.frequency.setTargetAtTime(f,t,.04);A.f2.frequency.setTargetAtTime(f,t,.04);A.f2.Q.setTargetAtTime(.7+Math.pow(P.res??.25,1.4)*4.8,t,.04);
   if(A.lad){A.lad.parameters.get('cutoff').setValueAtTime(Math.min(19000,f),t);A.lad.parameters.get('res').setValueAtTime(Math.pow(P.res??.25,1.4)*2.5,t)}
   A.dIn.gain.setTargetAtTime(P.space*.5,t,.05);A.rIn.gain.setTargetAtTime(P.space*1.1,t,.05);
@@ -968,14 +1011,14 @@ function schedStep(s,t,dur){
   buildStep(s,b,t);
   const D=P.drift,drift=(i,tt,c,tc)=>{if(i>=4)c*=.35;A.ld[i].offset.setTargetAtTime(c,tt,tc);trPush(TR.d[i],tt,c/100,tc)};
   if(D>0){
-    if(b===0)for(let i=0;i<NL;i++){drift(i,t,0,.03);A.lvg[i].gain.setTargetAtTime(0,t,.05)}
+    if(b===0)for(let i=0;i<NL;i++){drift(i,t,0,.03);A.lvg[i].gain.setTargetAtTime(vibC(),t,.05)}
     else if(Math.random()<.12+D*.45){
       const i=Math.random()*NL|0,r=Math.random();
       if(D>.55&&r<.2*D){drift(i,t,(Math.random()<.6?-1:1)*(200+Math.random()*500*D),.05+.1*Math.random());drift(i,t+dur*(1+Math.random()*2),0,.06)}
-      else if(D>.3&&r<.42){A.lvg[i].gain.setTargetAtTime(15+D*60,t,.25);A.lvg[i].gain.setTargetAtTime(0,t+dur*4,.1)}
+      else if(D>.3&&r<.42){A.lvg[i].gain.setTargetAtTime(15+D*60,t,.25);A.lvg[i].gain.setTargetAtTime(vibC(),t+dur*4,.1)}
       else drift(i,t,(Math.random()*2-1)*(8+D*D*110),.08+(1-D)*.5);
     }
-  }else if(b===0)for(let i=0;i<NL;i++){drift(i,t,0,.05);A.lvg[i].gain.setTargetAtTime(0,t,.05)}
+  }else if(b===0)for(let i=0;i<NL;i++){drift(i,t,0,.05);A.lvg[i].gain.setTargetAtTime(vibC(),t,.05)}
   pulseStep(b,t,sd,s);
   /* flicks: one upper line dips to the next chord note and comes back */
   const FK={light:[6,14],busy:[3,6,10,14],wild:[2,3,6,7,10,11,14,15]}[P.flick];
@@ -1076,7 +1119,7 @@ const TIPS={arp:'Fast arpeggio of the chord notes. Shape, speed, length and soun
   frz:'Freezes the chord: it keeps ringing while you choose the next one.',oct:'Moves the top of the chord up an octave.',smear:'Long, slow glides between the notes.',build:'Build and drop: hold to build tension (the filter opens, noise rises, the snare rolls faster). Let go and it drops on the next bar. Tap a pad while holding and that chord lands on the drop.',
   stab:'Chops the chords in rhythm: plucks, or a pumping, wobbling, gating or sweeping filter. Pick the style with the Stab button below the pads.',soft:'Makes the chords quieter, so other layers come forward.',nochd:'Mutes the chords; everything else keeps playing.',
   low:'Only the low notes and the lowest chord note play.',vswell:'Two of the notes swell up and down.',vpulse:'The top notes pulse in rhythm.',stag:'The notes come in one by one after each change.',shim:'Adds a shimmer an octave above the top notes.',
-  echo:'Echo throw: while you hold it, the chords go into a long dub echo that keeps ringing after you let go. Tap just before a chord change.',wash:'Wash: while you hold it, the chords go into a big reverb that hangs on after you let go.',pedal:'Pedal bass: the bass holds the note it has now while the chords keep moving above it. Switch off to let it follow again.',bloomb:'Each push alternates: the notes spread apart, then the next push pulls them together.',
+  echo:'Echo throw: while you hold it, the chords go into a long dub echo that keeps ringing after you let go. Tap just before a chord change.',wash:'Wash: while you hold it, the chords go into a big reverb that hangs on after you let go.',pedal:'Pedal bass: the bass holds the note it has now while the chords keep moving above it. Switch off to let it follow again.',moreb:'More moves: Counter, Reese, Wash, Spark, Octave up, Smear, Softer, No chords and the Vary moves. The number shows how many are on.',bloomb:'Each push alternates: the notes spread apart, then the next push pulls them together.',
   'cy-arr':'How the notes travel to each new chord: all together, fanning out, one late and so on.',loct:'Moves the lead strip an octave up or down.','cy-lcol':'Which notes the lead strip and the arps use. Dreamy: open, floating extra notes on top of the chord (the classic Gliss sound). In chord: exactly the notes of the chord on screen.','cy-astrum':'Plays a harp run over every new chord. It runs up when the chord moves up and down when it falls, fits the tempo, gets short when chords change fast, and plays softer under your lead while you use the strip.','cy-lsus':'How long strip notes ring: Short, Long or Endless.',qbtn:'How long each chord lasts: tap to switch between 1 bar and 2 bars. Two pads tapped together split it in half.',srbtn:'How Stab plays: plucked rhythms, or a filter that pumps, wobbles, gates or sweeps.',strumb:'Strum: a harp run over every new chord that follows the music: up when the chord rises, down when it falls, softer under your lead. Tap to switch on or off. Presets set it too.',expbtn:'Record a WAV, save the loop as MIDI, or save and open the whole song as a .gliss file.',setbtn:'Pick a set of six chords, change the key, or build your own sets.',
   loop:'Tap to record a loop. While it plays, this opens the loop menu: Overdub, Undo, loop A and B, chain, edit and clear.',lbars:'How many bars the loop records.',rec:'Records what you hear as a WAV file.',mixbtn:'A level for each layer.',savebtn:'Save the whole song in one of four slots.',tl:'The loop bar. Tap it to edit the loop.'};
 Object.keys(CYC).forEach(k=>{if(!TIPS['cy-'+k])TIPS['cy-'+k]=CYC[k][0].charAt(0)+CYC[k][0].slice(1).toLowerCase()+': tap to choose.'});
@@ -1289,8 +1332,9 @@ function paint(){const sgs=playing?suggest():[];
   const pl=playing&&!fading;$('#play').textContent=pl?'■ Stop':'▶ Play';$('#play').setAttribute('aria-label',pl?'Stop':'Play');$('#play').classList.toggle('on',!pl);$('#play').classList.toggle('stop',pl);
   $('#arrbtn').textContent=(ARR.find(a=>a[0]===P.arr)||ARR[0])[1]+'  ▾';{const o=CYC.srhy[1].find(x=>x[0]===P.srhy)||CYC.srhy[1][0];$('#hook').textContent=hook.st==='cap'||hook.st==='cap2'?'Hook…':'Hook';$('#hook').classList.toggle('on',hook.st==='play');$('#hook').classList.toggle('arm',hook.st==='cap'||hook.st==='cap2');$('#lift').textContent=liftPend>0?'Lift…':liftPend<0?'Drop…':(innerWidth<440?'Lift':'Lift ↑');$('#lift').classList.toggle('on',!!liftPend);$('#qbtn').textContent={bar:'1 bar','2bar':'2 bars',beat:'Beat',now:'Now'}[P.quant]||'1 bar';$('#srbtn').textContent='Stab '+({'8':'8ths',off:'Offbt',dot:'Sync','16':'16ths','4':'4ths',tres:'3-3-2',skank:'Skank',fpump:'Pump',fwob:'Wobble',fgate:'Gate',fsweep:'Sweep'}[P.srhy]||o[1].split(' ')[0])+(innerWidth<400?'':' ▾');$('#strumb').classList.toggle('on',P.astrum==='on')}
   document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',!!latched[k]||!!held[k]||!!shots[k]);b.classList.toggle('lock',!!latched[k]);b.classList.toggle('lp',!!loopOn[k]&&!latched[k]&&!held[k]);b.classList.toggle('hold',!!held[k])});
-  {const bu=document.querySelector('.pb[data-k=build]');if(bu)bu.classList.toggle('on',bld.on||bld.rel);document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
-  {const bb=document.querySelector('.pb[data-k=beat]');if(bb)bb.textContent=on('beat')&&P.blite?'LIGHT':'BEAT'}
+  {const bu=document.querySelector('.pb[data-k=build]');if(bu){bu.classList.toggle('on',bld.on||bld.rel);bu.classList.toggle('hold',bld.on)}document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
+  {const bb=document.querySelector('.pb[data-k=beat]');if(bb)(bb.querySelector('b')||bb).textContent=on('beat')&&P.blite?'LIGHT':'BEAT'}
+  {const mb=$('#moreb');if(mb){const n=PUNCH.filter(x=>!MAINP.includes(x[0])&&on(x[0])).length;mb.querySelector('b').textContent=n?'MORE · '+n:'MORE';mb.classList.toggle('lit',n>0)}}
   document.querySelectorAll('.hvt button').forEach(t=>{const g=+t.dataset.t;t.classList.toggle('lit',PUNCH.some(x=>x[3]===g&&on(x[0])))});
 }
 function tapPad(i){
@@ -1376,14 +1420,26 @@ function build(){
     $('#ecopy').addEventListener('change',e=>{if(e.target.value==='')return;st.c=SETS[+e.target.value].c.map(x=>x.slice());changed();editSet(k)});
   };
   $('#setbtn').addEventListener('click',openSets);
-  const prow=(lab,gi)=>`<div class="prow"><span class="rl" style="align-self:center;color:var(${['--l3','--l4','--l2'][gi]})">${lab}</span>`+PUNCH.filter(x=>x[3]===gi).map(([k,n,c])=>`<button class="pb" data-k="${k}" style="--c:var(${c})">${n}</button>`).join('')+'</div>';
-  $('#punchJ').innerHTML=prow('ADD',0)+prow('HOLD',1)+prow('VARY',2);
+  const prow=(lab,gi)=>`<div class="prow"><span class="rl" style="align-self:center;color:var(${['--l3','--l4','--l2'][gi]})">${lab}</span>`+PUNCH.filter(x=>x[3]===gi&&!MAINP.includes(x[0])).map(([k,n,c])=>`<button class="pb" data-k="${k}" style="--c:var(${c})">${n}</button>`).join('')+'</div>';
+  /* the Jam page shows the eight moves you use most; the rest live under More */
+  const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`,
+    ICON={build:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',echo:'<path d="M5 9v6M10 6v12M15 8v8M20 10v4"/>',frz:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+      bloomb:'<path d="M12 3v7M12 14v7M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>',arp:'<path d="M4 18h4v-4h4v-4h4V6h4"/>',beat:'<circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>',
+      stab:'<path d="M4 12h3M10.5 12h3M17 12h3" stroke-width="4"/>',more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>'};
+  $('#punchJ').innerHTML='<div class="pgrid">'+MAINP.map(k=>{const x=PUNCH.find(q=>q[0]===k);return `<button class="pb big" data-k="${k}" style="--c:var(${x[2]})">${IC(ICON[k])}<b>${x[1]}</b></button>`}).join('')+
+    `<button class="pb big more" id="moreb" style="--c:var(--l2)">${IC(ICON.more)}<b>MORE</b></button></div>`;
+  $('#morep').innerHTML='<div class="mhd"><span>More moves <small>tap to lock, hold to use while held</small></span><button class="chip" id="morex">Done</button></div>'+prow('ADD',0)+prow('HOLD',1)+prow('VARY',2);
+  const moreOpen=o=>{const m=$('#morep');if(o){m.style.top=Math.max(0,$('#punchJ').offsetTop-8)+'px'}m.hidden=!o;$('#moreb').classList.toggle('on',o)};
+  $('#moreb').addEventListener('click',()=>moreOpen($('#morep').hidden));$('#morex').addEventListener('click',()=>moreOpen(false));
+  /* clear feedback: a button flashes when pressed, pulses while held, and Echo / Wash show their tail fading out */
+  const pr=e=>{const b=e.target.closest('.pb');if(b)b.classList.add('press')},rl=()=>document.querySelectorAll('.pb.press').forEach(b=>b.classList.remove('press'));
+  ['#punchJ','#morep'].forEach(q=>$(q).addEventListener('pointerdown',pr));addEventListener('pointerup',rl);addEventListener('pointercancel',rl);
 
   document.querySelectorAll('.pb').forEach(b=>{
-    const k=b.dataset.k;let t0=0;
-    if(k==='echo'||k==='wash'){let t0=0;const open=e=>{e.preventDefault();if(!ctx||!playing)return;const t=ctx.currentTime,G=k==='echo'?A.thE.gain:A.thW.gain;t0=t;b.classList.add('on');
+    const k=b.dataset.k;let t0=0;if(!k)return;
+    if(k==='echo'||k==='wash'){let t0=0;const open=e=>{e.preventDefault();if(!ctx||!playing)return;const t=ctx.currentTime,G=k==='echo'?A.thE.gain:A.thW.gain;t0=t;b.classList.add('on','hold');b.classList.remove('tail');
         if(k==='echo'){const dt=60/P.bpm*.75;A.thEL.delayTime.setTargetAtTime(dt,t,.01);A.thER.delayTime.setTargetAtTime(dt,t,.01)}hold(G,t);G.setTargetAtTime(k==='echo'?.9:1.3,t,.015)};
-      const close=()=>{b.classList.remove('on');if(!ctx)return;const G=k==='echo'?A.thE.gain:A.thW.gain,tc=Math.max(ctx.currentTime,t0+60/P.bpm);hold(G,ctx.currentTime);G.setTargetAtTime(0,tc,.04)};
+      const close=()=>{if(!b.classList.contains('hold'))return;b.classList.remove('on','hold');b.style.setProperty('--tl',(k==='echo'?60/P.bpm*5:3.2)+'s');void b.offsetWidth;b.classList.add('tail');clearTimeout(b._tl);b._tl=setTimeout(()=>b.classList.remove('tail'),(k==='echo'?60/P.bpm*5:3.2)*1000);if(!ctx)return;const G=k==='echo'?A.thE.gain:A.thW.gain,tc=Math.max(ctx.currentTime,t0+60/P.bpm);hold(G,ctx.currentTime);G.setTargetAtTime(0,tc,.04)};
       b.addEventListener('pointerdown',open);b.addEventListener('pointerup',close);b.addEventListener('pointercancel',close);return}
     if(k==='build'){b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}buildStart()});const up=()=>buildEnd();b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);return}
     if(k==='bloomb'){let nx='div';b.addEventListener('pointerdown',e=>{e.preventDefault();bloomShot(nx);nx=nx==='div'?'conv':'div'});return}
@@ -1402,7 +1458,7 @@ function build(){
   $('#loct').addEventListener('click',()=>{P.loct={0:12,12:-12,'-12':0}[P.loct||0];save();showOct();paint()});showOct();
   const DRUMK=['kit','fill'];$('#cyc').innerHTML=Object.keys(CYC).filter(k=>!DRUMK.includes(k)).map(k=>`<button id="cy-${k}"></button>`).join('');$('#cycD').innerHTML=DRUMK.map(k=>`<button id="cy-${k}"></button>`).join('');
   /* Shape options in three sections, one shown at a time */
-  const SEC={sound:['Sound',['preset','snd','lead','lmode','lcol','lsus','astrum','ftype','ens','tape','vce','uni','eco']],chords:['Chords',['arr','quant','pre','lmove','lin','srhy','lvar']],arp:['Arp & bass',['asnd','apat','arate','aoct','bpat','creg']]};
+  const SEC={sound:['Sound',['preset','snd','lead','lmode','lcol','tremr','lsus','astrum','ftype','ens','tape','vce','uni','eco']],chords:['Stab & loop',['srhy','lvar']],arp:['Arp & bass',['asnd','apat','arate','aoct','bpat','creg']]};
   const showSec=()=>{$('#shsec').innerHTML=Object.keys(SEC).map(k=>`<button class="chip ${P.shsec===k?'on':''}" data-s="${k}">${SEC[k][0]}</button>`).join('');
     Object.keys(CYC).forEach(k=>{const el=$('#cy-'+k);if(el&&!['kit','fill'].includes(k))el.hidden=!SEC[P.shsec][1].includes(k)})};
   $('#shsec').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;P.shsec=x.dataset.s;save();showSec()});
@@ -1417,7 +1473,7 @@ function build(){
       $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
       $('#pbox .seg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;P[k]=typeof P[k]==='number'?+x.dataset.v:x.dataset.v==='true'?true:x.dataset.v==='false'?false:x.dataset.v;show();
         if(k==='preset'){const pr=PRESETS[P.preset];if(pr){applySnd(pr[1]);P.mxL=PLV[P.preset]??.5;applyMacros();if(pr[2]){Object.assign(P,pr[2]);if(pr[3]){Object.keys(latched).forEach(x=>delete latched[x]);pr[3].forEach(x=>latched[x]=true)}applyMotion();applyMacros();applyDetune();momentsApply()}setTimeout(()=>UIR.forEach(f=>f()),0);if(loop&&loopSt==='play')loop.snd=snapSnd()}}else if(SK.includes(k)){P.preset='custom';UIR.forEach(f=>f())}
-        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
+        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='tremr')applyVT();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
         save();paint();$('#pick').classList.remove('open')});
     });show();UIR.push(show)});
   $('#pick').addEventListener('click',e=>{if(e.target.id==='pick')$('#pick').classList.remove('open')});
@@ -1466,12 +1522,12 @@ function build(){
       paint()}};
   $('#undo').addEventListener('click',()=>{const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;if(u.len)loop.len=u.len;say('Undone.')}paint()});
   const fd=pg=>FADERS.filter(x=>x[2]===pg).map(([k,n,,mn=0,mx=1,st=.01])=>`<div class="fd"><label for="f-${k}">${n}</label><input type="range" id="f-${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><output id="o-${k}"></output></div>`).join('');
-  $('#fadersS').innerHTML=fd('S');$('#fadersD').innerHTML=fd('D');
+  $('#fadersS').innerHTML=fd('S');$('#fadersD').innerHTML=fd('D');$('#fadersG').innerHTML=fd('G');
   FADERS.forEach(([k,,,mn=0,mx=1])=>{const el=$('#f-'+k);if(!el)return;const show=()=>{el.value=P[k];el.style.setProperty('--p',(P[k]-mn)/(mx-mn)*100+'%');const f=90*Math.pow(200,P.filt);
-      $('#o-'+k).textContent=k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Breathe':P.mot<.8?'Flow':'Wild'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
-    el.addEventListener('input',()=>{P[k]=+el.value;fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot')applyMotion();show();applyMacros();save()});show();UIR.push(show)});
+      $('#o-'+k).textContent=k==='vibr'?P.vibr.toFixed(1)+' Hz':k==='glide'?glideSec().toFixed(2)+' s':k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Breathe':P.mot<.8?'Flow':'Wild'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
+    el.addEventListener('input',()=>{P[k]=+el.value;fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot')applyMotion();show();applyMacros();save();if(FADERS.find(x=>x[0]===k)[2]==='G')drawGlideAll()});show();UIR.push(show)});
   document.querySelectorAll('.tabs .chip').forEach(tb=>tb.addEventListener('click',()=>{document.querySelectorAll('.tabs .chip').forEach(x=>x.classList.toggle('on',x===tb));
-    ['jam','shape','drums'].forEach(n=>$('#pg-'+n).hidden=tb.dataset.pg!==n);cw=0;tw=0}));
+    ['jam','glide','shape','drums'].forEach(n=>$('#pg-'+n).hidden=tb.dataset.pg!==n);cw=0;tw=0;if(tb.dataset.pg==='glide')requestAnimationFrame(drawGlideAll)}));
   $('#rec').addEventListener('click',recToggle);
   $('#beaton').addEventListener('click',()=>{latched.beat=!latched.beat;if(!playing&&latched.beat)start();paint()});
   $('#lbars').addEventListener('click',()=>{if(loop&&loopSt!=='off'){odub=!odub;odState={};if(odub)snapLoop()}else{P.lbars={2:4,4:8,8:16,16:2}[P.lbars]||4;save()}paint()});
@@ -1700,15 +1756,79 @@ const TOUR=[
   ['Brighter, darker, two at once','Swipe a pad up for a brighter version of its chord, down for a darker one. Tap two pads quickly for two chords in one bar (the second is marked ½).','#pads','jam'],
   ['Under the pads','Lead moves the lead strip an octave. Lift moves everything up a step (hold for down). 1 bar / 2 bars sets how long each chord lasts. Stab picks how the Stab button chops the chords.','.jrow','jam'],
   ['Play a lead','Slide across this strip to play notes that always fit the chord. Played something nice? Tap Hook: your last 2 bars repeat and follow the chords. To redo it, play again and tap Hook again; tap Hook without playing to stop. Hold Hook for a suggested one.','#lead','jam'],
-  ['Add, hold, vary','Tap a button to lock it on, hold it to use it only while held. Beat cycles full, light and off. Hold Echo or Wash to throw the chords into a long echo or reverb. Hold and Vary each have their own row.','#punchJ','jam'],
+  ['Moves','Build: hold to build up, let go to drop. Echo throws the chords into a long echo while held. Freeze holds the chord, Breathe spreads the lines and pulls them back. Arp, Beat and Stab add layers. More holds the other moves. Tap to lock a move on, hold to use it only while held.','#punchJ','jam'],
+  ['Touch the glide view','Put a finger on the top view while it plays: left-right adds vibrato, up-down adds tremolo. Let go and it eases back.','.scope','jam'],
   ['Filter pad','Drag left or right to make everything darker or brighter, and up for a more resonant sound. It stays where you leave it.','#xyp','jam'],
-  ['Shape the sound','Sound presets set a whole sound in one tap, and you can save your own. Sound, Chords and Arp & bass hold the details. At the bottom: Save, Mixer and Export (WAV, MIDI, song file).','#shsec','shape'],
-  ['Drums','Beat on or off, kit, fills, a step grid you tap in, tempo, swing and pump.','#beaton','drums'],
+  ['Glide','How one chord flows into the next, as a picture. Drag the dot to start the glide earlier, pick how the lines travel and which notes they go to. Tap the picture to hear it.','#gview','glide'],
+  ['Sound','Sound presets set a whole sound in one tap, and you can save your own. Vibrato and tremolo are here too. At the bottom: Save, Mixer and Export (WAV, MIDI, song file).','#shsec','shape'],
+  ['Beat','Beat on or off, kit, fills, a step grid you tap in, tempo, swing and pump.','#beaton','drums'],
   ['Loop your chords','Tap Loop: it records your chords, the buttons you use, the lead and filter moves from the next bar, for the number of bars next to it. Then it repeats. Tap a pad while it plays to swap that chord.','#looprow','jam'],
   ['The loop menu','While a loop plays, Loop ▾ opens the menu. Overdub: tap buttons to switch layers on or off in the loop from that point. Undo takes back the last change. Loop B records a second part, and Chain plays A and B in an order like A A B A by itself.','#loop','jam'],
   ['Edit the loop','Tap the loop bar to edit. Each block is half a bar: give it another chord, a darker or brighter version, or a Break (its last beat goes quiet). On the Layers tab you switch arp, reese, beat and more on or off per block.','#tl','jam'],
   ['Make it move','Some moves to try: hold Echo just before a chord change, tap Beat to a light beat for a breakdown, lock Pedal so the bass stays while the chords move, and Lift ↑ for a key change at the end.','#punchJ','jam'],
   ['Keep your music','Save keeps up to four songs in this browser. Export saves a song file you can keep or open on another device, records a WAV, or saves the loop as MIDI. Hold any button to read what it does; this tour is under Help.','#expbtn','shape']];
+
+/* ---------- the Glide page: a picture of one chord gliding into the next ----------
+   It runs the same rules as the engine (start point, arrive shape, speeds, one by one) on a sample chord change. */
+const GCOL=['--l1','--l2','--l3','--l4','--lead','--hot'];
+function gSim(o){const bpm=P.bpm,sd=60/bpm/4,beat=60/bpm,bar=16*sd,arr0=o.arr??P.arr,pre=o.pre??P.pre,lm=o.lmove??P.lmove,spread=o.spread??P.spread,stag=o.stag??P.stag,glide=o.glide??P.glide;
+  const A=[60,64,67,71,48,55],B={smooth:[62,65,69,72,50,57],par:[65,69,72,76,53,60],wide:[69,60,76,65,45,62]}[lm]||[62,65,69,72,50,57];
+  const SPR=[.45,1,1.6,2.3,.8,1.3],srt=B.slice(0,4).sort((a,b)=>a-b),midM=(srt[1]+srt[2])/2,mid=midM,gs=.02+glide*glide*1.6;
+  const p=pre===16?16:pre,t0=bar,start=p>0?t0-p*sd:t0,arrive=p>0?p*sd:0,arr=arr0==='mix'?'curve':arr0;
+  const ev=A.map((a,i)=>{const k=i,old=a,c=B[i],e=[];const sp=(t,v,tc)=>e.push([t,v,tc]);const t=start;
+    if(arr==='curve'){const W=arrive>0?arrive:Math.max(.25,gs*2),fr=[0,.14,.28,.42,.56,.68][k],st=t+W*fr,du=Math.max(.04,W*(1-fr));sp(st,old+(c-old)*.22,du*.3);sp(st+du*.5,c,du*.11);return e}
+    if(arr==='sfan'){sp(t,mid,arrive>0?arrive/4:.04);sp(t+(arrive>0?arrive:.16),c,beat*4/4.5);return e}
+    let g=arrive>0?arrive*(1-spread*.5*(1-SPR[k]/2.3)):gs*(1+spread*(SPR[k]-1));let tt=t+(arrive>0?0:stag*beat*.5*(k%4)/3);const tc=Math.max(.002,arrive>0?g/5:g/4);
+    if(arr==='fan'){sp(tt,mid,.03);sp(tt+.1,c,tc);return e}if(arr==='coll'){sp(tt,c+(c>=midM?9:-9),.035);sp(tt+.1,c,tc);return e}
+    if(arr==='fall'){sp(tt,c+7,.03);sp(tt+.09,c,tc);return e}if(arr==='rise'){sp(tt,c-7,.03);sp(tt+.09,c,tc);return e}
+    if(arr==='late'&&k===0)tt+=arrive>0?arrive:beat;sp(tt,c,tc);return e});
+  const T=bar*1.55,N=o.n||220,dt=T/N,out=ev.map((e,i)=>{let v=A[i],j=0,cur=null;const pts=[];e.sort((x,y)=>x[0]-y[0]);
+    for(let q=0;q<=N;q++){const tm=q*dt;while(j<e.length&&e[j][0]<=tm)cur=e[j++];if(cur)v+=(cur[1]-v)*(1-Math.exp(-dt/cur[2]));pts.push(v)}return pts});
+  return {lines:out,T,bar,start,sd}}
+function gDraw(cv,o,big){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=r.width,h=r.height;if(!w||!h)return;cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const S=gSim(o),cs=getComputedStyle(document.documentElement),lo=43,hi=78,pad=big?14:4,
+    X=t=>pad+(w-2*pad)*t/S.T,Y=m=>h-(big?26:6)-(h-(big?44:12))*(m-lo)/(hi-lo);
+  if(big){x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=1;for(let b=0;b<=6;b++){const tx=X(b*4*S.sd);x.beginPath();x.moveTo(tx,8);x.lineTo(tx,h-20);x.stroke()}
+    x.setLineDash([4,4]);x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(X(S.bar),8);x.lineTo(X(S.bar),h-20);x.stroke();x.setLineDash([]);
+    x.fillStyle='rgba(201,205,240,.75)';x.font='600 11px system-ui,sans-serif';x.fillText('chord A',X(0)+4,18);x.fillText('chord B',X(S.bar)+6,18);x.fillText('new bar',X(S.bar)+6,h-8)}
+  S.lines.forEach((pts,i)=>{x.strokeStyle=cs.getPropertyValue(GCOL[i]).trim()||'#fff';x.lineWidth=big?3:1.6;x.lineCap='round';x.beginPath();pts.forEach((m,q)=>{const tx=X(q*S.T/(pts.length-1)),ty=Y(m);q?x.lineTo(tx,ty):x.moveTo(tx,ty)});x.stroke()});
+  if(big){const sx=X(S.start),sy=h-20;x.strokeStyle='rgba(255,179,71,.5)';x.lineWidth=1;x.beginPath();x.moveTo(sx,8);x.lineTo(sx,sy);x.stroke();
+    x.fillStyle=cs.getPropertyValue('--hot').trim()||'#ffb347';x.beginPath();x.arc(sx,sy,9,0,7);x.fill();x.fillStyle='#10121f';x.font='700 10px system-ui,sans-serif';x.fillText('↔',sx-6,sy+4);
+    x.fillStyle='rgba(255,179,71,.95)';x.font='600 11px system-ui,sans-serif';const lb=(CYC.pre[1].find(q=>q[0]===P.pre)||[0,''])[1];x.textAlign=sx>w*.6?'right':'left';x.fillText('glide starts: '+lb,sx+(sx>w*.6?-14:14),h-8);x.textAlign='left';
+    x.fillStyle='rgba(201,205,240,.5)';x.font='500 10px system-ui,sans-serif';x.textAlign='right';x.fillText('drag the dot · tap to hear',w-8,36);x.textAlign='left';gGeo={X,S,w}}}
+let gGeo=null;
+function drawGlideAll(){if($('#pg-glide').hidden&&getComputedStyle($('#pg-glide')).display==='none')return;
+  gDraw($('#gcv'),{},true);
+  document.querySelectorAll('#garr button').forEach(b=>gDraw(b.querySelector('canvas'),{arr:b.dataset.v,n:90},false));
+  document.querySelectorAll('#glm button').forEach(b=>gDraw(b.querySelector('canvas'),{lmove:b.dataset.v,arr:'glide',n:90},false))}
+function gSet(k,v){P[k]=v;if(k==='lmove'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}save();UIR.forEach(f=>f());paint();gMark();drawGlideAll()}
+function gMark(){document.querySelectorAll('#garr button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.arr));document.querySelectorAll('#glm button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.lmove));
+  document.querySelectorAll('#gq button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.quant));document.querySelectorAll('#glin button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.lin))}
+$('#garr').innerHTML=CYC.arr[1].map(([v,n])=>`<button data-v="${v}" aria-label="Arrive: ${n}"><canvas></canvas><span>${n}</span></button>`).join('');
+$('#glm').innerHTML=CYC.lmove[1].map(([v,n])=>`<button data-v="${v}" aria-label="Lines move: ${n}"><canvas></canvas><span>${n}</span></button>`).join('');
+$('#gq').innerHTML=CYC.quant[1].map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('');
+$('#glin').innerHTML=CYC.lin[1].map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('');
+[['#garr','arr'],['#glm','lmove'],['#gq','quant'],['#glin','lin']].forEach(([sel,k])=>$(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(b)gSet(k,b.dataset.v)}));
+{const gv=$('#gview');let down=null;const PRE=[16,8,4,2,1,0];
+  const toPre=cx=>{if(!gGeo)return P.pre;const r=gv.getBoundingClientRect(),t=Math.max(0,Math.min(gGeo.S.bar,(cx-r.left-14)/(r.width-28)*gGeo.S.T)),st=(gGeo.S.bar-t)/gGeo.S.sd;
+    return PRE.reduce((a,b)=>Math.abs(b-st)<Math.abs(a-st)?b:a)};
+  gv.addEventListener('pointerdown',e=>{down={x:e.clientX,moved:false};try{gv.setPointerCapture(e.pointerId)}catch(x){}});
+  gv.addEventListener('pointermove',e=>{if(!down)return;if(Math.abs(e.clientX-down.x)>8)down.moved=true;if(down.moved){const p=toPre(e.clientX);if(p!==P.pre){P.pre=p;preStarted=false;save();drawGlideAll()}}});
+  const up=()=>{if(!down)return;const m=down.moved;down=null;if(m){UIR.forEach(f=>f());return}
+    /* tap: hear it. Not playing yet: start. Playing: glide to another chord */
+    if(!playing){start();return}tapPad(cur===0?3:0)};
+  gv.addEventListener('pointerup',up);gv.addEventListener('pointercancel',()=>{down=null})}
+addEventListener('resize',()=>requestAnimationFrame(drawGlideAll));
+setTimeout(()=>{gMark();drawGlideAll()},50);
+/* the glide view is also a touch pad: left-right adds vibrato, up-down adds tremolo, while your finger is on it */
+{const sc=document.querySelector('.scope');sc.style.touchAction='none';
+  sc.insertAdjacentHTML('beforeend','<div class="vthint">touch: ↔ vibrato · ↕ tremolo</div><div class="vtdot" hidden></div><div class="vtlab" hidden></div>');
+  const dot=sc.querySelector('.vtdot'),lab=sc.querySelector('.vtlab');
+  const mv=e=>{const r=sc.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
+    vtX={v:x,t:y};applyVT(.03);dot.style.left=x*100+'%';dot.style.top=(1-y)*100+'%';lab.textContent='vibrato '+Math.round(x*100)+'  ·  tremolo '+Math.round(y*100)};
+  sc.addEventListener('pointerdown',e=>{if(!ctx||!playing)return;try{sc.setPointerCapture(e.pointerId)}catch(x){}dot.hidden=lab.hidden=false;sc.classList.add('vt');mv(e)});
+  sc.addEventListener('pointermove',e=>{if(vtX)mv(e)});
+  const up=()=>{if(!vtX)return;vtX=null;applyVT(.25);dot.hidden=lab.hidden=true;sc.classList.remove('vt')};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
 function tour(i){
   const hole=$('#tourhole'),card=$('#tourcard');if(i>=TOUR.length||i<0){hole.hidden=card.hidden=true;try{localStorage.setItem('gliss-tour','1')}catch(e){};return}
   const [h,txt,sel,pg]=TOUR[i];const tb=document.querySelector(`.tabs [data-pg="${pg}"]`);if(tb&&getComputedStyle(document.querySelector('.tabs')).display!=='none')tb.click();

@@ -1,5 +1,8 @@
 # Gliss
 
+> **ui branch:** a fresh redesign in progress (experimental beta 0.895 · UI). The Jam page shows eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More); a new **Glide** tab shows how one chord flows into the next as a picture; touching the glide view adds vibrato (left-right) and tremolo (up-down); Sound has Vibrato and Tremolo settings. The parked version is on the `parked-0.894` branch and on `main`.
+
+
 A live-playable synth for gliding chords, by Superrated. Currently an experimental beta.
 
 Six chord pads, and every note of the chord slides to the next chord as its own line. You can add arps, a counter line, a reese bass and a beat, play a lead on top, loop it, and build it into a track.
