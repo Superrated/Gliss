@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.948** — The note run before a chord (Glide › Before chord) now plays in your arp sound instead of one fixed sound.
 - **0.947** — Afro dusk: the jumpy rubber bassline replaced by a deep sub on the offbeats.
 - **0.946** — Performance: a **meter** in Help (sound engine load, dropouts, late timers, with a hint what to change), a **Timing** setting in Sound › Advanced (**Fast** or **Steady**: bigger steps, no stutter in busy moments, a touch more delay), and metallic hats now reuse one set of oscillators instead of making six new ones per hit. Sunday bossa replaced by **Afro dusk** (warm afro house: FM piano, kalimba, soft pluck, rubber bass).
 - **0.945** — **Octave** (the chord jumps an octave up) takes Wash's place in the main moves; Wash moved to More. Filter / Mute / Energy is now one big button that steps to the next view on each tap (the three small buttons were too tiny). A red dot on it shows when something is muted.

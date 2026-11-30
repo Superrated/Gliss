@@ -75,7 +75,7 @@ function init(){
   /* arp */
   A.a1=osc('sawtooth',440);A.a2=osc('sawtooth',440);A.a2.detune.value=12;A.af=lp(1500,1.8);A.aa=g(0);A.ap=pan(0);const ao=g(.42),a2g=g(.5);A.a2g=a2g;
   A.a1.connect(A.af);A.a2.connect(a2g);a2g.connect(A.af);A.af.connect(A.aa);A.aa.connect(A.ap);A.mxA=g(1);A.muA=g(1);A.mxA.connect(A.muA);A.eqAh=bq('highpass',20,undefined,.7);A.eqAs=bq('highshelf',3000,0);A.dkA=g(1);A.muA.connect(A.eqAh);A.eqAh.connect(A.eqAs);A.eqAs.connect(A.dkA);A.dkA.connect(A.ldF);A.ap.connect(ao);ao.connect(A.mxA);
-  A.h1=osc('sawtooth',440);A.h2=osc('triangle',880);A.hf=lp(2200,2.5);A.ha=g(0);A.hp=pan(0);const ho=g(.5),h2g=g(.6);
+  A.h1=osc('sawtooth',440);A.h2=osc('triangle',880);A.hf=lp(2200,2.5);A.ha=g(0);A.hp=pan(0);const ho=g(.5),h2g=g(.6);A.h2g=h2g;
   A.h1.connect(A.hf);A.h2.connect(h2g);h2g.connect(A.hf);A.hf.connect(A.ha);A.ha.connect(A.hp);A.hp.connect(ho);ho.connect(A.mxA);
   [A.h1,A.h2].forEach(o=>A.bend.connect(o.detune));
   /* counter line */

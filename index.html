@@ -474,7 +474,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.947</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.948</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -886,7 +886,7 @@ function init(){
   /* arp */
   A.a1=osc('sawtooth',440);A.a2=osc('sawtooth',440);A.a2.detune.value=12;A.af=lp(1500,1.8);A.aa=g(0);A.ap=pan(0);const ao=g(.42),a2g=g(.5);A.a2g=a2g;
   A.a1.connect(A.af);A.a2.connect(a2g);a2g.connect(A.af);A.af.connect(A.aa);A.aa.connect(A.ap);A.mxA=g(1);A.muA=g(1);A.mxA.connect(A.muA);A.eqAh=bq('highpass',20,undefined,.7);A.eqAs=bq('highshelf',3000,0);A.dkA=g(1);A.muA.connect(A.eqAh);A.eqAh.connect(A.eqAs);A.eqAs.connect(A.dkA);A.dkA.connect(A.ldF);A.ap.connect(ao);ao.connect(A.mxA);
-  A.h1=osc('sawtooth',440);A.h2=osc('triangle',880);A.hf=lp(2200,2.5);A.ha=g(0);A.hp=pan(0);const ho=g(.5),h2g=g(.6);
+  A.h1=osc('sawtooth',440);A.h2=osc('triangle',880);A.hf=lp(2200,2.5);A.ha=g(0);A.hp=pan(0);const ho=g(.5),h2g=g(.6);A.h2g=h2g;
   A.h1.connect(A.hf);A.h2.connect(h2g);h2g.connect(A.hf);A.hf.connect(A.ha);A.ha.connect(A.hp);A.hp.connect(ho);ho.connect(A.mxA);
   [A.h1,A.h2].forEach(o=>A.bend.connect(o.detune));
   /* counter line */
@@ -1343,10 +1343,14 @@ function undoAll(){const u=UNDO.pop();if(!u){say('Nothing to undo.');return}cons
   SC.splice(0,4,...u.SC);scSave();Object.assign(MUTE,u.MUTE);SOLO=u.SOLO;
   if(ctx){applySound();applyLead();applyFx();applyArpSnd();applyMacros();momentsApply();applyMute();if(P.uni!==uni)buildLines();setChord(cur)}
   if(window.redrawGrid)redrawGrid();UIR.forEach(f=>f());save();paint();say('Undone: '+u.label+'.')}
-function hopHit(t,m,len,pv){
-  const f=mtof(m);A.h1.frequency.setValueAtTime(f,t);A.h2.frequency.setValueAtTime(f*2,t);
-  const cp=leadCap();A.hf.frequency.setTargetAtTime(Math.min(7000,cp),t,.002);A.hf.frequency.setTargetAtTime(Math.min(900,cp),t+.01,.09);
-  A.ha.gain.setTargetAtTime(.95,t,.002);A.ha.gain.setTargetAtTime(0,t+len,Math.min(.09,len*.5));
+/* the small extra voice: counter lines use its own saw sound; the note run before a chord borrows the arp sound you chose */
+function hopHit(t,m,len,pv,as){
+  const f=mtof(m),w1=as?as.w1:'sawtooth',w2=as?as.w2:'triangle',cp=leadCap();if(A.h1.type!==w1)A.h1.type=w1;if(A.h2.type!==w2)A.h2.type=w2;
+  A.h1.frequency.setValueAtTime(f,t);A.h2.frequency.setValueAtTime(as?f*Math.pow(2,as.d2/1200):f*2,t);A.h2g.gain.setTargetAtTime(as?as.g2:.6,t,.003);A.hf.Q.setTargetAtTime(as?(as.q||1.8):2.5,t,.003);
+  if(as){const cut=(500+P.filt*1500)*as.br;A.hf.frequency.setTargetAtTime(Math.min(9000,cut*4,cp),t,.003);A.hf.frequency.setTargetAtTime(Math.min(cut,cp),t+.015,.11);
+    A.ha.gain.setTargetAtTime(.95*(as.v||1),t,.002);A.ha.gain.setTargetAtTime(0,as.dec?t+.01:t+len,as.dec?Math.min(as.dec,len*1.5):Math.min(.09,len*.5))}
+  else{A.hf.frequency.setTargetAtTime(Math.min(7000,cp),t,.002);A.hf.frequency.setTargetAtTime(Math.min(900,cp),t+.01,.09);
+  A.ha.gain.setTargetAtTime(.95,t,.002);A.ha.gain.setTargetAtTime(0,t+len,Math.min(.09,len*.5))}
   A.hp.pan.setTargetAtTime(pv,t,.01);arpV.push({t,m});
 }
 /* something that announces the chord change, in the last quarter beat before it */
@@ -1359,7 +1363,7 @@ function leadIn(t,pi,arrive,n,force){
   else if(k==='run'){const ch=chordAt(pi),root=(P.key+ch[0])%12,tn=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),lad=[];
     for(let m=55;m<=96;m++)if(tn.includes(m%12))lad.push(m);
     const cnt=Math.max(2,n*2),st=Math.max(0,lad.findIndex(m=>m>=72)-cnt+1);
-    for(let i=0;i<cnt;i++)hopHit(t+i*arrive/cnt,lad[Math.min(lad.length-1,st+i)],arrive/cnt*.8,(i/cnt-.5)*.9)}
+    const as=ASND[P.asnd]||ASND.saw;for(let i=0;i<cnt;i++)hopHit(t+i*arrive/cnt,lad[Math.min(lad.length-1,st+i)],arrive/cnt*.8,(i/cnt-.5)*.9,as)}
 }
 /* arp sounds: wave pair, second voice tuning and level, brightness, and how the note dies away (0 = held for the step) */
 const ASND={saw:{w1:'sawtooth',w2:'sawtooth',d2:12,g2:.5,br:1,dec:0,v:1},pluck:{w1:'sawtooth',w2:'square',d2:-1200,g2:.35,br:1.6,dec:.07,v:1.4},
@@ -2775,7 +2779,7 @@ const GUIDE=[
   ['Newer sounds','<ul><li><b>Leads</b>: Cowbell, Hyper, Whine, Soft pluck.</li><li><b>Bass presets</b>: 808 slide, Donk, Rubber, Fuzz sub.</li><li><b>Arp sounds</b> (both arps): Supersaw pluck, Kalimba, Glass pluck, Vocal blip.</li><li><b>Chord sounds</b>: FM piano, Choir aah.</li><li><b>Kits</b>: Punchy, Breaks.</li><li><b>Presets</b> that combine them: FM keys, Choir, Phonk, Hyper pop, Afro dusk, West coast.</li></ul>'],
   ['Sound ▾ panels','<p><b>Lead</b>: Sound tab (plays, shape, layer, echo, tone, unison) and Play tab (timing: instant or snap to beat, glide on/off, slide, range, loop feel, sustain, colour).</p><p><b>Bass</b>: glide, range, loop feel, sound, pattern, a squelch pad, sub, drive, duck under kick and an <b>LFO</b> (speed and depth). The lead Sound tab has its own LFO on the filter too.</p>']]],
  ['Glide',[
-  ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Before chord</b>: six pictures of what plays just before a chord lands (nothing, swell, note run, cascade, dip, mix).</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
+  ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Before chord</b>: six pictures of what plays just before a chord lands (nothing, swell, note run, cascade, dip, mix). The note run plays in your arp sound.</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
  ['Sound and mix',[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, bloom, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode.</li></ul>'],
   ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Master</b>: glue, width, reverb type, delay type, texture (vinyl, tape, rain, air).</li></ul>']]],

@@ -104,10 +104,14 @@ function undoAll(){const u=UNDO.pop();if(!u){say('Nothing to undo.');return}cons
   SC.splice(0,4,...u.SC);scSave();Object.assign(MUTE,u.MUTE);SOLO=u.SOLO;
   if(ctx){applySound();applyLead();applyFx();applyArpSnd();applyMacros();momentsApply();applyMute();if(P.uni!==uni)buildLines();setChord(cur)}
   if(window.redrawGrid)redrawGrid();UIR.forEach(f=>f());save();paint();say('Undone: '+u.label+'.')}
-function hopHit(t,m,len,pv){
-  const f=mtof(m);A.h1.frequency.setValueAtTime(f,t);A.h2.frequency.setValueAtTime(f*2,t);
-  const cp=leadCap();A.hf.frequency.setTargetAtTime(Math.min(7000,cp),t,.002);A.hf.frequency.setTargetAtTime(Math.min(900,cp),t+.01,.09);
-  A.ha.gain.setTargetAtTime(.95,t,.002);A.ha.gain.setTargetAtTime(0,t+len,Math.min(.09,len*.5));
+/* the small extra voice: counter lines use its own saw sound; the note run before a chord borrows the arp sound you chose */
+function hopHit(t,m,len,pv,as){
+  const f=mtof(m),w1=as?as.w1:'sawtooth',w2=as?as.w2:'triangle',cp=leadCap();if(A.h1.type!==w1)A.h1.type=w1;if(A.h2.type!==w2)A.h2.type=w2;
+  A.h1.frequency.setValueAtTime(f,t);A.h2.frequency.setValueAtTime(as?f*Math.pow(2,as.d2/1200):f*2,t);A.h2g.gain.setTargetAtTime(as?as.g2:.6,t,.003);A.hf.Q.setTargetAtTime(as?(as.q||1.8):2.5,t,.003);
+  if(as){const cut=(500+P.filt*1500)*as.br;A.hf.frequency.setTargetAtTime(Math.min(9000,cut*4,cp),t,.003);A.hf.frequency.setTargetAtTime(Math.min(cut,cp),t+.015,.11);
+    A.ha.gain.setTargetAtTime(.95*(as.v||1),t,.002);A.ha.gain.setTargetAtTime(0,as.dec?t+.01:t+len,as.dec?Math.min(as.dec,len*1.5):Math.min(.09,len*.5))}
+  else{A.hf.frequency.setTargetAtTime(Math.min(7000,cp),t,.002);A.hf.frequency.setTargetAtTime(Math.min(900,cp),t+.01,.09);
+  A.ha.gain.setTargetAtTime(.95,t,.002);A.ha.gain.setTargetAtTime(0,t+len,Math.min(.09,len*.5))}
   A.hp.pan.setTargetAtTime(pv,t,.01);arpV.push({t,m});
 }
 /* something that announces the chord change, in the last quarter beat before it */
@@ -120,7 +124,7 @@ function leadIn(t,pi,arrive,n,force){
   else if(k==='run'){const ch=chordAt(pi),root=(P.key+ch[0])%12,tn=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),lad=[];
     for(let m=55;m<=96;m++)if(tn.includes(m%12))lad.push(m);
     const cnt=Math.max(2,n*2),st=Math.max(0,lad.findIndex(m=>m>=72)-cnt+1);
-    for(let i=0;i<cnt;i++)hopHit(t+i*arrive/cnt,lad[Math.min(lad.length-1,st+i)],arrive/cnt*.8,(i/cnt-.5)*.9)}
+    const as=ASND[P.asnd]||ASND.saw;for(let i=0;i<cnt;i++)hopHit(t+i*arrive/cnt,lad[Math.min(lad.length-1,st+i)],arrive/cnt*.8,(i/cnt-.5)*.9,as)}
 }
 /* arp sounds: wave pair, second voice tuning and level, brightness, and how the note dies away (0 = held for the step) */
 const ASND={saw:{w1:'sawtooth',w2:'sawtooth',d2:12,g2:.5,br:1,dec:0,v:1},pluck:{w1:'sawtooth',w2:'square',d2:-1200,g2:.35,br:1.6,dec:.07,v:1.4},
