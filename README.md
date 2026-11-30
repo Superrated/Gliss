@@ -101,3 +101,11 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 ## License
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
+
+## What's new in 0.904
+- Arp styles and sounds now match each preset and each of the 8 start vibes
+- New arp sounds: Soft and Acid; arp accents and ratchets
+- Hold Arp = Dissolve (chord melts into the arp); Line arp stab style
+- MIDI file export of all parts (chords, lead, loops, bassline, drums)
+- Global Undo button (↶) under the pads
+
