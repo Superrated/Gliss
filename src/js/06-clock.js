@@ -14,7 +14,7 @@ function schedStep(s,t,dur){
   /* hits: hold a note on the lead or bass strip and it plays again on every beat of the chosen rhythm */
   if(ribLive!==null&&repLN!=null&&repHit('lrep',s)&&t-ribDownT>.07){strumNote(repLN,t,false);strumEnd(t+sd*.55)}
   if(bassLive!==null&&bassNote!=null&&repHit('brep',s)&&t-bassDownT>.07){bassPlay(bassNote,t,false);bassStop(t+sd*.6)}
-  if(b===0){barV.push(t);if(barV.length>12)barV.shift()}
+  if(b===0){hatIdle(t);barV.push(t);if(barV.length>12)barV.shift()}
   uiQ.push({t,f:()=>{visStep=s;gPh(s);if(b===0){const el=$('#tl');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}});
   /* chord queue: tapped pads wait for the next bar or beat, and the lines may start gliding early so they land on it */
   let did=false;const LA=Math.min(Math.max(4,P.pre),Math.max(4,L/2));
@@ -199,9 +199,10 @@ function tick(){
      if it keeps happening, Eco mode switches itself on (Eco: Auto). */
   {const now=ctx.currentTime;
    if(nextT<now-.3)nextT=now+.05;
-   else if(nextT<now+.004&&!document.hidden){nextT=now+.02;lateUntil=now+20;lateN++;
+   else if(nextT<now+.004&&!document.hidden){nextT=now+.02;lateUntil=now+20;lateN++;PERF.late++;
      if(lateN>=3&&!autoEco&&P.eco!=='off'&&P.eco!=='on'&&!weakDevice){autoEco=true;uiQ.push({t:now,f:()=>say('Eco mode switched on to keep the timing steady.')})}}}
-  while(nextT<ctx.currentTime+(document.hidden?1.2:(ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0))){
+  perfTick();
+  while(nextT<ctx.currentTime+(document.hidden?1.2:(P.lat==='steady'?.2:ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0))){
     const sd=60/P.bpm/4,sw=P.swing*.3,dur=sd*(step%2?1-sw:1+sw);
     schedStep(step,nextT,dur);nextT+=dur;step++;
   }
@@ -225,7 +226,7 @@ const TIPS={arp:'Arp: tap the left half for Arp 1, the right half for Arp 2 (the
 Object.keys(CYC).forEach(k=>{if(!TIPS['cy-'+k])TIPS['cy-'+k]=CYC[k][0].charAt(0)+CYC[k][0].slice(1).toLowerCase()+': tap to choose.'});
 Object.assign(TIPS,{'cy-preset':'Sets the chord sound, arp sound, lead, ensemble, voicing, tape and drive in one go.','cy-quant':'When a tapped chord lands: next bar, every 2 bars, next beat or right away. The button under the pads switches between 1 and 2 bars.','cy-pre':'When the notes start gliding to the next chord.',
   'cy-lmove':'How the chord notes move: to the closest note, all together, or in big leaps.','cy-lin':'A little extra just before each chord change.','cy-lvar':'Small changes on repeats of the loop: a brighter chord now and then, a different ending for the hook, and a chord in the last half bar that pulls back to the start.','cy-uni':'How many detuned voices each chord note has.',
-  'cy-vce':'Close keeps the chord notes together; Open spreads them wide.','cy-ens':'A warm stereo chorus on the chords.','cy-eco':'Auto turns on Eco mode on weaker phones. Eco uses up to 3 voices per note, the Clean filter, lighter distortion and a shorter reverb, so it does not crackle. Full quality always uses everything.','cy-ftype':'Clean is precise and light on the phone; Ladder is warmer and its resonance sings when you sweep the filter pad.','cy-tape':'Worn cassette: slow wobble, hiss and dull highs.','cy-alen':'Short patterns of 3, 5 or 7 notes drift across the beat.','cy-frhy':'Opens and closes the filter in rhythm.'});
+  'cy-vce':'Close keeps the chord notes together; Open spreads them wide.','cy-ens':'A warm stereo chorus on the chords.','cy-lat':'Fast gives the quickest response to your fingers. Steady lets the phone work in bigger steps: notes come a touch later, but busy moments no longer stutter. Changing it restarts Gliss.','cy-eco':'Auto turns on Eco mode on weaker phones. Eco uses up to 3 voices per note, the Clean filter, lighter distortion and a shorter reverb, so it does not crackle. Full quality always uses everything.','cy-ftype':'Clean is precise and light on the phone; Ladder is warmer and its resonance sings when you sweep the filter pad.','cy-tape':'Worn cassette: slow wobble, hiss and dull highs.','cy-alen':'Short patterns of 3, 5 or 7 notes drift across the beat.','cy-frhy':'Opens and closes the filter in rhythm.'});
 let tipT=0,tipShown=false;
 document.addEventListener('pointerdown',e=>{const tp0=$('#tip');if(tp0&&!tp0.hidden)tp0.hidden=true;tipShown=false;const el=e.target.closest('.pb,#cyc button,#cycD button,#loct,#qbtn,#srbtn,#strumb,#setbtn,#loop,#lbars,#rec,#mixbtn,#savebtn,#expbtn');if(!el)return;
   const key=el.classList.contains('pb')?el.dataset.k:el.id,txt=TIPS[key];if(!txt)return;if(playing&&el.classList.contains('pb'))return;tipShown=false;clearTimeout(tipT);

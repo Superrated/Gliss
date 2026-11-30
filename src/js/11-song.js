@@ -115,3 +115,7 @@ function smpMenu(){const has=!!SMP.raw,sec=has?(SMP.raw.length/SMP_SR*(P.smpB-P.
   ['smpa','smpe','smpt'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();play()}))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#smpb'))smpMenu()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vibeb'))quickStart()});
+
+/* the performance meter refreshes while Help is open */
+setInterval(()=>{const el=document.getElementById('perf');if(el&&el.offsetParent)el.innerHTML=perfText()},1000);
+document.addEventListener('click',e=>{if(e.target.id==='perfr'){perfReset();PERF.peak=-1;const el=document.getElementById('perf');if(el)el.innerHTML=perfText()}});

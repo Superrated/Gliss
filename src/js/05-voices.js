@@ -177,13 +177,17 @@ function noiseHit(t,type,f,v,dec){const s=ctx.createBufferSource();s.buffer=A.no
   const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl);fl.connect(g);g.connect(A.drum);
   s.start(t,Math.random()*.5);s.stop(t+dec+.02)}
 /* closed hat: metallic (six square waves through a band-pass, like the classic machines) or noise for the softer kits */
-function hat(t,v,dec){const K=KIT();if(!K.mh||ecoOn()){noiseHit(t,'highpass',K.hf,v,dec);return}
-  const g=ctx.createGain(),bp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=10200;bp.Q.value=.9;hp.type='highpass';hp.frequency.value=7200;
-  g.gain.setValueAtTime(v*1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+dec*1.4);bp.connect(hp);hp.connect(g);g.connect(A.drum);
-  [2,3,4.16,5.43,6.79,8.21].forEach(r=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=40*r*(K.k0>200?1.08:1);o.connect(bp);o.start(t);o.stop(t+dec*1.5+.02)});return g}
+const HATR=[2,3,4.16,5.43,6.79,8.21];
+function hatBank(){if(A.hb)return A.hb;const bp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter(),gc=ctx.createGain(),go=ctx.createGain();bp.type='bandpass';bp.frequency.value=10200;bp.Q.value=.9;hp.type='highpass';hp.frequency.value=7200;
+  gc.gain.value=0;go.gain.value=0;const os=HATR.map(r=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=40*r;o.connect(bp);o.start();return o});bp.connect(hp);gc.connect(A.drum);go.connect(A.drum);return A.hb={os,hp,gc,go,on:false,last:0}}
+/* the bank is unplugged after a few silent seconds, so it costs nothing while no hats play */
+function hatIdle(t){const B=A.hb;if(B&&B.on&&t-B.last>3){try{B.hp.disconnect()}catch(e){}B.on=false}}
+function hat(t,v,dec,open){const K=KIT();if(!K.mh||ecoOn()){noiseHit(t,'highpass',K.hf,v,dec);return}
+  const B=hatBank(),g=open?B.go:B.gc,m=K.k0>200?1.08:1;B.last=t;if(!B.on){B.hp.connect(B.gc);B.hp.connect(B.go);B.on=true}
+  B.os.forEach((o,k)=>o.frequency.setValueAtTime(40*HATR[k]*m,t));g.gain.setTargetAtTime(v*2.7,t,.0012);g.gain.setTargetAtTime(0,t+.004,Math.max(.006,dec*.2));return g}
 /* open hat (a closed hat cuts it short, like a real one) and a short tuned perc click */
 let ohG=null,breathT=null,dissolve=false;
-function openHat(t,v=1){drumV.push({t,k:2});const K=KIT();if(K.mh&&!ecoOn()){const g=hat(t,.2*K.hv*v*.8,.3);ohG={g,t};return}const s=ctx.createBufferSource();s.buffer=A.noise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=K.hf*.8;const g=ctx.createGain();
+function openHat(t,v=1){drumV.push({t,k:2});const K=KIT();if(K.mh&&!ecoOn()){const g=hat(t,.2*K.hv*v*.8,.3,true);ohG={g,t};return}const s=ctx.createBufferSource();s.buffer=A.noise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=K.hf*.8;const g=ctx.createGain();
   g.gain.setValueAtTime(.2*K.hv*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.36);s.connect(f);f.connect(g);g.connect(A.drum);s.start(t,Math.random()*.5);s.stop(t+.4);ohG={g,t}}
 function chokeOH(t){if(ohG&&t>ohG.t+.01){try{ohG.g.gain.cancelScheduledValues(t);ohG.g.gain.setTargetAtTime(0,t,.01)}catch(e){}ohG=null}}
 function perc(t,v=1){drumV.push({t,k:3});const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(940,t);o.frequency.exponentialRampToValueAtTime(640,t+.05);

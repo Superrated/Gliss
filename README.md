@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.946** — Performance: a **meter** in Help (sound engine load, dropouts, late timers, with a hint what to change), a **Timing** setting in Sound › Advanced (**Fast** or **Steady**: bigger steps, no stutter in busy moments, a touch more delay), and metallic hats now reuse one set of oscillators instead of making six new ones per hit. Sunday bossa replaced by **Afro dusk** (warm afro house: FM piano, kalimba, soft pluck, rubber bass).
 - **0.945** — **Octave** (the chord jumps an octave up) takes Wash's place in the main moves; Wash moved to More. Filter / Mute / Energy is now one big button that steps to the next view on each tap (the three small buttons were too tiny). A red dot on it shows when something is muted.
 - **0.944** — A **Vibe ▾** button on the picture (Jam tab) to pick another vibe at any time. Borrowed pads are much clearer: a dashed coloured border and a "♭ BORROWED" label; pads with a moved bass note keep their right arrow lit. The Borrow button is gone (swipe a pad left instead).
 - **0.943** — Monolith glides longer into each chord (Smear, Cascade, scoop) and is more ethereal (pitch drift, air layer, bell arp, voice lead).

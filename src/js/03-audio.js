@@ -1,6 +1,6 @@
 /* ---------- audio graph ---------- */
 function init(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:ecoOn()?'balanced':'interactive'});
+  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:P.lat==='steady'?'playback':ecoOn()?'balanced':'interactive'});perfInit();
   const g=(v=1)=>{const n=ctx.createGain();n.gain.value=v;return n};
   const osc=(type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start();return o};
   const lp=(f,q)=>{const b=ctx.createBiquadFilter();b.type='lowpass';b.frequency.value=f;b.Q.value=q;return b};
