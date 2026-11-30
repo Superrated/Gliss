@@ -340,7 +340,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.910</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.911</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -2152,15 +2152,17 @@ if('serviceWorker' in navigator&&/github\.io$|localhost/.test(location.hostname)
 /* ---------- first-time tour: a few short cards that point at the parts of the screen ---------- */
 const TOUR=[
   ['Welcome to Gliss','Tap a chord pad to start; tap another and all the notes glide to it. Swipe a pad up or down for a brighter or darker version.','#pads','jam'],
-  ['Glide view and scenes','The top view shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo. A B C D save the whole jam; tap a saved one and it takes over at the next bar.','.scoperow','jam'],
-  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Hold Beat for a fill. More holds the other moves.','#punchJ','jam'],
-  ['Filter and mutes','Drag the pad for darker or brighter. MUTE on its left gives five big buttons: tap to mute a part, hold to solo it.','.xyrow','jam'],
+  ['The picture','Shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo.','.scoperow','jam'],
+  ['Scenes','A B C D each save the whole jam. Tap an empty one to save, tap a saved one and it takes over at the next bar, hold one to save over it.','.scnrow','jam'],
+  ['Under the pads','Lift moves the key up (hold: down), 1 bar sets how long each chord lasts, Stab picks the stab style, ↶ Undo takes back your last bigger change.','.jrow','jam'],
+  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Hold Beat for a fill, hold Arp to melt the chord into its arp. More has the other moves.','#punchJ','jam'],
+  ['Filter and mutes','Drag the pad for darker or brighter. Switch it to MUTE for five big buttons: tap to mute a part, hold to solo it.','.xyrow','jam'],
   ['Loop your chords','Loop records your chords and moves from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
-  ['Play: lead and bass','Slide across a ribbon to play notes that always fit. Rec makes a loop: tap to record, tap to close, tap to overdub, hold for copy, double or delete. Sound ▾ shapes each part.','#bends','play'],
+  ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec loops what you play; the bass has ready-made presets.','#pg-play','play'],
   ['Glide','How one chord flows into the next, as a picture. Drag the dot, pick a shape, tap to hear it.','#gview','glide'],
-  ['Sound','Presets, the chord sound and vibrato; Arp; Advanced. Mix & master has levels, EQ per part, glue, width, reverb, delay and texture.','#shsec','shape'],
-  ['Beat','Kit, fills, a step grid with a second part B and a bass row, tempo, swing and kick duck.','#beaton','drums'],
-  ['Keep your music','Save keeps everything: loops, scenes, mutes. Export records a WAV or saves MIDI and song files. Hold any button (while stopped) to read what it does.','#expbtn','shape']];
+  ['Sound','Sound, Arp and Advanced settings. Mix ▾ has levels, EQ per part, glue, width, reverb, delay and texture.','#shsec','shape'],
+  ['Beat','Kit and fills, a step grid with a second part B and a bass row, ready-made patterns, tempo, swing and kick duck. The playing step lights up.','.dgw','drums'],
+  ['Keep your music','Save keeps everything: loops, scenes, mutes. Export records a WAV or saves a MIDI file of every part. Hold any button while stopped to read what it does.','#expbtn','shape']];
 
 
 /* ---------- the Glide page: a picture of one chord gliding into the next ----------
