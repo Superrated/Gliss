@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.949** — The note run varies by itself: it climbs or falls with the direction of the chord change, and its shape (straight, two-steps-forward-one-back, wide skips, a short late burst, overshoot and return), rhythm (even, speeding up, swung) and loudness curve change from chord to chord. No new settings.
 - **0.948** — The note run before a chord (Glide › Before chord) now plays in your arp sound instead of one fixed sound.
 - **0.947** — Afro dusk: the jumpy rubber bassline replaced by a deep sub on the offbeats.
 - **0.946** — Performance: a **meter** in Help (sound engine load, dropouts, late timers, with a hint what to change), a **Timing** setting in Sound › Advanced (**Fast** or **Steady**: bigger steps, no stutter in busy moments, a touch more delay), and metallic hats now reuse one set of oscillators instead of making six new ones per hit. Sunday bossa replaced by **Afro dusk** (warm afro house: FM piano, kalimba, soft pluck, rubber bass).

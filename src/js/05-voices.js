@@ -105,11 +105,11 @@ function undoAll(){const u=UNDO.pop();if(!u){say('Nothing to undo.');return}cons
   if(ctx){applySound();applyLead();applyFx();applyArpSnd();applyMacros();momentsApply();applyMute();if(P.uni!==uni)buildLines();setChord(cur)}
   if(window.redrawGrid)redrawGrid();UIR.forEach(f=>f());save();paint();say('Undone: '+u.label+'.')}
 /* the small extra voice: counter lines use its own saw sound; the note run before a chord borrows the arp sound you chose */
-function hopHit(t,m,len,pv,as){
+function hopHit(t,m,len,pv,as,vel=1){
   const f=mtof(m),w1=as?as.w1:'sawtooth',w2=as?as.w2:'triangle',cp=leadCap();if(A.h1.type!==w1)A.h1.type=w1;if(A.h2.type!==w2)A.h2.type=w2;
   A.h1.frequency.setValueAtTime(f,t);A.h2.frequency.setValueAtTime(as?f*Math.pow(2,as.d2/1200):f*2,t);A.h2g.gain.setTargetAtTime(as?as.g2:.6,t,.003);A.hf.Q.setTargetAtTime(as?(as.q||1.8):2.5,t,.003);
   if(as){const cut=(500+P.filt*1500)*as.br;A.hf.frequency.setTargetAtTime(Math.min(9000,cut*4,cp),t,.003);A.hf.frequency.setTargetAtTime(Math.min(cut,cp),t+.015,.11);
-    A.ha.gain.setTargetAtTime(.95*(as.v||1),t,.002);A.ha.gain.setTargetAtTime(0,as.dec?t+.01:t+len,as.dec?Math.min(as.dec,len*1.5):Math.min(.09,len*.5))}
+    A.ha.gain.setTargetAtTime(.95*(as.v||1)*vel,t,.002);A.ha.gain.setTargetAtTime(0,as.dec?t+.01:t+len,as.dec?Math.min(as.dec,len*1.5):Math.min(.09,len*.5))}
   else{A.hf.frequency.setTargetAtTime(Math.min(7000,cp),t,.002);A.hf.frequency.setTargetAtTime(Math.min(900,cp),t+.01,.09);
   A.ha.gain.setTargetAtTime(.95,t,.002);A.ha.gain.setTargetAtTime(0,t+len,Math.min(.09,len*.5))}
   A.hp.pan.setTargetAtTime(pv,t,.01);arpV.push({t,m});
@@ -122,9 +122,16 @@ function leadIn(t,pi,arrive,n,force){
   else if(k==='casc'){const ch=chordAt(pi),root=(P.key+ch[0])%12,tn=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),lad=[];for(let m=60;m<=96;m++)if(tn.includes(m%12))lad.push(m);
     const cnt=Math.min(lad.length,Math.max(5,n*2+2));for(let i=0;i<cnt;i++)pluck(lad[lad.length-1-i]+(P.loct||0),t+i*arrive/cnt,.75-i*.03)}
   else if(k==='run'){const ch=chordAt(pi),root=(P.key+ch[0])%12,tn=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),lad=[];
-    for(let m=55;m<=96;m++)if(tn.includes(m%12))lad.push(m);
-    const cnt=Math.max(2,n*2),st=Math.max(0,lad.findIndex(m=>m>=72)-cnt+1);
-    const as=ASND[P.asnd]||ASND.saw;for(let i=0;i<cnt;i++)hopHit(t+i*arrive/cnt,lad[Math.min(lad.length-1,st+i)],arrive/cnt*.8,(i/cnt-.5)*.9,as)}
+    for(let m=55;m<=91;m++)if(tn.includes(m%12))lad.push(m);
+    /* no two runs alike: the direction follows where the chord is going, and the shape, the rhythm and the length change from chord to chord */
+    const iv=((ch[0]-chordAt(cur)[0])%12+12)%12,up=iv===0?chordN%2===0:iv<=6,shape=(chordN*7+pi*3)%5,rh=(chordN+pi)%3;
+    let cnt=Math.max(2,n*2),t0=0;if(shape===3&&cnt>=4){cnt=Math.ceil(cnt/2);t0=arrive/2}
+    const pos=[];for(let i=0;i<cnt;i++)pos.push(shape===1?Math.floor(i/2)+(i%2?2:0):shape===2?i*2:i);
+    if(shape===4&&cnt>=3){pos[cnt-2]=pos[cnt-1]+1}
+    const last=pos[cnt-1],ti=Math.max(0,lad.findIndex(m=>m>=72)),as=ASND[P.asnd]||ASND.saw,span=arrive-t0;
+    for(let i=0;i<cnt;i++){const rel=pos[i]-last,ix=Math.max(0,Math.min(lad.length-1,up?ti+rel:ti-rel)),u=i/cnt,
+      tt=t+t0+span*(rh===1?Math.pow(u,.72):rh===2&&i%2?u+.28/cnt:u),vel=.6+.4*(i+1)/cnt;
+      hopHit(tt,lad[ix],span/cnt*.8,(up?1:-1)*(u-.5)*.9,as,vel)}}
 }
 /* arp sounds: wave pair, second voice tuning and level, brightness, and how the note dies away (0 = held for the step) */
 const ASND={saw:{w1:'sawtooth',w2:'sawtooth',d2:12,g2:.5,br:1,dec:0,v:1},pluck:{w1:'sawtooth',w2:'square',d2:-1200,g2:.35,br:1.6,dec:.07,v:1.4},
