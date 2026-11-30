@@ -445,7 +445,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 
 /* the vibe picker: twelve compact cards that fit a phone */
 .vibes{gap:6px!important}
-.vibes button{padding:7px 10px!important;min-height:0!important}
+.vibes button{padding:5px 10px!important;min-height:0!important;gap:2px!important}.vibes{gap:5px!important}
 .vibes button b{font-size:15px!important}
 .vibes button small{font-size:10px!important;line-height:1.25!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
@@ -467,7 +467,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.937</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.938</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -670,7 +670,7 @@ const CYC={preset:['SOUND PRESET',[['custom','Custom'],...Object.keys(PRESETS).m
   asnd:['ARP SOUND',[['saw','Saw'],['pluck','Pluck'],['bell','Bell'],['glass','Glass'],['soft','Soft'],['acid','Acid'],['marimba','Marimba'],['chip','Chip'],['harp','Harp'],['wobble','Wobble'],['ssaw','Supersaw pluck'],['kalimba','Kalimba'],['gpluck','Glass pluck'],['vblip','Vocal blip']]],alen:['ARP LENGTH',[[0,'Normal'],[3,'3 steps'],[5,'5 steps'],[7,'7 steps']]],
   agate:['ARP GATE',[['short','Short'],['normal','Normal'],['long','Long'],['legato','Legato (slides)']]],achance:['ARP CHANCE',[['100','Every note'],['85','Most notes'],['65','Some notes'],['45','Sparse']]],
   a2pat:['ARP 2 SHAPE',[['up','Up'],['down','Down'],['updn','Up-down'],['incl','Up-down incl.'],['conv','Converge'],['thumb','Thumb'],['pat','Pattern'],['walk','Walk'],['rand','Random']]],a2rate:['ARP 2 SPEED',[['4','1/4'],['8','1/8'],['8t','1/8 triplet'],['16','1/16']]],
-  a2oct:['ARP 2 PLACE',[['low','Below the chord'],['mid','In the chord'],['high','High above']]],a2snd:['ARP 2 SOUND',[['soft','Soft'],['pluck','Pluck'],['bell','Bell'],['chip','Chip'],['marimba','Marimba']]],
+  a2oct:['ARP 2 PLACE',[['low','Below the chord'],['mid','In the chord'],['high','High above']]],a2snd:['ARP 2 SOUND',[['soft','Soft'],['pluck','Pluck'],['bell','Bell'],['chip','Chip'],['marimba','Marimba'],['ssaw','Supersaw pluck'],['kalimba','Kalimba'],['gpluck','Glass pluck'],['vblip','Vocal blip']]],
   aacc:['ARP ACCENTS',[['off','Even'],['acc','Accents'],['rat','Ratchets'],['both','Accents + ratchets']]],aoct:['ARP RANGE',[[1,'1 octave'],[2,'2 octaves'],[3,'3 octaves']]],creg:['COUNTER',[['high','Above'],['low','Below']]]};
 const NL=6,IDX=[0,1,2,3,4,5];
 const TUNE=[];
@@ -1358,7 +1358,8 @@ function arpHit(t,m,len,slide,vel){
   else{A.aa.gain.setTargetAtTime(vel*.9,t,.003);A.aa.gain.setTargetAtTime(0,t+len,.06)}
   arpPan=-arpPan;A.ap.pan.setTargetAtTime(arpPan*.3,t,.01);arpV.push({t,m});
 }
-const A2S={soft:{w:'triangle',f:1800,q:.7,d:.28,v:.32},pluck:{w:'sawtooth',f:2600,q:2,d:.14,v:.24},bell:{w:'sine',f:9000,q:.5,d:.5,v:.34,fm:3.5},chip:{w:'square',f:5000,q:.5,d:.09,v:.16},marimba:{w:'sine',f:4000,q:.5,d:.12,v:.4,fm:4}};
+const A2S={soft:{w:'triangle',f:1800,q:.7,d:.28,v:.32},pluck:{w:'sawtooth',f:2600,q:2,d:.14,v:.24},bell:{w:'sine',f:9000,q:.5,d:.5,v:.34,fm:3.5},chip:{w:'square',f:5000,q:.5,d:.09,v:.16},marimba:{w:'sine',f:4000,q:.5,d:.12,v:.4,fm:4},
+  ssaw:{w:'sawtooth',f:5200,q:1,d:.1,v:.2},kalimba:{w:'sine',f:4000,q:.5,d:.2,v:.4,fm:6.2},gpluck:{w:'triangle',f:8000,q:.5,d:.12,v:.3,fm:2},vblip:{w:'sawtooth',f:1300,q:10,d:.1,v:.2}};
 function arp2Step(b,t,dur){
   if(!on('arp2')||!pool.length)return;const sd=60/P.bpm/4,r=P.a2rate||'8',ev=[];
   if(r==='4'){if(b%4===0)ev.push([t,sd*4])}else if(r==='8'){if(b%2===0)ev.push([t,sd*2])}else if(r==='16')ev.push([t,dur]);else if(b%2===0)for(let k=0;k<3;k++)ev.push([t+k*sd*2/3,sd*2/3]);
@@ -1864,10 +1865,14 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   tr.push([],[]);[[hsL,9,60,93,P.lzoom,P.loct||0],[hsB,10,31,55,P.bzoom,0]].forEach(([S,k,...r])=>{const x=S.bank[1-S.slot];if(x)emitL({st:'play',len:x.len,rb:x.rb},k,...r)});
   const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b},str=x=>[...x].map(c=>c.charCodeAt(0)&127);
   const chunk=(id,d)=>[...str(id),(d.length>>>24)&255,(d.length>>>16)&255,(d.length>>>8)&255,d.length&255,...d];
+  /* loop automation in the file: recorded Mutes as channel volume (controller 7), recorded Energy as brightness (controller 74) on the chords */
+  if(lp.mev){const MP={c:[0,1],l:[2,3,9],a:[7,8],b:[4,5,10],d:[6]};Object.keys(lp.mev).map(Number).sort((a,b)=>a-b).forEach(o=>{const x=lp.mev[o];
+    for(const k in MP){const off=x.s?x.s!==k:!!x.m[k];MP[k].forEach(i=>{if(tr[i]&&tr[i].some(e=>e[1]===1))tr[i].push([o*T,2,7,off?0:100])})}})}
+  if(lp.au&&lp.au.energy&&tr[0].length){let le=-1;lp.au.energy.forEach((v,o)=>{if(v==null)return;const c=Math.round(Math.max(0,Math.min(100,v))*1.27);if(c!==le){tr[0].push([o*T,2,74,c]);le=c}})}
   const trk=(name,evs,chn)=>{evs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const d=[0,255,3,...vlq(name.length),...str(name)];let last=0;
-    evs.forEach(([tk,on,n,v])=>{d.push(...vlq(tk-last),(on?144:128)|chn,n&127,v);last=tk});d.push(0,255,47,0);return chunk('MTrk',d)};
+    evs.forEach(([tk,on,n,v])=>{d.push(...vlq(tk-last),(on===2?176:on?144:128)|chn,n&127,v);last=tk});d.push(0,255,47,0);return chunk('MTrk',d)};
   const us=Math.round(60e6/P.bpm),tempo=chunk('MTrk',[0,255,81,3,(us>>16)&255,(us>>8)&255,us&255,0,255,88,4,4,2,24,8,0,255,47,0]);
-  const parts=[['Chords',0],['Low',1],['Lead',2],['Lead loop '+'AB'[hsL.slot],3],['Bass loop '+'AB'[hsB.slot],4],['Bassline',5],['Drums',9],['Arp 1',6],['Arp 2',7],['Lead loop '+'AB'[1-hsL.slot],10],['Bass loop '+'AB'[1-hsB.slot],11]].map(([n,ch],i)=>[n,tr[i],ch]).filter(([n,e])=>e.length);
+  const parts=[['Chords',0],['Low',1],['Lead',2],['Lead loop '+'AB'[hsL.slot],3],['Bass loop '+'AB'[hsB.slot],4],['Bassline',5],['Drums',9],['Arp 1',6],['Arp 2',7],['Lead loop '+'AB'[1-hsL.slot],10],['Bass loop '+'AB'[1-hsB.slot],11]].map(([n,ch],i)=>[n,tr[i],ch]).filter(([n,e])=>e.some(x=>x[1]===1));
   return new Uint8Array([...chunk('MThd',[0,1,0,parts.length+1,0,96]),...tempo,...parts.flatMap(([n,e,ch])=>[...trk(n,e,ch)])])}
 function saveMidi(){const d=loopMidi();if(!d){say('Record a loop or turn on the beat first.');return}if(!dl){say('Saving files is not available here.');return}
   if(dl.plain){dl.save({filename:'gliss-loop.mid',data:new Blob([d],{type:'audio/midi'})});say('Saved gliss-loop.mid.');return}
@@ -2639,7 +2644,13 @@ const VIBES=[
      grid:GD({k:[0,10],s:[4,12],h:[0,3,4,6,7,8,11,12,14,15],p:[2,10]}),gridB:GD({k:[0,7,10],s:[4,12,15],h:[0,3,4,6,7,8,11,12,14,15],p:[2,6,10]})}],
   ['8-bit quest','Retro game adventure: square-wave hero tune, fast chip arps, bouncy bass',{set:8,key:0,bpm:144,kit:'808',swing:0,space:.35},'juno',true,['bass','arp'],
     {a2snd:'chip',a2pat:'updn',a2rate:'8',a2oct:'low',agate:'short',achance:'100',bpre:'gal',bpat:'gal',asnd:'chip',apat:'up',arate:'32',aoct:2,aacc:'off',lead:'square',lenv:'pluck',lporta:'always',lglide:.1,ldt:'8',ldly:.2,ltone:.9,vib:.12,vibr:6.5,vdel:.3,llfs:.5,llfd:0,srhy:'16',arr:'rise',lin:'run',pre:2,fill:'8',bvar:'4',pump:.2,rvb:'room',dlyt:'slap',tex:'off',
-     grid:GD({k:[0,8,10],s:[4,12],h:H8,p:[14]}),gridB:GD({k:[0,3,8,10],s:[4,12,14,15],h:[0,2,4,6,8,10,12,13,14],p:[6]})}]
+     grid:GD({k:[0,8,10],s:[4,12],h:H8,p:[14]}),gridB:GD({k:[0,3,8,10],s:[4,12,14,15],h:[0,2,4,6,8,10,12,13,14],p:[6]})}],
+  ['Phonk drift','Tuned cowbell tune, fuzz sub, dark stabs, hard 808 drums',{set:12,key:6,bpm:128,kit:'808',swing:0,space:.4},'phonk',true,['bass'],
+    {a2snd:'vblip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'fuzz',bpat:'grid',asnd:'vblip',apat:'up:3',arate:'16',aoct:1,aacc:'acc',lead:'cowbell',lenv:'pluck',ldt:'8d',ldly:.3,ltone:.9,lrep:'16',srhy:'off',arr:'fall',lin:'dip',pre:4,fill:'8',bvar:'4',pump:.55,rvb:'room',dlyt:'slap',tex:'tape',texv:.3,
+     grid:GD({k:[0,3,8,11],s:[4,12],c:[4,12],h:H8,o:[14],p:[2,6,10],b:{0:1,3:1,8:1,11:3}}),gridB:GD({k:[0,3,8,10,11],s:[4,12,15],c:[4,12],h:[0,2,4,6,8,10,12,13,14],o:[6,14],p:[2,6,10],b:{0:1,3:1,8:1,10:2,11:3}})}],
+  ['Hyper bounce','Buzzy zap lead, supersaw plucks, bouncing donk bass, punchy drums',{set:1,key:2,bpm:160,kit:'punch',swing:0,space:.5},'hyperp',true,['bass','arp'],
+    {push:'on',a2snd:'ssaw',a2pat:'updn',a2rate:'16',a2oct:'high',agate:'short',achance:'100',bpre:'donk',bpat:'off',asnd:'ssaw',apat:'updn',arate:'16',aoct:2,aacc:'both',lead:'hyper',lenv:'own',ldt:'8',ldly:.25,ltone:1,srhy:'fgate',arr:'rise',lin:'run',pre:2,fill:'4',bvar:'4',pump:.6,rvb:'plate',dlyt:'ping',tex:'off',
+     grid:GD({k:[0,4,8,12],s:[4,12],c:[4,12],h:OFF,o:[2,6,10,14]}),gridB:GD({k:[0,4,8,12,14],s:[4,12,13,15],c:[4,12],h:H8,o:[2,6,10,14]})}]
 ];
 /* install as an app: Android/desktop Chrome offers a real install prompt; iPhone needs Share > Add to Home Screen */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if($('#pick').classList.contains('open')&&$('#pbox .vibes'))quickStart()});
@@ -2688,7 +2699,7 @@ window.addEventListener('pageshow',()=>{if(ctx&&awayPaused&&!document.hidden){ct
 /* the full guide: chapters of short pages, opened from Help */
 const GUIDE=[
  ['Your first jam',[
-  ['Start','<p>Press <b>▶</b> or pick one of twelve vibes under <b>Help › Start a jam</b>. A vibe sets chords, sound, beat, bass, arps, reverb and texture in one tap.</p><p>Then tap any of the six <b>chord pads</b>. Every note glides to the new chord on the next bar.</p>'],
+  ['Start','<p>Press <b>▶</b> or pick one of fourteen vibes under <b>Help › Start a jam</b>. A vibe sets chords, sound, beat, bass, arps, reverb and texture in one tap.</p><p>Then tap any of the six <b>chord pads</b>. Every note glides to the new chord on the next bar.</p>'],
   ['Playing chords','<ul><li><b>Tap</b> a pad: it waits and lands on the next bar (a tap just after the bar still counts).</li><li><b>Two pads</b> quickly: two chords in one bar, the second marked ½.</li><li><b>Swipe up</b> on a pad for a brighter version, <b>down</b> for a darker one.</li><li><b>Swipe left</b>: its borrowed chord from the minor key (♭ on the pad). <b>Right</b>: the bass moves to the 3rd, then the 5th (C/E).</li><li><b>Long-press</b> a pad to pick its root and chord type yourself.</li></ul>'],
   ['Stop and start','<ul><li><b>▶ / ■</b> starts and fades out.</li><li><b>Hold</b> it to switch every locked move off at once.</li><li>Your loops survive Stop and Play.</li></ul>'],
   ['Button language','<ul><li><b>Tap</b> a move: locks on or off.</li><li><b>Hold</b> a move: on only while you hold.</li><li>Filled = on, outlined = the loop plays it, white ring = you are holding it.</li><li>A small dot = holding does something extra.</li><li>Blue = the option that is chosen. Orange = on.</li><li><b>Swipe left or right</b> to change tab (not on pads, strips or sliders).</li></ul>']]],
@@ -2712,6 +2723,7 @@ const GUIDE=[
   ['Under the lead strip','<ul><li><b>Notes</b>: follow the chords, or key only (the same notes all song).</li><li><b>Hits</b>: hold a note and it repeats: 8ths, 16ths, gallop, offbeat.</li><li><b>Scoop</b>: notes slide in from below.</li><li><b>Voice</b>: a second voice: counter, echo, mirror or harmony.</li><li><b>Strum</b>: each new chord gets a quick strum.</li></ul>'],
   ['Under the bass strip','<ul><li><b>Notes</b> and <b>Hits</b>, like the lead.</li><li><b>Dive</b>: the bass dips into each chord.</li><li><b>Bass preset ▾</b>: Off, Deep sub, Rolling, Acid line, Offbeat pump, Wobble, Gallop, Dub, Walking, Slow Reese, Funk pluck, Tempo wobble, Warm hum. Picking one switches the bassline on.</li></ul>'],
   ['Rec: lead and bass loops','<ol><li>Tap <b>Rec</b>: clicks count you in to the next bar. Play: it stops by itself after the set length (2 bars to start with; the button shows <i>bar 1 of 2</i>). Tap again to stop early, at the end of that bar.</li><li>Tap again to overdub.</li><li><b>Hold Rec</b>: length (1, 2, 4, 8 bars or Free), copy, double, keep half or delete.</li><li><b>A / B</b> next to Rec: a second lead or bass loop, switched at the next bar. Separate from the chord loops.</li></ol>'],
+  ['Newer sounds','<ul><li><b>Leads</b>: Cowbell, Hyper, Whine, Soft pluck.</li><li><b>Bass presets</b>: 808 slide, Donk, Rubber, Fuzz sub.</li><li><b>Arp sounds</b> (both arps): Supersaw pluck, Kalimba, Glass pluck, Vocal blip.</li><li><b>Chord sounds</b>: FM piano, Choir aah.</li><li><b>Kits</b>: Punchy, Breaks.</li><li><b>Presets</b> that combine them: FM keys, Choir, Phonk, Hyper pop, Afro dusk, West coast.</li></ul>'],
   ['Sound ▾ panels','<p><b>Lead</b>: Sound tab (plays, shape, layer, echo, tone, unison) and Play tab (timing: instant or snap to beat, glide on/off, slide, range, loop feel, sustain, colour).</p><p><b>Bass</b>: glide, range, loop feel, sound, pattern, a squelch pad, sub, drive, duck under kick and an <b>LFO</b> (speed and depth). The lead Sound tab has its own LFO on the filter too.</p>']]],
  ['Glide',[
   ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Before chord</b>: six pictures of what plays just before a chord lands (nothing, swell, note run, cascade, dip, mix).</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
@@ -2721,7 +2733,7 @@ const GUIDE=[
  ['Beat',[
   ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>. All 16 steps on one screen.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>The playing step lights up. Tempo, swing, kick duck below.</li></ul>']]],
  ['Keep your music',[
-  ['Save, export, undo','<ul><li><b>Save ▾</b>: four slots with everything: loops, scenes, mutes.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part (chords, low notes, lead and its A and B loops, bass loops A and B, bassline, drums with accents, Arp 1 and Arp 2; your own pad chords and Push included), or a song file with everything, scenes and names too.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
+  ['Save, export, undo','<ul><li><b>Save ▾</b>: four slots with everything: loops, scenes, mutes.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part, with recorded Mutes and Energy (chords, low notes, lead and its A and B loops, bass loops A and B, bassline, drums with accents, Arp 1 and Arp 2; your own pad chords and Push included), or a song file with everything, scenes and names too.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
  ['Recipes',[
   ['Dreamy intro','<ol><li>Vibe <b>Floating</b>.</li><li>Lock <b>Freeze</b> on a chord, change chords on top.</li><li>Push <b>Breathe</b>, then add <b>Spark</b>.</li></ol>'],
   ['Build and drop','<ol><li>Run a beat and a bassline.</li><li><b>Hold Build</b> for a bar or two, tap the drop chord while holding.</li><li>Let go: everything lands together.</li></ol>'],
