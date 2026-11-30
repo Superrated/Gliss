@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.940** — Guide: a new page "Your own sample" and the SMP row on the Beat page. Both tours mention the sample slot (the long tour has 37 steps).
 - **0.939** — **Sample slot**: one short sound of your own on a new SMP row in the beat grid. Record from the microphone or load a file; trim the start and end and tune it ±12 semitones. Kept small on purpose (mono, 11 kHz, 8-bit, at most 1.5 seconds), stored on the device.
 - **0.938** — Two new vibes: **Phonk drift** (cowbell tune, fuzz sub) and **Hyper bounce** (zap lead, donk bass). Arp 2 gets the four new arp sounds. The MIDI file now carries recorded Mutes (channel volume) and Energy (brightness on the chords). A guide page lists the newer sounds.
 - **0.937** — Four new bass presets (**808 slide**, **Donk**, **Rubber**, **Fuzz sub**) and four arp sounds (**Supersaw pluck**, **Kalimba**, **Glass pluck**, **Vocal blip**). Four new sound presets built on the new colours: **Phonk**, **Hyper pop**, **Afro dusk**, **West coast**. Vibes use them: Night drive has the sliding 808, Neo-soul the whine lead, Lo-fi the kalimba, Trance lift the supersaw pluck, Synthwave and Liquid rain the glass pluck. A **long tour** (36 steps, under Help) next to the short one. Volume check: chord sounds, leads and arps evened out. Fix: filter-style stabs (Pump, Wobble, Gate…) now show in the picture.

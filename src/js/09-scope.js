@@ -148,7 +148,7 @@ const TOUR1=[
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec loops what you play, and A next to it switches to a second loop. Sound ▾ has 18 lead sounds; the bass has 16 ready-made presets, from Deep sub to 808 slide.','#pg-play','play'],
   ['Glide','How one chord flows into the next, as a picture. Drag the dot, pick a shape, tap to hear it. Push makes every chord land an 8th note early, for more drive.','#gview','glide'],
   ['Sound','Sound, Arp and Advanced settings, with presets like FM keys, Choir, Phonk and Afro dusk. Mix ▾ has levels, EQ per part, glue, width, reverb, delay and texture.','#shsec','shape'],
-  ['Beat','Eight kits (try Punchy and Breaks) and fills, a step grid with a second part B and a bass row, ready-made patterns, tempo, swing and kick duck. The playing step lights up.','.dgw','drums'],
+  ['Beat','Eight kits (try Punchy and Breaks) and fills, a step grid with a second part B, a bass row and a row for your own sample (Sample ▾: record, trim, tune), ready-made patterns, tempo, swing and kick duck. The playing step lights up.','.dgw','drums'],
   ['Keep your music','Save keeps everything: loops, scenes, mutes. Export records a WAV or saves a MIDI file of every part. Hold any button while stopped to read what it does.','#expbtn','shape']];
 
 
