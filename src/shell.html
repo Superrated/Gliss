@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Gliss by Superrated. Required Notice: Copyright (c) 2026 Superrated (https://github.com/Superrated/Gliss). Licensed under the PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gliss</title>
+<meta name="theme-color" content="#0e1020">
+<meta name="description" content="Gliss: a live-playable synth for gliding chords, by Superrated.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gliss">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">GLISS<small>experimental beta 0.938</small><small class="by">by Superrated</small></div>
+    <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
+    <button class="chip" id="rec" hidden>Rec</button>
+    <button class="chip on" id="play" aria-label="Play">▶ Play</button>
+  </header>
+  <div class="pages">
+    <section class="pg" id="pg-jam">
+      <div class="scoperow"><div class="scope"><canvas id="cv"></canvas><div class="now" id="now"></div><div class="next" id="next"></div></div></div>
+      <div class="scnrow"><button class="scnl" id="scsave" aria-label="Save the jam into a scene: tap here, then a slot">＋ SAVE</button><div class="scn" id="scn"><button data-i="0">A</button><button data-i="1">B</button><button data-i="2">C</button><button data-i="3">D</button></div></div>
+      <div class="row" id="looprow"><button class="chip" id="setbtn" style="height:32px" aria-label="Change chord set"></button><canvas id="tl"></canvas><button class="chip" id="lbars" style="height:32px" aria-label="Loop length"></button><button class="chip" id="lab" style="height:32px;padding:0 9px" aria-label="Switch between loop A and loop B; hold for a chain like A A B A" hidden></button><button class="chip" id="undo" style="height:32px;padding:0 10px" aria-label="Undo last loop change" hidden>↶</button><button class="chip" id="loop" style="height:32px">Loop</button></div>
+      <div class="pads" id="pads"></div>
+      <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Lift ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="gundo" style="height:30px;flex:none;padding:0 10px" aria-label="Undo the last change">↶ Undo</button></div>
+      <div class="punch" id="punchJ"></div><div class="morep" id="morep" hidden></div>
+      <div class="xyrow"><div class="xyt" id="xyt"><button data-v="filter" class="on">FILTER</button><button data-v="mute">MUTE</button><button data-v="energy">ENERGY</button></div><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas><div class="mgrid" id="mgrid" hidden></div><div class="egp" id="egp" hidden><input type="range" id="egr" min="0" max="100" step="1" aria-label="Energy: slide right to add beat, bass and arps"><div class="egl" id="egl"></div></div></div>
+    </section>
+    <section class="pg" id="pg-play" hidden>
+      <div class="mini" id="mini"></div>
+      <div class="pspace" style="flex:.45 1 0"><canvas id="pviz" aria-label="What the lead and bass are playing"></canvas></div>
+      <div class="rib" style="flex:.6 1 0"><div class="ribh"><b style="color:var(--hot)">LEAD</b><button class="chip" id="loct"  aria-label="Lead octave"></button><button class="chip" id="lsndb" aria-label="Lead sound" hidden></button><button class="chip" id="lsetb">Sound ▾</button><span class="sp"></span><button class="chip hab" id="hab" aria-label="Lead loop A or B: tap to switch at the next bar">A</button><button class="chip recb" id="hook" aria-label="Lead loop: tap to record, tap to overdub, hold for copy, double or delete">Rec</button></div><div class="spanel" id="lpan" hidden><div class="ptabs" id="lptab"><button data-t="s" class="on">Sound</button><button data-t="p">Play</button></div><div class="ptab" data-t="s"><div class="srow lsrow"><span>SOUND</span><button id="lsndp" class="on">Lead</button></div><div class="srow" data-k="lmode"><span>PLAYS</span><button data-v="pluck">Pluck</button><button data-v="glide">Glide</button></div><div class="srow" data-k="lenv"><span>SHAPE</span><button data-v="own">Own</button><button data-v="pluck">Pluck</button><button data-v="swell">Swell</button><button data-v="pad">Pad</button></div><div class="srow" data-k="llay"><span>LAYER</span><button data-v="off">Off</button><button data-v="oct">+ Octave</button><button data-v="fifth">+ Fifth</button></div><div class="srow" data-k="ldt"><span>ECHO</span><button data-v="8d">1/8 dotted</button><button data-v="4">1/4</button><button data-v="8">1/8</button></div><div class="faders" id="fadersLp"></div></div><div class="ptab" data-t="p" hidden><div class="srow" data-k="lglon"><span>GLIDE</span><button data-v="on">On</button><button data-v="off">Off</button></div><div class="srow" data-k="lsnap"><span>TIMING</span><button data-v="off">Instant</button><button data-v="on">Snap to beat</button></div><div class="srow" data-k="lporta"><span>SLIDE</span><button data-v="legato">When I slide</button><button data-v="always">Every note</button></div><div class="srow" data-k="lzoom"><span>RANGE</span><button data-v="0">Wide</button><button data-v="1">Medium</button><button data-v="2">Close</button></div><div class="srow" data-k="lqz"><span>LOOP FEEL</span><button data-v="16">16ths</button><button data-v="8">8ths</button><button data-v="sw">Swing</button></div><div class="srow" data-k="lsus"><span>SUSTAIN</span><button data-v="short">Short</button><button data-v="long">Long</button><button data-v="endless">Endless</button></div><div class="srow" data-k="lcol"><span>NOTES</span><button data-v="dreamy">Dreamy</button><button data-v="chord">In chord</button></div><div class="srow" data-k="resp"><span>VOICE</span><button data-v="off">Off</button><button data-v="counter">Counter</button><button data-v="echo">Echo</button><button data-v="mirror">Mirror</button><button data-v="harm">Harmony</button></div><div class="srow" data-k="creg"><span>VOICE AT</span><button data-v="high">Above</button><button data-v="low">Below</button></div><div class="srow" data-k="scoop"><span>SCOOP</span><button data-v="off">Off</button><button data-v="lead">Lead</button><button data-v="all">Lead + chords</button></div><div class="srow" data-k="astrum"><span>STRUM</span><button data-v="off">Off</button><button data-v="on">On chord change</button></div><div class="faders" id="fadersLq"></div></div></div><div class="bends" id="bends"></div><div class="popt"><button class="chip" id="lfolb" aria-label="Lead notes: follow the chords or key only"></button><button class="chip" id="lrepb" aria-label="Lead hits: hold a note and it repeats in rhythm"></button><button class="chip" id="scoopb"></button><button class="chip" id="respb"></button><button class="chip" id="strum2"></button></div></div>
+      <div class="rib" style="flex:.6 1 0"><div class="ribh"><b style="color:var(--l3)">BASS</b><button class="chip" id="bpreb" aria-label="Bass preset"></button><button class="chip" id="bsetb">Sound ▾</button><span class="sp"></span><button class="chip hab" id="hbab" aria-label="Bass loop A or B: tap to switch at the next bar">A</button><button class="chip recb" id="hookb" aria-label="Bass loop: tap to record, tap to overdub, hold for copy, double or delete">Rec</button></div><div class="spanel" id="bpan" hidden><div class="srow" data-k="bglon"><span>GLIDE</span><button data-v="on">On</button><button data-v="off">Off</button></div><div class="srow" data-k="bzoom"><span>RANGE</span><button data-v="0">Wide</button><button data-v="1">Medium</button><button data-v="2">Close</button></div><div class="srow" data-k="bqz"><span>LOOP FEEL</span><button data-v="16">16ths</button><button data-v="8">8ths</button><button data-v="sw">Swing</button></div><div class="srow" data-k="bsnd"><span>SOUND</span><button data-v="reese">Reese</button><button data-v="sub">Sub</button><button data-v="acid">Acid</button><button data-v="pluck">Pluck</button><button data-v="wobble">Wobble</button></div><div class="srow" data-k="bpat"><span>PATTERN</span><button data-v="grid">Mine</button><button data-v="hold">Hold</button><button data-v="pulse">Pulse</button><button data-v="off">Offbt</button><button data-v="gate">16ths</button><button data-v="gal">Gallop</button></div><div class="bxyr"><canvas id="bxy" aria-label="Bass squelch: left-right tone, up-down resonance"></canvas><div class="faders" id="fadersBp"></div></div></div><div class="bs" id="bassr" style="--c:var(--l3)"><div class="glow" id="bglow"></div><span>BASS: slide to play · up = brighter</span></div><div class="popt"><button class="chip" id="bfolb" aria-label="Bass notes: follow the chords or key only"></button><button class="chip" id="brepb" aria-label="Bass hits: hold a note and it repeats in rhythm"></button><button class="chip" id="bdiveb" aria-label="Bass dive"></button></div></div>
+      
+    </section>
+    <section class="pg" id="pg-glide" hidden>
+      <div class="gview" id="gview"><canvas id="gcv" aria-label="Glide picture: drag the dot to set when the glide starts, tap to hear it"></canvas></div>
+      <div class="ghint">Drag the dot to start the glide earlier · tap the picture to hear it</div><div class="glab">ARRIVE <small>how the lines travel</small></div><div class="gthumbs" id="garr"></div>
+      <div class="glab">LINES MOVE <small>which note each line goes to</small></div><div class="gthumbs g3" id="glm"></div>
+      <div class="glab">BEFORE CHORD <small>what plays just before a chord lands</small></div><div class="gthumbs glinr" id="glinv"></div>
+      <div class="gcard"><div class="glab">TIMING <small>how fast and how loose the lines glide</small></div><div class="faders" id="fadersG"></div></div>
+      <div class="gcyc"><button class="chip" id="gqc" aria-label="Chord starts: tap for the next option"></button><button class="chip" id="ggravc" aria-label="Gravity: chords that pull glow; lines lean to your choice"></button><button class="chip" id="gpush" aria-label="Push: chords land an 8th note before the bar"></button></div><div class="seg gseg" id="gq" hidden></div>
+      <div class="seg gseg" id="glin" hidden></div>
+      <div class="seg gseg" id="ggrav" hidden><button data-v="on">On</button><button data-v="off">Off</button></div>
+    </section>
+    <section class="pg" id="pg-shape" hidden>
+      
+      
+      <div class="shsec" id="shsec"></div><div class="cyc" id="cyc"></div>
+      <div class="faders" id="fadersS"></div>
+      <div class="row shfoot"><button class="chip" id="savebtn">Save ▾</button><button class="chip" id="mixbtn">Mix ▾</button><button class="chip" id="expbtn">Export ▾</button><button class="chip" id="tune" style="margin-left:auto">Help</button></div>
+    </section>
+    <section class="pg" id="pg-drums" hidden>
+      <div class="row"><button class="chip" id="beaton" style="flex:1"></button><button class="chip" id="tap" style="flex:1">Tap tempo</button></div>
+      <div class="cyc" id="cycD"></div>
+      <div class="opt dgw"><div class="row gtool"><div class="seg" id="gab" style="flex-wrap:nowrap"><button data-v="A">A</button><button data-v="B">B</button></div><button class="chip" id="bvarb"></button><button class="chip" id="ghalf" hidden>Steps 1–8</button><button class="chip" id="gpreb" aria-label="Ready-made patterns for the part you edit">Pattern ▾</button></div><div class="row" id="gprer" hidden><div class="seg" id="gpre" style="flex:1"><button data-v="four">4 on the floor</button><button data-v="break">Break</button><button data-v="half">Half-time</button><button data-v="clear">Clear</button></div></div><div class="dg" id="dg"></div></div>
+      <div class="faders" id="fadersD"></div>
+    </section>
+  </div>
+</div>
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<div id="tourhole" hidden></div><div id="tourcard" hidden></div>
+<div id="tip" hidden></div><div class="sheet" id="gsheet"><div class="box" id="gbox"></div></div><div class="sheet" id="pick"><div class="box" id="pbox"></div></div>
+
+<script>
+/*JS*/
+</script>
+</body>
+</html>

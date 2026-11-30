@@ -85,3 +85,25 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 - **0.908** — Layout pass on every tab.
 - **0.904–0.907** — More arp and lead sounds, bass presets, half-height strips with up/down tone, glide on/off, follow chords or key, Hits, MIDI export of all parts, global undo.
 - **0.903** — The redesign: Jam with eight big moves, scenes, Play page with lead and bass strips, Glide page, mute and solo, mix and master. The version before stays on the `parked-0.894` branch.
+
+## How the code is organised
+
+The app you open is still one file, `index.html`, so it loads fast and works offline. That file is **built** from smaller parts in `src/`:
+
+| File | What is in it |
+|---|---|
+| `src/shell.html` | the page itself (buttons, tabs) |
+| `src/gliss.css` | the looks |
+| `src/js/01-data.js` | chord sets, sounds, presets, drum kits |
+| `src/js/02-state.js` | settings and the musical state |
+| `src/js/03-audio.js` | the sound engine |
+| `src/js/04-chords.js` | chord changes |
+| `src/js/05-voices.js` | arps, drums and other voices |
+| `src/js/06-clock.js` | timing, loops, moves |
+| `src/js/07-record.js` | WAV and MIDI export |
+| `src/js/08-ui.js` | buttons and menus |
+| `src/js/09-scope.js` | the live picture and the tour |
+| `src/js/10-glide.js` | the Glide page, vibes, guide |
+| `src/js/11-song.js` | scenes, Energy, song tools |
+
+After changing anything in `src/`, run `python3 build.py` to make a fresh `index.html`. Do not edit `index.html` by hand; the next build would overwrite it.
