@@ -36,7 +36,7 @@ const DARK={six9:'m6',sus2:'min',hdim:'m6',quart:'m11',aug:'maj9',maj9:'m9',lyd:
 function flavShift(nx,pi){const f=effF(pi);if(!f)return nx;const o=[0,1,2,3].sort((a,b)=>nx[a]-nx[b]),r=nx.slice();
   [o[3],o[2]].forEach(i=>{const m=r[i]+12*f;if(m<=96&&m>=46)r[i]=m});return r}
 let TA=[7,'d13'];
-function chordAt(i){if(i===6)return TA;const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=effF(i)||(loop&&loopSt==='play'&&P.lvar!==false&&lpPass%4===2&&loop.ev.length>1&&i===loop.ev.slice().sort((a,b)=>a.o-b.o)[1].pad?1:0);let r=f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c;if(i!==6){const x=pdx(i);if(on('borrow')&&!(x&&x.b))r=borrowOf(r);r=padX(i,r)}return r}
+function chordAt(i){if(i===6)return TA;const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=effF(i)||(loop&&loopSt==='play'&&P.lvar!==false&&lpPass%4===2&&loop.ev.length>1&&i===loop.ev.slice().sort((a,b)=>a.o-b.o)[1].pad?1:0);let r=f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c;if(i!==6)r=padX(i,r);return r}
 function isMinQ(q){return ['m9','m11','min','mM','m7','m6','hdim'].includes(q)}
 /* borrow: the chord's darker twin from the minor key (iv, bVI, bVII, bIII…); minor chords borrow the major colour instead */
 function borrowOf(c){const r=c[0],q=c[1],dom=['d13','sus','alt','b9'].includes(q);

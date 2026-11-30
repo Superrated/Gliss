@@ -139,7 +139,7 @@ if('serviceWorker' in navigator&&/github\.io$|localhost/.test(location.hostname)
 /* ---------- first-time tour: a few short cards that point at the parts of the screen ---------- */
 const TOUR1=[
   ['Welcome to Gliss','Tap a chord pad to start; tap another and all the notes glide to it. Swipe a pad up or down for a brighter or darker version, left for its borrowed (darker, minor) chord, right to move the bass note.','#pads','jam'],
-  ['The picture','Shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo.','.scoperow','jam'],
+  ['The picture','Shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo. Vibe ▾ in its corner loads a complete starting point: chords, sounds, beat and bass.','.scoperow','jam'],
   ['Scenes','＋ Save then a slot stores the whole jam. Tap a saved scene and it takes over at the next bar (watch the 3-2-1). Hold one to name, morph, copy or clear it.','.scnrow','jam'],
   ['Under the pads','Lift moves the key up (hold: down), 1 bar sets how long each chord lasts, Stab picks the stab style, ↶ Undo takes back your last bigger change.','.jrow','jam'],
   ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Arp: left half Arp 1, right half Arp 2; hold it to melt the chord into the arp. Beat and bassline: tap Drums or Bass in MUTE. Pedal holds the bass note, Turn adds a passing chord before each change. More has the other moves.','#punchJ','jam'],

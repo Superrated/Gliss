@@ -114,3 +114,4 @@ function smpMenu(){const has=!!SMP.raw,sec=has?(SMP.raw.length/SMP_SR*(P.smpB-P.
   $('#smpt').addEventListener('input',e=>{P.smpTune=+e.target.value;upd()});
   ['smpa','smpe','smpt'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();play()}))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#smpb'))smpMenu()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vibeb'))quickStart()});
