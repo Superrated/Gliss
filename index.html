@@ -467,7 +467,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.940</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.941</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -2668,9 +2668,9 @@ const VIBES=[
   ['Phonk drift','Tuned cowbell tune, fuzz sub, dark stabs, hard 808 drums',{set:12,key:6,bpm:128,kit:'808',swing:0,space:.4},'phonk',true,['bass'],
     {a2snd:'vblip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'fuzz',bpat:'grid',asnd:'vblip',apat:'up:3',arate:'16',aoct:1,aacc:'acc',lead:'cowbell',lenv:'pluck',ldt:'8d',ldly:.3,ltone:.9,lrep:'16',srhy:'off',arr:'fall',lin:'dip',pre:4,fill:'8',bvar:'4',pump:.55,rvb:'room',dlyt:'slap',tex:'tape',texv:.3,
      grid:GD({k:[0,3,8,11],s:[4,12],c:[4,12],h:H8,o:[14],p:[2,6,10],b:{0:1,3:1,8:1,11:3}}),gridB:GD({k:[0,3,8,10,11],s:[4,12,15],c:[4,12],h:[0,2,4,6,8,10,12,13,14],o:[6,14],p:[2,6,10],b:{0:1,3:1,8:1,10:2,11:3}})}],
-  ['Hyper bounce','Buzzy zap lead, supersaw plucks, bouncing donk bass, punchy drums',{set:1,key:2,bpm:160,kit:'punch',swing:0,space:.5},'hyperp',true,['bass','arp'],
-    {push:'on',a2snd:'ssaw',a2pat:'updn',a2rate:'16',a2oct:'high',agate:'short',achance:'100',bpre:'donk',bpat:'off',asnd:'ssaw',apat:'updn',arate:'16',aoct:2,aacc:'both',lead:'hyper',lenv:'own',ldt:'8',ldly:.25,ltone:1,srhy:'fgate',arr:'rise',lin:'run',pre:2,fill:'4',bvar:'4',pump:.6,rvb:'plate',dlyt:'ping',tex:'off',
-     grid:GD({k:[0,4,8,12],s:[4,12],c:[4,12],h:OFF,o:[2,6,10,14]}),gridB:GD({k:[0,4,8,12,14],s:[4,12,13,15],c:[4,12],h:H8,o:[2,6,10,14]})}]
+  ['Afro dusk','Warm afro house: FM piano, kalimba, a soft plucked tune, rubber bass, rolling percussion',{set:4,key:9,bpm:118,kit:'house',swing:.1,space:.6},'afro',true,['bass','arp'],
+    {a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'normal',achance:'85',bpre:'rubber',bpat:'grid',asnd:'kalimba',apat:'conv',arate:'16',aoct:1,aacc:'acc',lead:'softp',lenv:'own',ldt:'8d',ldly:.45,ltone:.85,vib:.1,vdel:.4,srhy:'tres',arr:'curve',lin:'swell',pre:8,fill:'off',bvar:'4',pump:.45,rvb:'plate',dlyt:'ping',tex:'off',
+     grid:GD({k:[0,4,8,12],c:[4,12],h:OFF,o:[6,14],p:[3,6,10,13],b:{0:1,3:1,6:2,10:1,13:3}}),gridB:GD({k:[0,4,8,12],c:[4,12],s:[15],h:OFF,o:[6,14],p:[1,3,6,9,10,13],b:{0:1,3:1,6:2,10:1,11:2,13:3}})}]
 ];
 /* install as an app: Android/desktop Chrome offers a real install prompt; iPhone needs Share > Add to Home Screen */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if($('#pick').classList.contains('open')&&$('#pbox .vibes'))quickStart()});
