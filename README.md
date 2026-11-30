@@ -102,6 +102,11 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.912–0.913
+- Spark is now a shimmering air layer over the chords (octave up, fifth on top) that glides along with them
+- Fix: a playing chord loop survives Stop and Play, like the lead and bass loops
+- Help texts and the tutorial match the current app
+
 ## What's new in 0.909
 - Stab: no vibe or preset switches it on by itself any more, so one tap always turns it on; it kicks in right away instead of fading in over a bar
 - Breath filter style also breathes on every bar, not only on chord changes

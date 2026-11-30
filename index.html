@@ -340,7 +340,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.912</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.913</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1433,7 +1433,9 @@ function start(){
   if(fading){clearTimeout(fading);fading=0;hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.05);paint();return}
   if(!ctx)init();ctx.resume();wake(true);
   [hook,hookB].forEach(H=>{if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
-  playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();ribSound=false;
+  /* a chord loop that was playing survives Stop and Play, like the lead and bass loops */
+  const keepLoop=loop&&loopSt==='play'?loop:null;
+  playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();if(keepLoop){loop=keepLoop;loop.start=0;loopSt='play'}ribSound=false;
   Object.values(TR).flat().forEach(tr=>{tr.ev=[];tr.hist=[]});arpV=[];barV=[];
   const t=ctx.currentTime;nextT=t+.08;hold(A.sf.frequency,t);A.sf.frequency.setTargetAtTime(18000,t,.02);
   LN.forEach(L=>L.nodes.vg.gain.setTargetAtTime(1,nextT,.04));A.gate.gain.setTargetAtTime(1,t,.01);
