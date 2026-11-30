@@ -102,6 +102,11 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.909
+- Stab: no vibe or preset switches it on by itself any more, so one tap always turns it on; it kicks in right away instead of fading in over a bar
+- Breath filter style also breathes on every bar, not only on chord changes
+- Breathe is much stronger: louder, brighter, faster moving, and the chords step back while it plays
+
 ## What's new in 0.908 (layout pass)
 - Jam: scenes in their own row, a clearer row under the pads, a taller filter pad
 - Play: live picture of lead and bass notes on top, each part's options under its strip, note names in the strips, equal strip heights
