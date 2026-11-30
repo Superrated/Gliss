@@ -102,6 +102,12 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.916
+- Swipe left or right to change tab (phones)
+- Bigger buttons in More
+- Pattern ▾ shows which part (A or B) it fills
+- Count-in clicks while a loop waits to start recording, plus phone buzzes on each beat and bar while recording
+
 ## What's new in 0.914–0.915
 - Full guide under Help: 11 chapters with recipes
 - Arp: new shapes (Up-down inclusive, Converge, Thumb, Pattern, Walk, Random), gate length and chance
