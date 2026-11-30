@@ -340,7 +340,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.911</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.912</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1061,23 +1061,31 @@ function arpEvents(b,t,dur,rate){
   else if(b%2===0)for(let k=0;k<3;k++)ev.push([t+k*sd*2/3,sd*2/3]);
   return ev;
 }
-/* SPARKLE: soft bell notes two octaves up, every dotted 8th, bouncing left and right through an echo */
-let spI=0,spV=[],stabAmt=0,lineArpI=0,lineArpOn=false;
+/* SPARK = AIR: a shimmering high layer over the chord (an octave above the top three lines, plus a fifth above the top one).
+   It has no notes of its own: it fades in while on, glides along with the chords and fades out when you switch it off */
+let spI=0,spV=[],stabAmt=0,lineArpI=0,lineArpOn=false,air=null;
+function airTargets(){const top=IDX.slice().sort((a,b)=>LN[b].midi-LN[a].midi).slice(0,3);return [...top.map(i=>({i,o:12})),{i:top[0],o:19}]}
 function sparkStep(s,t,sd){
-  if(!on('spark'))return;if(!A.spIn){const g=v=>{const n=ctx.createGain();n.gain.value=v;return n};A.spIn=g(1);const dl=ctx.createDelay(2),dr=ctx.createDelay(2),fb=g(.42),pl=ctx.createStereoPanner(),pr=ctx.createStereoPanner(),lp=ctx.createBiquadFilter(),out=g(.5);
-    lp.type='lowpass';lp.frequency.value=5000;pl.pan.value=-.8;pr.pan.value=.8;A.spDL=dl;A.spDR=dr;A.spIn.connect(out);A.spIn.connect(dl);const eg=g(1);A.spEg=eg;A.spFb=fb;dl.connect(pl);pl.connect(eg);dl.connect(dr);dr.connect(pr);pr.connect(eg);eg.connect(out);dr.connect(lp);lp.connect(fb);fb.connect(dl);out.connect(A.synth);A.spOut=out;out.gain.value=.5*2*P.mxS}
-  const dt=sd*3;A.spDL.delayTime.setTargetAtTime(dt,t,.05);A.spDR.delayTime.setTargetAtTime(dt,t,.05);
-  if(s%3)return;
-  /* a real arpeggio of the chord, built from its root upwards (root, 3rd, 5th, 7th, 9th), going up and back down */
-  const ch=chordAt(cur),root=(P.key+ch[0])%12,base=84+((root-2+12)%12);
-  const lad=[0,...Q[ch[1]][1].slice().sort((a,b)=>a-b)].map(x=>base+x).filter((m,k,a)=>a.indexOf(m)===k);lad.push(base+12);lad.sort((a,b)=>a-b);
-  const ARP=[0,1,2,3,4,3,2,1],i=spI++,m=lad[Math.min(lad.length-1,ARP[i%ARP.length])];
-  const f=mtof(m),c=ctx.createOscillator(),md=ctx.createOscillator(),mg=ctx.createGain(),g=ctx.createGain();
-  c.type='sine';md.type='sine';c.frequency.value=f;md.frequency.value=f*3.5;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+.5);
-  md.connect(mg);mg.connect(c.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
-  c.connect(g);g.connect(A.spIn);c.start(t);md.start(t);c.stop(t+1.5);md.stop(t+1.5);arpV.push({t,m});
-  spV.push({g,end:t+1.5});spV=spV.filter(v=>v.end>t);
+  const want=on('spark');
+  if(want&&!air){if(!A.spOut){A.spOut=ctx.createGain();A.spOut.gain.value=.5*2*P.mxS;A.spOut.connect(A.synth)}
+    const out=ctx.createGain(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),dl=ctx.createDelay(1),dr=ctx.createDelay(1),pl=ctx.createStereoPanner(),pr=ctx.createStereoPanner(),wl=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+    hp.type='highpass';hp.frequency.value=700;lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=.5;out.gain.setValueAtTime(0,t);out.gain.setTargetAtTime(1,t,.6);
+    /* a slow chorus: two short wobbling delays, left and right */
+    dl.delayTime.value=.013;dr.delayTime.value=.017;lfo.frequency.value=.23;lg.gain.value=.004;lfo.connect(lg);lg.connect(dl.delayTime);lg.connect(dr.delayTime);lfo.start(t);
+    pl.pan.value=-.7;pr.pan.value=.7;wl.gain.value=.7;hp.connect(lp);lp.connect(out);lp.connect(dl);lp.connect(dr);dl.connect(pl);dr.connect(pr);pl.connect(wl);pr.connect(wl);wl.connect(out);out.connect(A.spOut);
+    const vs=airTargets().map(({i,o},k)=>{const m=LN[i].midi+o,g=ctx.createGain(),tl=ctx.createOscillator(),tg=ctx.createGain(),os=[ctx.createOscillator(),ctx.createOscillator()];
+      os[0].type='triangle';os[1].type='sine';os.forEach((x,j)=>{x.frequency.value=mtof(m);x.detune.value=(j?-6:6)+(k%2?3:-3);x.connect(g);x.start(t)});
+      /* each voice swells softly at its own slow pace */
+      tl.frequency.value=.11+k*.047;tg.gain.value=.035;tl.connect(tg);tg.connect(g.gain);tl.start(t);g.gain.value=k===3?.045:.07;g.connect(hp);return {i,o,os,g,tl,m}});
+    air={out,vs,nodes:[out,hp,lp,dl,dr,pl,pr,wl,lfo,lg]};spV=[]}
+  if(!want&&air){airOff(t);return}
+  if(!air)return;
+  /* follow the chord: glide to the lines' new notes, as smoothly as the chords glide */
+  const tg=airTargets(),tc=Math.max(.05,glideSec()*.5);
+  air.vs.forEach((v,k)=>{const n=tg[k],m=LN[n.i].midi+n.o;if(m!==v.m){v.m=m;v.i=n.i;v.os.forEach(x=>x.frequency.setTargetAtTime(mtof(m),t,tc))}});
 }
+function airOff(t){if(!air)return;const a=air;air=null;hold(a.out.gain,t);a.out.gain.setTargetAtTime(0,t,.5);
+    setTimeout(()=>{a.vs.forEach(v=>{v.os.forEach(x=>{try{x.stop()}catch(e){}});try{v.tl.stop()}catch(e){};v.g.disconnect()});a.nodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}try{n.disconnect()}catch(e){}})},3500)}
 /* HOPS: short plucked notes that jump around the chord, in a loose repeating rhythm */
 function hopStep(s,t,sd){
   if(!on('hops'))return;const j=s%32;if(h(j,31)>.34)return;
@@ -1401,7 +1409,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing)w
 function allOff(){Object.keys(latched).forEach(k=>delete latched[k]);Object.keys(held).forEach(k=>held[k]=false);if(ctx){momentsApply();freezeSync(ctx.currentTime)}buzz(20);say('All buttons are off.');paint()}
 /* hold a button for a short explanation */
 const TIPS={arp:'Arp: the chord notes play one by one, fast. Tap to lock on, hold for Dissolve: the chord melts into its arp until you let go. Sound, pattern, speed, range and accents are on Sound › Arp.',arp2:'A slower, softer arp in 1/8 notes.',counter:'A second line that answers the chords, moving a little after each change.',
-  beat:'The drums. Tap to cycle: full beat, light beat (soft kick and quiet hats), off. Hold for a drum fill into the next bar. Kit, fills and the step grid are on the Beat tab.',bass:'Bassline: a bass under the chords. It plays the pattern of the bass preset, or your own bass row from the Beat tab. Sounds and presets are on the Play page.',hops:'Chord notes scattered at random over the beat, left and right.',spark:'Bell notes that climb the chord, with a ping-pong echo.',
+  beat:'The drums. Tap to cycle: full beat, light beat (soft kick and quiet hats), off. Hold for a drum fill into the next bar. Kit, fills and the step grid are on the Beat tab.',bass:'Bassline: a bass under the chords. It plays the pattern of the bass preset, or your own bass row from the Beat tab. Sounds and presets are on the Play page.',hops:'Chord notes scattered at random over the beat, left and right.',spark:'Spark: a shimmering air layer high above the chords (an octave up, plus a fifth on top). It fades in, glides along with your chords and fades out when you switch it off. Level: Mix › Sparkle.',
   frz:'Freeze: the chord playing now keeps ringing as a soft, slowly shifting drone, while you play new chords on top. Tap to lock, hold to freeze only while held.',oct:'Moves the top of the chord up an octave.',smear:'Long, slow glides between the notes.',build:'Build and drop: hold to build tension (the filter opens, noise rises, the snare rolls faster). Let go and it drops on the next bar. Tap a pad while holding and that chord lands on the drop.',
   stab:'Stab: chops the chords in rhythm: plucks, a pumping, gating or sweeping filter, or a line arp. Pick the style with the Stab button below the pads.',soft:'Makes the chords quieter, so other layers come forward.',nochd:'Mutes the chords; everything else keeps playing.',
   low:'Only the low notes and the lowest chord note play.',vswell:'Two of the notes swell up and down.',vpulse:'The top notes pulse in rhythm.',stag:'The notes come in one by one after each change.',shim:'Adds a shimmer an octave above the top notes.',
@@ -1453,7 +1461,7 @@ function buildStep(s,b,t){if(!bld.on&&!bld.rel)return;const sd=60/P.bpm/4;
     [A.bkS,A.bkX].forEach(n=>{hold(n.gain,t);n.gain.setTargetAtTime(0,t,.01)});return}
   if(bld.breath)return;
   const el=s-bld.s0,bar=Math.floor(el/16),div=bar<1?4:bar<2?2:1;if(el>=0&&s%div===0)snare(t,.22+.6*Math.min(1,el/64))}
-function stop(){gPh(-1);
+function stop(){gPh(-1);if(ctx)airOff(ctx.currentTime);
   if(ctx)buildKill(ctx.currentTime);if(bld.breath&&ctx)[A.bkS,A.bkX].forEach(n=>{hold(n.gain,ctx.currentTime);n.gain.setTargetAtTime(1,ctx.currentTime,.01)});Object.assign(bld,{on:false,rel:false,breath:false,pad:-1});
   playing=false;wake(false);delete latched.frz;held.frz=false;loopOn.frz=false;freezeSync(ctx.currentTime);clearInterval(timer);const t=ctx.currentTime;
   LN.forEach(L=>{hold(L.nodes.vg.gain,t);L.nodes.vg.gain.setTargetAtTime(0,t,.12)});
@@ -2133,6 +2141,8 @@ function draw(){
     const wg=A.thW?A.thW.gain.value:0;if(wg>.05)TR.l.forEach((tr,i)=>path(tr.hist,cols[i],14,.07*Math.min(1,wg)));
     /* Shimmer: the octave above the top two lines */
     if(on('shim')){const top=IDX.slice().sort((a,b)=>LN[b].midi-LN[a].midi).slice(0,2);top.forEach(i=>path(TR.l[i].hist.map(([t,m])=>[t,m+12]),cols[i],1.5,.45))}
+    /* Spark (air): faint high lines above the top of the chord */
+    if(air){air.vs.forEach(v=>{const tr=TR.l[v.i];if(tr)path(tr.hist.map(([t,m])=>[t,m+v.o]),'#e8f4ff',1,.28)})}
     /* Breathe: its own long notes spreading out or coming together */
     breV=breV.filter(b=>b.t+b.dur>now-WIN);breV.forEach(b=>b.from.forEach((m0,i)=>{const pts=[],E=b.ev[i];let v=m0,cur=null,j=0;const N=90,dt=b.dur/N;for(let k=0;k<=N;k++){const tt=b.t+dt*k;if(tt>now)break;while(j<E.length&&E[j][0]<=tt)cur=E[j++];if(cur)v+=(cur[1]-v)*(1-Math.exp(-dt/cur[2]));pts.push([tt,v])}path(pts,css('--lead'),2,.85)}));
   }
