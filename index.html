@@ -466,7 +466,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.935</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.936</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -581,6 +581,12 @@ const LEADS={gsaw:['Glide saw',{w1:'sawtooth',w2:'sawtooth',d2:14,g2:1,fb:900,fe
   brass:['Brass',{w1:'sawtooth',w2:'sawtooth',d2:10,g2:.9,fb:3200,fe:-2500,fd:.35,q:1.5,gl:.08,vib:5,vd:.4,sw:-120,st:.1,at:.03}],
   glassl:['Glass pad',{w1:'triangle',w2:'sine',d2:1207,g2:.6,fb:4200,fe:0,fd:.3,q:.7,gl:.14,vib:4,vd:.6,sw:0,st:.05,at:.25}],
   voice:['Voice aah',{w1:'sawtooth',w2:'sawtooth',d2:8,g2:.6,fb:2600,fe:0,fd:.2,q:.5,gl:.1,vib:7,vd:.35,sw:0,st:.05,at:.06,fm:1,nz:.05}],
+  /* four current lead colours: tuned cowbell (two squares a rough fifth apart, short), a buzzy hyper lead with a pitch zap,
+     a pure whine that slides slowly, and a round soft pluck made for long echoes */
+  cowbell:['Cowbell',{w1:'square',w2:'square',d2:680,g2:1,fb:1900,fe:2600,fd:.07,q:5,gl:.03,vib:0,vd:.3,sw:0,st:.05,at:.002,dk:.11}],
+  hyper:['Hyper',{w1:'sawtooth',w2:'square',d2:1212,g2:.9,fb:3600,fe:6000,fd:.12,q:9,gl:.04,vib:9,vd:.12,sw:1200,st:.035,at:.002}],
+  whine:['Whine',{w1:'sine',w2:'triangle',d2:6,g2:.25,fb:7000,fe:0,fd:.2,q:.7,gl:.5,vib:9,vd:.45,sw:-80,st:.12,at:.02}],
+  softp:['Soft pluck',{w1:'triangle',w2:'sawtooth',d2:5,g2:.45,fb:480,fe:3000,fd:.13,q:1.3,gl:.05,vib:3,vd:.5,sw:0,st:.05,at:.003,dk:.3}],
   bell:['Bell',null],harp:['Harp',null]};
 /* drum kits: kick pitch from-to, pitch drop time, kick length, kick level, click; snare noise colour, length, body tone; hat colour, length, level */
 const KITS={classic:['Classic',{k0:165,k1:42,kd:.12,kl:.32,kv:1,kc:0,sf:1900,sl:.17,st:185,sv:1,hf:7500,hl:.045,hv:1}],
@@ -996,7 +1002,7 @@ function applyBass(){if(!ctx||!A.b1)return;const b=BSND[P.bsnd]||BSND.reese,t=ct
 const bgl=()=>(P.bglide||0)>0?.008+P.bglide*P.bglide*.18:.006;
 function bassEnv(t){const b=BSND[P.bsnd]||BSND.reese;if(!b.env)return;const c=bCut();hold(A.bf.frequency,t);A.bf.frequency.setTargetAtTime(Math.min(9000,c*(b.env===1?6:4)),t,.003);A.bf.frequency.setTargetAtTime(c,t+.01,b.env===1?.11:.05)}
 /* the lead: one voice. legato = slide to the note without a new attack (Glide mode); otherwise a fresh note, which dies away in Pluck mode */
-const LLV={harp:1.3,gsaw:.9,square:.4,acid:.75,fifths:.7,whistle:1.6,bell:1.4,scream:.8,hoover:.7};const llv=()=>LLV[P.lead]??1;
+const LLV={cowbell:.55,hyper:.5,whine:1.5,softp:1.3,harp:1.3,gsaw:.9,square:.4,acid:.75,fifths:.7,whistle:1.6,bell:1.4,scream:.8,hoover:.7};const llv=()=>LLV[P.lead]??1;
 function leadNote(m,t,legato){
   const d=LEADS[P.lead][1],L=A.L,f=mtof(m),glide=P.lmode==='glide';
   const gtc=P.lglon==='off'?.002:P.lglide>0?.01+P.lglide*P.lglide*.3:d.gl/3,lr=LRAT[P.llay]||0;
@@ -1008,7 +1014,7 @@ function leadNote(m,t,legato){
   else{L.o1.frequency.setValueAtTime(f,t);L.o2.frequency.setValueAtTime(f,t);L.o3.frequency.setValueAtTime(f*(lr||2),t)}
   hold(L.pb.offset,t);L.pb.offset.setValueAtTime(d.sw,t);L.pb.offset.setTargetAtTime(0,t,d.st/3);
   hold(L.f.frequency,t);const cp=leadCap();L.f.frequency.setTargetAtTime(Math.min(d.fb+d.fe,cp),t,.004);L.f.frequency.setTargetAtTime(Math.min(d.fb,cp),t+.02,d.fd);
-  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,P.lenv==='pad'?.9:P.lenv==='pluck'?.12:.24);
+  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,P.lenv==='pad'?.9:P.lenv==='pluck'?.12:d.dk||.24);
   hold(L.vg.gain,t);L.vg.gain.setTargetAtTime(0,t,.01);L.vg.gain.setTargetAtTime(d.vib,t+d.vd,.2);
   L.on=glide;arpV.push({t,m});
 }
@@ -2566,7 +2572,7 @@ const VIBES=[
     {a2snd:'marimba',a2pat:'thumb',a2rate:'8',a2oct:'mid',agate:'short',achance:'85',bpre:'custom',asnd:'marimba',lead:'whistle',apat:'conv',arate:'16',aoct:1,aacc:'acc',scoop:'all',resp:'harm',trem:.25,tremr:'8',bsnd:'sub',bpat:'grid',bsub:.6,bglide:.1,bsc:.2,ldt:'4',ldly:.25,srhy:'clave',lin:'run',arr:'curve',bvar:'4',rvb:'room',dlyt:'slap',tex:'off',
      grid:GD({k:[0,6,8,14],p:[0,3,6,10,12],h:H8,b:{0:1,6:2,8:1,14:2}}),gridB:GD({k:[0,6,8,14],p:[0,3,6,10,12,15],h:[0,2,3,4,6,8,10,11,12,14],s:[15],b:{0:1,6:2,8:1,12:3,14:2}})}],
   ['Deep dub','Offbeat stabs, dub echoes, a driven Reese you hear on any speaker',{set:SETS.length-1,key:1,bpm:123,kit:'classic',swing:.05},'deep',true,['bass'],
-    {a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',asnd:'wobble',lead:'flute',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.8,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
+    {a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',asnd:'wobble',lead:'softp',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.8,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
      grid:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,15]}),gridB:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,13,15]})}],
   ['Trance lift','Euphoric 4/4, gated chords, rolling arps, sync lead',{set:8,key:4,bpm:136,kit:'punch',swing:0,space:.7},'lift',true,['bass','arp'],
     {a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'short',achance:'100',bpre:'pump',asnd:'pluck',apat:'pat',arate:'16',aoct:2,aacc:'acc',lead:'sync',lenv:'own',ldt:'8d',ldly:.35,ltone:.85,srhy:'fgate',vib:.1,arr:'rise',lin:'run',pre:8,fill:'8',bvar:'4',pump:.6,rvb:'hall',dlyt:'ping',tex:'off',
