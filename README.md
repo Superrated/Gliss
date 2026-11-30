@@ -102,6 +102,12 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.905
+- New arp sounds: Marimba, Chip, Harp, Wobble
+- New lead sounds: Flute (breathy), Sync, Brass (opens up as you hold), Glass pad, Voice aah (vowel shifts as you slide)
+- Whistle got a little breath
+- Presets and the 8 start vibes use the new sounds
+
 ## What's new in 0.904
 - Arp styles and sounds now match each preset and each of the 8 start vibes
 - New arp sounds: Soft and Acid; arp accents and ratchets
