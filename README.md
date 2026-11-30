@@ -102,6 +102,12 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.918 (performance and latency)
+- Low-latency audio mode (balanced mode only in Eco)
+- Shorter look-ahead: moves and buttons respond sooner (about 90 ms instead of 130 ms)
+- Lead and bass strips play instantly; Snap to beat is an option (lead Sound ▾ › Play › Timing)
+- Idle voices sleep: silent lead, bell, arp, bass and second-voice synths are unplugged until needed, saving phone CPU
+
 ## What's new in 0.917
 - Arp button switches Arp 1, Arp 2, both, off (hold: Dissolve)
 - Every preset and start vibe sets both arps, arp gate and chance
