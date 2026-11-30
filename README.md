@@ -1,6 +1,6 @@
 # Gliss
 
-> **ui branch:** a fresh redesign in progress (experimental beta 0.900 · UI). The parked version is on the `parked-0.894` branch and on `main`.
+> **ui branch:** a fresh redesign in progress (experimental beta 0.901 · UI). The parked version is on the `parked-0.894` branch and on `main`.
 > - **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves. Hold Beat for a fill into the next bar.
 > - **Scenes A–D** next to Rec: save the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a saved scene takes over at the next bar.
 > - **Play tab:** the six chords at the top, a big **lead ribbon** and a **bass ribbon**, each with its own **Rec** (tap to record from the next bar, tap to close, tap to overdub; hold for copy to the other ribbon, double, keep half or delete). Both ribbons show the chord glow; pinch a ribbon for fewer, wider notes. All lead and bass settings live here: the lead **Sound ▾** panel has a *Sound* tab (plays, shape, layer, echo, tone, unison) and a *Play* tab (slide, range, loop feel, sustain, notes, second voice, scoop, strum, glide); the bass **Sound ▾** panel has range, loop feel, sound (Reese, Sub, Acid, Pluck, Wobble), bassline pattern, a squelch pad, glide, sub, drive and duck under kick. Opening one panel folds the other ribbon away. Scoop, Voice and Strum switches stay at the bottom.

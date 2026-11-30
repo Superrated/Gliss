@@ -266,7 +266,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.900 · UI</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.901 · UI</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1263,7 +1263,7 @@ function start(){
 /* BUILD & DROP: hold to build up, let go and everything lands together on the next bar */
 const bld={on:false,rel:false,breath:false,s0:0,pad:-1,src:null,g:null};
 function buildStart(){if(!ctx||!playing){say('Press Play first.');return}const t=ctx.currentTime,T=4*240/P.bpm;
-  buildKill(t);Object.assign(bld,{on:true,rel:false,breath:false,s0:step,pad:-1});
+  buildKill(t);Object.assign(bld,{on:true,rel:false,breath:false,s0:step,pad:-1,t0:t});
   const sr=ctx.createBufferSource();sr.buffer=A.noise;sr.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;
   f.frequency.setValueAtTime(450,t);f.frequency.exponentialRampToValueAtTime(7500,t+T);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+T);
   sr.connect(f);f.connect(g);g.connect(A.drum);sr.start(t);bld.src=sr;bld.g=g;
@@ -1382,7 +1382,7 @@ function drawXY(){
 }
 
 /* ---------- Diverge / Converge: one press starts long notes that slowly fan out from one note into the chord, or come together onto its root ---------- */
-const shots={};
+const shots={};let breV=[];
 function bloomShot(kind){
   if(!ctx||!playing)return;const t=ctx.currentTime+.02,dur=Math.max(4.5,12*60/P.bpm),ord=IDX.slice().sort((x,y)=>LN[x].midi-LN[y].midi);
   const wide=ord.map((li,r)=>LN[li].midi+[-12,-12,0,0,12,12][r]),mid=LN[ord[3]].midi,ch=chordAt(cur),root=(P.key+ch[0])%12;let rt=57+((root-9+12)%12);
@@ -1394,7 +1394,7 @@ function bloomShot(kind){
     [o,o2].forEach((x,j)=>{x.frequency.setValueAtTime(mtof(m),t);x.frequency.setTargetAtTime(mtof(to[i]),t+.25,dur*.2);x.detune.value=(i%2?1:-1)*(j?3:7)});
     g.gain.value=.24/Math.sqrt(6);o.connect(g);o2.connect(g);g.connect(lp);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);nodes.push(o,o2,g);
     trPush(TR.f[i],t,0,.01)});
-  shots[kind]=true;paint();setTimeout(()=>{shots[kind]=false;paint();nodes.forEach(n=>{try{n.disconnect()}catch(e){}})},dur*1000+150);
+  breV.push({t,dur,from,to});shots[kind]=true;paint();setTimeout(()=>{shots[kind]=false;paint();nodes.forEach(n=>{try{n.disconnect()}catch(e){}})},dur*1000+150);
 }
 
 /* ---------- record a jam ---------- */
@@ -1461,7 +1461,7 @@ function recToggle(){
 function suggest(){if(cur>5)return [];const c=SETS[P.set].c,r0=c[cur][0],sc=[];
   for(let i=0;i<6;i++){if(i===cur)continue;const d=((c[i][0]-r0)%12+12)%12;let v={5:3,7:1.5,10:2,2:2,1:1.5,11:1.5,9:1.2,3:1.2,8:1,4:1,0:.8,6:.5}[d]||0;if(i===(cur+1)%6)v+=1.2;sc.push([v,i])}
   sc.sort((a,b)=>b[0]-a[0]);return [sc[0][1],sc[1][1]]}
-let lastGlow='',lastBGlow='';
+let lastGlow='',lastBGlow='',echoT=0;
 function paint(){const sgs=playing?suggest():[];
   document.querySelectorAll('.pad').forEach((p,i)=>{p.classList.toggle('cur',i===cur);p.classList.toggle('queued',i===queued);p.classList.toggle('queued2',i===queue2);p.classList.toggle('sug',sgs.includes(i));p.querySelector('b').textContent=chordName(i);p.classList.toggle('fup',flav(i)>0);p.classList.toggle('fdn',flav(i)<0)});
   $('#now').textContent=chordName(cur);$('#next').textContent=queued>=0?'next: '+chordName(queued):'';
@@ -1923,6 +1923,21 @@ function draw(){
   /* a chord line is only drawn while that note can be heard: not when stopped, and not while No chords, Low, Stab gaps or Stagger silence it */
   const chordGain=live&&ctx?A.gate.gain.value*A.cm.gain.value*mu(A.muC):0,lean=ctx&&A.grv?(A.grv.offset.value+A.scC.offset.value)/100:0;
   TR.l.forEach((tr,i)=>{trAdv(TR.d[i],now);trAdv(TR.f[i],now);const n=LN[i].nodes,heard=live&&n&&chordGain*n.mg.gain.value*n.vg.gain.value>.06,vb=live&&A.lvg?A.lvg[i].gain.value/100*Math.sin(now*6.283*A.lvo[i].frequency.value):0;track(tr,cols[i],i>=4?3.5:2.5,heard,bendV+lbV[i]+lean+vb+(live?trVal(TR.d[i],now)+trVal(TR.f[i],now):0)+wob*Math.sin(now*.7+i*1.7)*.35)});
+  /* moves that play their own sound get drawn too */
+  const path=(pts,col,w,a)=>{cx.beginPath();let pen=false;for(const [t,m] of pts){if(m!==m||t>now){pen=false;continue}const x=X(t),y=Y(m);pen?cx.lineTo(x,y):cx.moveTo(x,y);pen=true}cx.strokeStyle=col;cx.globalAlpha=a;cx.lineWidth=w;cx.stroke();cx.globalAlpha=1};
+  if(live&&mu(A.muC)>.1){
+    /* Echo: fading copies of the chord lines, a dotted eighth apart */
+    const eg=A.thE?A.thE.gain.value:0;if(eg>.02||echoT>now){if(eg>.02)echoT=now+60/P.bpm*5;const dt=60/P.bpm*.75;
+      TR.l.forEach((tr,i)=>{for(let k=1;k<=3;k++)path(tr.hist.map(([t,m])=>[t+dt*k,m]),cols[i],1.5,.32/k)})}
+    /* Wash: a soft wide glow around the chord */
+    const wg=A.thW?A.thW.gain.value:0;if(wg>.05)TR.l.forEach((tr,i)=>path(tr.hist,cols[i],14,.07*Math.min(1,wg)));
+    /* Shimmer: the octave above the top two lines */
+    if(on('shim')){const top=IDX.slice().sort((a,b)=>LN[b].midi-LN[a].midi).slice(0,2);top.forEach(i=>path(TR.l[i].hist.map(([t,m])=>[t,m+12]),cols[i],1.5,.45))}
+    /* Breathe: its own long notes spreading out or coming together */
+    breV=breV.filter(b=>b.t+b.dur>now-WIN);breV.forEach(b=>b.from.forEach((m0,i)=>{const pts=[];for(let k=0;k<=60;k++){const tt=b.t+b.dur*k/60;if(tt>now)break;const e=tt<b.t+.25?0:1-Math.exp(-(tt-b.t-.25)/(b.dur*.2));pts.push([tt,m0+(b.to[i]-m0)*e])}path(pts,css('--lead'),2,.85)}));
+  }
+  /* Build: a rising band while you hold it */
+  if(live&&bld.on){const p=Math.min(1,(now-(bld.t0||now))/(4*240/P.bpm)),h=chh*p;const gr=cx.createLinearGradient(0,chh,0,chh-h);gr.addColorStop(0,'rgba(255,179,71,.28)');gr.addColorStop(1,'rgba(255,179,71,0)');cx.fillStyle=gr;cx.fillRect(0,chh-h,cw,h)}
   track(TR.lead,css('--lead'),2,live&&on('counter')&&mu(A.muC)>.1,bendV);
   track(TR.ld,css('--hot'),2.5,live&&A.L&&A.L.a.gain.value>.03&&mu(A.muL)>.1,bendV+(A.stB?A.stB.offset.value/100:0));
   track(TR.rib,css('--text'),3,live&&ribSound,bendV);
