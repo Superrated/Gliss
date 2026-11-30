@@ -29,7 +29,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
       if(m!==cur2){if(cur2!==null)add(k,o*T,0,cur2,0);if(m!==null)add(k,o*T,1,m,100);cur2=m}}};
   emitL(hook,3,60,93,P.lzoom,P.loct||0);emitL(hookB,4,31,55,P.bzoom,0);
   /* the Beat tab: bassline row and drums, part B where it plays */
-  if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37};
+  if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37,m:60};
     for(let o=0;o<lp.len;o++){const bar=Math.floor(o/16)+1,G=(P.bvar!=='0'&&P.gridB&&bar%(+P.bvar)===0)?P.gridB:P.grid,b=o%16;if(!G)continue;
       if(on('beat'))for(const r in DN)if(G[r]&&G[r][b]){const lv=G[r][b],vel=lv===2?127:lv===3?(r==='h'?40:55):(r==='h'?80:105);add(6,o*T,1,DN[r],vel);add(6,o*T+12,0,DN[r],0)}
       const v=G.b&&G.b[b];if(v&&on('bass')){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}

@@ -467,7 +467,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.938</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.939</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -509,7 +509,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
     <section class="pg" id="pg-drums" hidden>
       <div class="row"><button class="chip" id="beaton" style="flex:1"></button><button class="chip" id="tap" style="flex:1">Tap tempo</button></div>
       <div class="cyc" id="cycD"></div>
-      <div class="opt dgw"><div class="row gtool"><div class="seg" id="gab" style="flex-wrap:nowrap"><button data-v="A">A</button><button data-v="B">B</button></div><button class="chip" id="bvarb"></button><button class="chip" id="ghalf" hidden>Steps 1–8</button><button class="chip" id="gpreb" aria-label="Ready-made patterns for the part you edit">Pattern ▾</button></div><div class="row" id="gprer" hidden><div class="seg" id="gpre" style="flex:1"><button data-v="four">4 on the floor</button><button data-v="break">Break</button><button data-v="half">Half-time</button><button data-v="clear">Clear</button></div></div><div class="dg" id="dg"></div></div>
+      <div class="opt dgw"><div class="row gtool"><div class="seg" id="gab" style="flex-wrap:nowrap"><button data-v="A">A</button><button data-v="B">B</button></div><button class="chip" id="bvarb"></button><button class="chip" id="ghalf" hidden>Steps 1–8</button><button class="chip" id="gpreb" aria-label="Ready-made patterns for the part you edit">Pattern ▾</button><button class="chip" id="smpb" aria-label="Your own sample: record, trim and tune">Sample ▾</button></div><div class="row" id="gprer" hidden><div class="seg" id="gpre" style="flex:1"><button data-v="four">4 on the floor</button><button data-v="break">Break</button><button data-v="half">Half-time</button><button data-v="clear">Clear</button></div></div><div class="dg" id="dg"></div></div>
       <div class="faders" id="fadersD"></div>
     </section>
   </div>
@@ -679,14 +679,14 @@ const P={bpm:112,key:1,set:0,glide:.5,det:.45,filt:1,space:.45,pump:.35,quant:'b
 try{Object.assign(P,JSON.parse(localStorage.getItem('gliss-v3')||'{}'))}catch(e){}
 if((P.v||0)<4){P.bpat='hold';P.arate='16';P.v=4}
 const GRIDS={four:{k:[0,4,8,12],s:[4,12],h:[2,6,10,14],c:[],o:[],p:[]},break:{k:[0,10],s:[4,12],h:[0,2,4,6,8,10,12,14],c:[],o:[],p:[]},half:{k:[0],s:[8],h:[0,2,4,6,8,10,12,14],c:[],o:[],p:[]},clear:{k:[],s:[],h:[],c:[],o:[],p:[]}};
-const GROWS='kshcopb';
+const GROWS='kshcopmb';
 const mkGrid=n=>{const o={};for(const k of 'kshcop')o[k]=Array.from({length:16},(_,i)=>(GRIDS[n][k]||[]).includes(i)?1:0);o.b=new Array(16).fill(0);return o};
 const fixGrid=g=>{if(!g)return g;for(const k of GROWS)if(!Array.isArray(g[k])||g[k].length!==16)g[k]=new Array(16).fill(0);return g};
 if((P.v||0)<5){P.pre=4;P.arr='curve';P.grid=mkGrid(P.dpat||'four');P.v=5}
 if((P.v||0)<8){Object.assign(P,{pre:16,mot:.4,snd:'saw',scene:'mirage',bright:1,lq:.8,chd:.85,space:.7,frhy:'off',lin:'off',arr:'glide',wave:'sawtooth',uni:5,det:.45});P.v=8}
 if(P.v<6){Object.assign(P,{arr:'glide',slide:'smooth',spread:.15,stag:0,pshape:'tri',prate:'slow',pulse:.55,flick:'off',drift:.15,arate:'16'});P.v=6}
 if(P.v<9){Object.assign(P,{spread:.15,stag:0,slide:'smooth'});P.v=9}
-if(P.grid)fixGrid(P.grid);if(P.gridB)fixGrid(P.gridB);if(!P.gedit)P.gedit='A';if(P.bvar==null)P.bvar='0';
+if(P.smpA==null)P.smpA=0;if(P.smpB==null)P.smpB=1;if(P.smpTune==null)P.smpTune=0;if(P.grid)fixGrid(P.grid);if(P.gridB)fixGrid(P.gridB);if(!P.gedit)P.gedit='A';if(P.bvar==null)P.bvar='0';
 const save=()=>{try{localStorage.setItem('gliss-v3',JSON.stringify(P))}catch(e){}};
 
 /* ---------- musical state ---------- */
@@ -1413,6 +1413,25 @@ function snare(t,v=1){drumV.push({t,k:1});const K=KIT();v*=K.sv*(.9+Math.random(
   if(K.sb&&!ecoOn()){const o3=ctx.createOscillator(),g3=ctx.createGain();o3.type='sine';o3.frequency.setValueAtTime(K.st*1.25,t);o3.frequency.exponentialRampToValueAtTime(K.st,t+.04);g3.gain.setValueAtTime(.32*v,t);g3.gain.exponentialRampToValueAtTime(.001,t+.16);o3.connect(g3);g3.connect(A.drum);o3.start(t);o3.stop(t+.18)}if(!K.st)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=K.st;
   g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(A.drum);o.start(t);o.stop(t+.1)}
 
+
+/* ---------- the sample slot: one short sound of your own, on the SMP row of the beat grid ----------
+   Kept small on purpose: mono, 11 kHz, 8-bit, at most 1.5 seconds (about 16 kB, stored on this device). */
+const SMP={raw:null,buf:null},SMP_SR=11025,SMP_MAX=1.5;
+function smpStore(){try{if(!SMP.raw){localStorage.removeItem('gliss-smp');return}let b='';for(let i=0;i<SMP.raw.length;i++)b+=String.fromCharCode(SMP.raw[i]+128);localStorage.setItem('gliss-smp',btoa(b))}catch(e){}}
+function smpRestore(){try{const s=localStorage.getItem('gliss-smp');if(!s)return;const b=atob(s),a=new Int8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)-128;SMP.raw=a;SMP.buf=null}catch(e){}}
+smpRestore();
+/* any recording or file becomes the small format: mono, silence at the start cut off, as loud as it goes */
+function smpFrom(au){const n=au.length,m=new Float32Array(n);for(let c=0;c<au.numberOfChannels;c++){const d=au.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/au.numberOfChannels}
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(m[i]));if(pk<.003)return false;
+  let st=0;while(st<n&&Math.abs(m[st])<pk*.06)st++;st=Math.max(0,st-Math.round(au.sampleRate*.004));
+  const step=au.sampleRate/SMP_SR,len=Math.min(Math.floor((n-st)/step),Math.round(SMP_MAX*SMP_SR)),o=new Int8Array(len);
+  for(let i=0;i<len;i++){const p=st+i*step,i0=Math.floor(p),v=(m[i0]+(m[Math.min(n-1,i0+1)]-m[i0])*(p-i0))/pk*.92;o[i]=Math.max(-127,Math.min(127,Math.round(v*127)))}
+  SMP.raw=o;SMP.buf=null;P.smpA=0;P.smpB=1;smpStore();return true}
+/* played back with each stored value held (no smoothing): that is the gritty old-sampler sound */
+function smpBuf(){if(!SMP.raw||!ctx)return null;if(!SMP.buf){const r=ctx.sampleRate/SMP_SR,n=Math.floor(SMP.raw.length*r),b=ctx.createBuffer(1,Math.max(1,n),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=SMP.raw[Math.min(SMP.raw.length-1,Math.floor(i/r))]/127;SMP.buf=b}return SMP.buf}
+function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a=Math.min(P.smpA,P.smpB-.02),off=Math.max(0,a)*b.duration,dur=Math.max(.02,(P.smpB-Math.max(0,a))*b.duration),rate=Math.pow(2,(P.smpTune||0)/12),out=dur/rate;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*v,t+.002);g.gain.setValueAtTime(.6*v,t+Math.max(.004,out-.012));g.gain.linearRampToValueAtTime(0,t+out);
+  s.connect(g);g.connect(A.drum);s.start(t,off,dur);s.stop(t+out+.02)}
 /* ---------- the clock ---------- */
 const REP={'8':[1,0],'16':[1],gal:[1,0,1,1],off8:[0,0,1,0]};let repLN=null,bassNote=null,ribDownT=0,bassDownT=0;
 function repHit(k,s){const p=REP[P[k]];return !!p&&!!p[s%p.length]}
@@ -1594,7 +1613,7 @@ function schedStep(s,t,dur){
     else{
     if(F!=='off'&&pb===0&&b===0&&barN>1)noiseHit(t,'highpass',4500,.55,1.6);
     if(G.k[b]||(F==='var'&&vr<.07&&b%2===0&&b>8))kick(t,G.k[b]?vv('k'):1);if(G.s[b])snare(t,vv('s'));else if(F==='var'&&vr<.1&&b%2===1)snare(t,.22);
-    if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));
+    if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));if(G.m&&G.m[b])smpHit(t,vv('m'));
     if(G.h[b])drumV.push({t,k:4});if(G.c[b])drumV.push({t,k:1});
     if(egThin>.5&&G.h[b]&&b%4!==0&&b%4!==2){}else if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(t,(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3),KIT().hl*(.9+Math.random()*.25));}
     if(!fillBar&&egBusy>0){if(!G.h[b]&&Math.random()<egBusy*.9)hat(t,(.05+egBusy*.06)*KIT().hv,KIT().hl*.8);if(egBusy>.55&&b%4===2&&!G.o[b])openHat(t,.35+egBusy*.3)}
@@ -1842,7 +1861,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
       if(m!==cur2){if(cur2!==null)add(k,o*T,0,cur2,0);if(m!==null)add(k,o*T,1,m,100);cur2=m}}};
   emitL(hook,3,60,93,P.lzoom,P.loct||0);emitL(hookB,4,31,55,P.bzoom,0);
   /* the Beat tab: bassline row and drums, part B where it plays */
-  if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37};
+  if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37,m:60};
     for(let o=0;o<lp.len;o++){const bar=Math.floor(o/16)+1,G=(P.bvar!=='0'&&P.gridB&&bar%(+P.bvar)===0)?P.gridB:P.grid,b=o%16;if(!G)continue;
       if(on('beat'))for(const r in DN)if(G[r]&&G[r][b]){const lv=G[r][b],vel=lv===2?127:lv===3?(r==='h'?40:55):(r==='h'?80:105);add(6,o*T,1,DN[r],vel);add(6,o*T+12,0,DN[r],0)}
       const v=G.b&&G.b[b];if(v&&on('bass')){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}
@@ -2199,13 +2218,13 @@ function build(){
         paint()});show()}
   });
   const EG=()=>{if(P.gedit==='B'){if(!P.gridB)P.gridB=fixGrid(JSON.parse(JSON.stringify(P.grid)));return P.gridB}return P.grid};
-  window.redrawGrid=()=>drawGrid();let gHalf=0;const drawGrid=()=>{const G=EG(),nar=false,IX=nar?[0,1,2,3,4,5,6,7].map(i=>i+gHalf*8):[...Array(16).keys()];$('#dg').classList.toggle('half',nar);$('#ghalf').textContent=gHalf?'9–16 ▸':'1–8 ▸';$('#dg').innerHTML=[['k','KICK','Kick'],['s','SNARE','Snare'],['h','HAT','Hat'],['o','OPEN','Open hat'],['c','CLAP','Clap'],['p','PERC','Perc'],['b','BASS','Bass']].map(([r,n,nm])=>`<b class="dgl${r==='b'?' dgb':''}" title="${nm}">${n}</b>`+IX.map(i=>[G[r][i],i]).map(([v,i])=>`<button data-r="${r}" data-i="${i}" class="${v?'on':''}${r==='b'&&v?' bv'+v:''}${r!=='b'&&v>1?' dv'+v:''}${i%4===0?' q':''}" aria-label="${nm} step ${i+1}${r!=='b'&&v?', '+['','normal','accent','soft'][v]:''}">${r==='b'&&v?['','R','5','8'][v]:r!=='b'&&v===2?'!':''}</button>`).join('')).join('');
+  window.redrawGrid=()=>drawGrid();let gHalf=0;const drawGrid=()=>{const G=EG(),nar=false,IX=nar?[0,1,2,3,4,5,6,7].map(i=>i+gHalf*8):[...Array(16).keys()];$('#dg').classList.toggle('half',nar);$('#ghalf').textContent=gHalf?'9–16 ▸':'1–8 ▸';$('#dg').innerHTML=[['k','KICK','Kick'],['s','SNARE','Snare'],['h','HAT','Hat'],['o','OPEN','Open hat'],['c','CLAP','Clap'],['p','PERC','Perc'],['m','SMP','Your sample'],['b','BASS','Bass']].map(([r,n,nm])=>`<b class="dgl${r==='b'?' dgb':''}" title="${nm}">${n}</b>`+IX.map(i=>[(G[r]||[])[i]||0,i]).map(([v,i])=>`<button data-r="${r}" data-i="${i}" class="${v?'on':''}${r==='b'&&v?' bv'+v:''}${r!=='b'&&v>1?' dv'+v:''}${i%4===0?' q':''}" aria-label="${nm} step ${i+1}${r!=='b'&&v?', '+['','normal','accent','soft'][v]:''}">${r==='b'&&v?['','R','5','8'][v]:r!=='b'&&v===2?'!':''}</button>`).join('')).join('');
     $('#gpreb').textContent='Pattern '+(P.gedit==='B'?'B':'A')+' ▾';document.querySelectorAll('#gab button').forEach(x=>x.classList.toggle('on',x.dataset.v===P.gedit));$('#bvarb').textContent={'0':'B: off','4':'B: 4th bar','2':'B: 2nd bar'}[P.bvar]};
   $('#gab').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;P.gedit=x.dataset.v;if(P.gedit==='B'&&P.bvar==='0')P.bvar='4';save();drawGrid()});
   $('#gpreb').addEventListener('click',()=>{const r=$('#gprer');r.hidden=!r.hidden;$('#gpreb').classList.toggle('on',!r.hidden)});$('#gpre').addEventListener('click',()=>{$('#gprer').hidden=true;$('#gpreb').classList.remove('on')});
   $('#ghalf').addEventListener('click',()=>{gHalf=1-gHalf;drawGrid()});addEventListener('resize',()=>drawGrid());
   $('#bvarb').addEventListener('click',()=>{P.bvar={'0':'4','4':'2','2':'0'}[P.bvar];save();drawGrid()});
-  $('#dg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;snapAll('beat edits',true);const r=x.dataset.r,i=+x.dataset.i,G=EG();G[r][i]=(G[r][i]+1)%4;if(r==='b'&&G.b.some(v=>v)&&P.bpat!=='grid'){P.bpat='grid';UIR.forEach(f=>f());say('Bassline now plays your bass row.')}save();drawGrid()});
+  $('#dg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;snapAll('beat edits',true);const r=x.dataset.r,i=+x.dataset.i,G=fixGrid(EG());G[r][i]=(G[r][i]+1)%4;if(r==='m'&&!SMP.raw&&G.m[i]===1)say('No sample yet: tap Sample ▾ to record one.');if(r==='b'&&G.b.some(v=>v)&&P.bpat!=='grid'){P.bpat='grid';UIR.forEach(f=>f());say('Bassline now plays your bass row.')}save();drawGrid()});
   $('#gpre').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;snapAll('the beat pattern');const ng=mkGrid(x.dataset.v),G=EG();ng.b=G.b.slice();if(P.gedit==='B')P.gridB=ng;else P.grid=ng;drawGrid();save()});
   drawGrid();
   $('#close').addEventListener('click',()=>$('#sheet').classList.remove('open'));
@@ -2589,7 +2608,7 @@ const TOUR2=[
   ['Save, Mix, Export, Help','Save keeps four whole songs. Mix has levels, EQ, reverb, delay and texture. Export makes a WAV or a MIDI file of every part. Help has both tours and the full guide.','.shfoot','shape'],
   ['Beat on and tempo','Switch the beat on or off and tap a tempo. Kit picks one of eight drum kits, Fills adds drum fills by themselves.','#beaton','drums'],
   ['Step grid','Tap a step to switch it on; tap again for an accent, again for a soft hit. The bottom row is your own bassline.','.dgw','drums'],
-  ['Parts A and B','A second pattern that plays every 2, 4 or 8 bars. Pattern ▾ has ready-made beats.','#gab','drums'],
+  ['Parts A and B','A second pattern that plays every 2, 4 or 8 bars. Pattern ▾ has ready-made beats. Sample ▾ records one short sound of your own for the SMP row; trim and tune it there.','#gab','drums'],
   ['That is everything','Hold any button while stopped to read what it does. Have fun.','#pads','jam']];
 var tourL=null;
 function tour(i){const TOUR=tourL||TOUR1;
@@ -2731,7 +2750,7 @@ const GUIDE=[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, bloom, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode.</li></ul>'],
   ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Master</b>: glue, width, reverb type, delay type, texture (vinyl, tape, rain, air).</li></ul>']]],
  ['Beat',[
-  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>. All 16 steps on one screen.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>The playing step lights up. Tempo, swing, kick duck below.</li></ul>']]],
+  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b> (record or load one short sound for the SMP row; trim and tune it). All 16 steps on one screen.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>The playing step lights up. Tempo, swing, kick duck below.</li></ul>']]],
  ['Keep your music',[
   ['Save, export, undo','<ul><li><b>Save ▾</b>: four slots with everything: loops, scenes, mutes.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part, with recorded Mutes and Energy (chords, low notes, lead and its A and B loops, bass loops A and B, bassline, drums with accents, Arp 1 and Arp 2; your own pad chords and Push included), or a song file with everything, scenes and names too.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
  ['Recipes',[
@@ -2858,6 +2877,38 @@ function sceneMenu(i){const X=SC[i],L='ABCD'[i],NM=['Intro','Verse','Chorus','Br
   $('#smMorph').onclick=e=>{const b=e.target.closest('button');if(!b)return;X.morph=b.dataset.v==='1';scSave();sceneMenu(i)};
   $('#smCopy').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;snapAll('copying scene '+L);SC[j]=JSON.parse(JSON.stringify(X));scSave();scnLabels();say('Scene '+L+' copied to '+'ABCD'[j]+'.');close()};
   $('#smClear').onclick=()=>{snapAll('clearing scene '+L);SC[i]=null;if(curScene===i)curScene=-1;if(pendScene===i)pendScene=-1;scSave();paint();say('Scene '+L+' cleared.');close()}}
+
+/* ---------- the Sample sheet: record or load, trim, tune ---------- */
+let smpBusy=false;
+async function smpRecord(){if(smpBusy)return;if(!navigator.mediaDevices||!window.MediaRecorder){say('This browser cannot record from the microphone. Use Load file.');return}
+  if(!ctx)init();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say('No microphone access. Allow the microphone for this page, or use Load file.');return}
+  smpBusy=true;const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>ch.push(e.data);
+  mr.onstop=async()=>{st.getTracks().forEach(x=>x.stop());smpBusy=false;try{const au=await ctx.decodeAudioData(await new Blob(ch).arrayBuffer());say(smpFrom(au)?'Sample recorded. Tap steps on the SMP row to play it.':'That was silent: nothing kept.')}catch(e){say('Could not read that recording.')}save();smpMenu()};
+  mr.start();say('Recording… make your sound now.');smpMenu();setTimeout(()=>{try{mr.stop()}catch(e){}},SMP_MAX*1000+250)}
+function smpLoad(){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(!ctx)init();
+  try{const au=await ctx.decodeAudioData(await f.arrayBuffer());say(smpFrom(au)?'Sample loaded (the first 1.5 seconds).':'That file is silent.')}catch(e){say('Could not read that file.')}save();smpMenu()};inp.click()}
+function smpDraw(){const cv=document.getElementById('smpcv');if(!cv)return;const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2,c=cv.getContext('2d');c.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement),hot=cs.getPropertyValue('--hot')||'#ffb347',mu=cs.getPropertyValue('--rail')||'#333';
+  if(!SMP.raw){c.fillStyle=mu;c.fillRect(0,h/2-1,w,2);return}const n=SMP.raw.length;
+  for(let x=0;x<w;x+=2){const i0=Math.floor(x/w*n),i1=Math.max(i0+1,Math.floor((x+2)/w*n));let mx=0;for(let i=i0;i<i1&&i<n;i++)mx=Math.max(mx,Math.abs(SMP.raw[i]));const f=x/w,inn=f>=P.smpA&&f<=P.smpB;c.fillStyle=inn?hot:mu;const y=Math.max(2,mx/127*h*.92);c.fillRect(x,(h-y)/2,2,y)}}
+function smpMenu(){const has=!!SMP.raw,sec=has?(SMP.raw.length/SMP_SR*(P.smpB-P.smpA)).toFixed(2)+' s':'empty',tn=P.smpTune||0;
+  $('#pbox').innerHTML='<h2>Sample<button class="chip" id="pclose">Close</button></h2>'+
+    '<div class="opt"><p style="margin:0;font-size:12.5px;line-height:1.4">One short sound of your own for the SMP row: mono, low quality, at most 1.5 seconds. Record with the music stopped, or it records Gliss too.</p>'+
+    '<canvas id="smpcv" style="width:100%;height:64px;display:block;border-radius:10px;background:var(--ink)"></canvas></div>'+
+    '<div class="seg" id="smpact"><button data-a="rec" class="'+(smpBusy?'on':'')+'">'+(smpBusy?'● Recording…':'● Record')+'</button><button data-a="load">Load file</button><button data-a="play"'+(has?'':' disabled')+'>▶ Play</button><button data-a="clear"'+(has?'':' disabled')+'>Clear</button></div>'+
+    '<div class="opt"><label><span>START</span><output id="smpao">'+Math.round(P.smpA*100)+'%</output></label><input type="range" id="smpa" style="--p:'+P.smpA*100+'%" min="0" max="1" step="0.01" value="'+P.smpA+'"'+(has?'':' disabled')+'></div>'+
+    '<div class="opt"><label><span>END</span><output id="smpbo">'+Math.round(P.smpB*100)+'% · '+sec+'</output></label><input type="range" id="smpe" style="--p:'+P.smpB*100+'%" min="0" max="1" step="0.01" value="'+P.smpB+'"'+(has?'':' disabled')+'></div>'+
+    '<div class="opt"><label><span>TUNE</span><output id="smpto">'+(tn>0?'+':'')+tn+' semitones</output></label><input type="range" id="smpt" style="--p:'+(tn+12)/24*100+'%" min="-12" max="12" step="1" value="'+tn+'"'+(has?'':' disabled')+'></div>';
+  $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));smpDraw();
+  const play=()=>{if(!ctx)init();if(ctx.state!=='running')ctx.resume();smpHit(ctx.currentTime+.02,1)};
+  $('#smpact').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='rec')smpRecord();else if(a==='load')smpLoad();else if(a==='play')play();else if(a==='clear'){SMP.raw=null;SMP.buf=null;smpStore();say('Sample cleared.');smpMenu()}});
+  const upd=()=>{$('#smpao').textContent=Math.round(P.smpA*100)+'%';$('#smpbo').textContent=Math.round(P.smpB*100)+'% · '+(SMP.raw?(SMP.raw.length/SMP_SR*(P.smpB-P.smpA)).toFixed(2)+' s':'');const t=P.smpTune||0;$('#smpto').textContent=(t>0?'+':'')+t+' semitones';$('#smpa').style.setProperty('--p',P.smpA*100+'%');$('#smpe').style.setProperty('--p',P.smpB*100+'%');$('#smpt').style.setProperty('--p',(t+12)/24*100+'%');smpDraw()};
+  $('#smpa').addEventListener('input',e=>{P.smpA=Math.min(+e.target.value,P.smpB-.03);e.target.value=P.smpA;upd()});
+  $('#smpe').addEventListener('input',e=>{P.smpB=Math.max(+e.target.value,P.smpA+.03);e.target.value=P.smpB;upd()});
+  $('#smpt').addEventListener('input',e=>{P.smpTune=+e.target.value;upd()});
+  ['smpa','smpe','smpt'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();play()}))}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#smpb'))smpMenu()});
 </script>
 </body>
 </html>

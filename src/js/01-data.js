@@ -158,13 +158,13 @@ const P={bpm:112,key:1,set:0,glide:.5,det:.45,filt:1,space:.45,pump:.35,quant:'b
 try{Object.assign(P,JSON.parse(localStorage.getItem('gliss-v3')||'{}'))}catch(e){}
 if((P.v||0)<4){P.bpat='hold';P.arate='16';P.v=4}
 const GRIDS={four:{k:[0,4,8,12],s:[4,12],h:[2,6,10,14],c:[],o:[],p:[]},break:{k:[0,10],s:[4,12],h:[0,2,4,6,8,10,12,14],c:[],o:[],p:[]},half:{k:[0],s:[8],h:[0,2,4,6,8,10,12,14],c:[],o:[],p:[]},clear:{k:[],s:[],h:[],c:[],o:[],p:[]}};
-const GROWS='kshcopb';
+const GROWS='kshcopmb';
 const mkGrid=n=>{const o={};for(const k of 'kshcop')o[k]=Array.from({length:16},(_,i)=>(GRIDS[n][k]||[]).includes(i)?1:0);o.b=new Array(16).fill(0);return o};
 const fixGrid=g=>{if(!g)return g;for(const k of GROWS)if(!Array.isArray(g[k])||g[k].length!==16)g[k]=new Array(16).fill(0);return g};
 if((P.v||0)<5){P.pre=4;P.arr='curve';P.grid=mkGrid(P.dpat||'four');P.v=5}
 if((P.v||0)<8){Object.assign(P,{pre:16,mot:.4,snd:'saw',scene:'mirage',bright:1,lq:.8,chd:.85,space:.7,frhy:'off',lin:'off',arr:'glide',wave:'sawtooth',uni:5,det:.45});P.v=8}
 if(P.v<6){Object.assign(P,{arr:'glide',slide:'smooth',spread:.15,stag:0,pshape:'tri',prate:'slow',pulse:.55,flick:'off',drift:.15,arate:'16'});P.v=6}
 if(P.v<9){Object.assign(P,{spread:.15,stag:0,slide:'smooth'});P.v=9}
-if(P.grid)fixGrid(P.grid);if(P.gridB)fixGrid(P.gridB);if(!P.gedit)P.gedit='A';if(P.bvar==null)P.bvar='0';
+if(P.smpA==null)P.smpA=0;if(P.smpB==null)P.smpB=1;if(P.smpTune==null)P.smpTune=0;if(P.grid)fixGrid(P.grid);if(P.gridB)fixGrid(P.gridB);if(!P.gedit)P.gedit='A';if(P.bvar==null)P.bvar='0';
 const save=()=>{try{localStorage.setItem('gliss-v3',JSON.stringify(P))}catch(e){}};
 

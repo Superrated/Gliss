@@ -40,7 +40,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 
 **Sound** — presets, chord sounds (including FM piano and Choir aah), two arps (shapes such as Inclusive, Converge, Thumb, Pattern, Walk, Random; gate and chance), advanced settings and **Mix ▾**: levels, EQ per part, glue, width, reverb and delay types, textures.
 
-**Beat** — 8 drum kits (including Punchy and Breaks), fills, a 16-step grid with kick, snare, hats, open hat, clap, perc and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
+**Beat** — 8 drum kits (including Punchy and Breaks), fills, a 16-step grid with kick, snare, hats, open hat, clap, perc, **your own sample** and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
 
 **Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords with your swipes and Push, lead, lead and bass loops A and B, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.939** — **Sample slot**: one short sound of your own on a new SMP row in the beat grid. Record from the microphone or load a file; trim the start and end and tune it ±12 semitones. Kept small on purpose (mono, 11 kHz, 8-bit, at most 1.5 seconds), stored on the device.
 - **0.938** — Two new vibes: **Phonk drift** (cowbell tune, fuzz sub) and **Hyper bounce** (zap lead, donk bass). Arp 2 gets the four new arp sounds. The MIDI file now carries recorded Mutes (channel volume) and Energy (brightness on the chords). A guide page lists the newer sounds.
 - **0.937** — Four new bass presets (**808 slide**, **Donk**, **Rubber**, **Fuzz sub**) and four arp sounds (**Supersaw pluck**, **Kalimba**, **Glass pluck**, **Vocal blip**). Four new sound presets built on the new colours: **Phonk**, **Hyper pop**, **Afro dusk**, **West coast**. Vibes use them: Night drive has the sliding 808, Neo-soul the whine lead, Lo-fi the kalimba, Trance lift the supersaw pluck, Synthwave and Liquid rain the glass pluck. A **long tour** (36 steps, under Help) next to the short one. Volume check: chord sounds, leads and arps evened out. Fix: filter-style stabs (Pump, Wobble, Gate…) now show in the picture.
 - **0.936** — Four new lead sounds: **Cowbell** (tuned, short), **Hyper** (buzzy with a pitch zap), **Whine** (a pure tone that slides slowly) and **Soft pluck** (round, made for long echoes; Deep dub now uses it).

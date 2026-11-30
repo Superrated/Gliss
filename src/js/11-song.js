@@ -82,3 +82,35 @@ function sceneMenu(i){const X=SC[i],L='ABCD'[i],NM=['Intro','Verse','Chorus','Br
   $('#smMorph').onclick=e=>{const b=e.target.closest('button');if(!b)return;X.morph=b.dataset.v==='1';scSave();sceneMenu(i)};
   $('#smCopy').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;snapAll('copying scene '+L);SC[j]=JSON.parse(JSON.stringify(X));scSave();scnLabels();say('Scene '+L+' copied to '+'ABCD'[j]+'.');close()};
   $('#smClear').onclick=()=>{snapAll('clearing scene '+L);SC[i]=null;if(curScene===i)curScene=-1;if(pendScene===i)pendScene=-1;scSave();paint();say('Scene '+L+' cleared.');close()}}
+
+/* ---------- the Sample sheet: record or load, trim, tune ---------- */
+let smpBusy=false;
+async function smpRecord(){if(smpBusy)return;if(!navigator.mediaDevices||!window.MediaRecorder){say('This browser cannot record from the microphone. Use Load file.');return}
+  if(!ctx)init();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say('No microphone access. Allow the microphone for this page, or use Load file.');return}
+  smpBusy=true;const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>ch.push(e.data);
+  mr.onstop=async()=>{st.getTracks().forEach(x=>x.stop());smpBusy=false;try{const au=await ctx.decodeAudioData(await new Blob(ch).arrayBuffer());say(smpFrom(au)?'Sample recorded. Tap steps on the SMP row to play it.':'That was silent: nothing kept.')}catch(e){say('Could not read that recording.')}save();smpMenu()};
+  mr.start();say('Recording… make your sound now.');smpMenu();setTimeout(()=>{try{mr.stop()}catch(e){}},SMP_MAX*1000+250)}
+function smpLoad(){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(!ctx)init();
+  try{const au=await ctx.decodeAudioData(await f.arrayBuffer());say(smpFrom(au)?'Sample loaded (the first 1.5 seconds).':'That file is silent.')}catch(e){say('Could not read that file.')}save();smpMenu()};inp.click()}
+function smpDraw(){const cv=document.getElementById('smpcv');if(!cv)return;const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2,c=cv.getContext('2d');c.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement),hot=cs.getPropertyValue('--hot')||'#ffb347',mu=cs.getPropertyValue('--rail')||'#333';
+  if(!SMP.raw){c.fillStyle=mu;c.fillRect(0,h/2-1,w,2);return}const n=SMP.raw.length;
+  for(let x=0;x<w;x+=2){const i0=Math.floor(x/w*n),i1=Math.max(i0+1,Math.floor((x+2)/w*n));let mx=0;for(let i=i0;i<i1&&i<n;i++)mx=Math.max(mx,Math.abs(SMP.raw[i]));const f=x/w,inn=f>=P.smpA&&f<=P.smpB;c.fillStyle=inn?hot:mu;const y=Math.max(2,mx/127*h*.92);c.fillRect(x,(h-y)/2,2,y)}}
+function smpMenu(){const has=!!SMP.raw,sec=has?(SMP.raw.length/SMP_SR*(P.smpB-P.smpA)).toFixed(2)+' s':'empty',tn=P.smpTune||0;
+  $('#pbox').innerHTML='<h2>Sample<button class="chip" id="pclose">Close</button></h2>'+
+    '<div class="opt"><p style="margin:0;font-size:12.5px;line-height:1.4">One short sound of your own for the SMP row: mono, low quality, at most 1.5 seconds. Record with the music stopped, or it records Gliss too.</p>'+
+    '<canvas id="smpcv" style="width:100%;height:64px;display:block;border-radius:10px;background:var(--ink)"></canvas></div>'+
+    '<div class="seg" id="smpact"><button data-a="rec" class="'+(smpBusy?'on':'')+'">'+(smpBusy?'● Recording…':'● Record')+'</button><button data-a="load">Load file</button><button data-a="play"'+(has?'':' disabled')+'>▶ Play</button><button data-a="clear"'+(has?'':' disabled')+'>Clear</button></div>'+
+    '<div class="opt"><label><span>START</span><output id="smpao">'+Math.round(P.smpA*100)+'%</output></label><input type="range" id="smpa" style="--p:'+P.smpA*100+'%" min="0" max="1" step="0.01" value="'+P.smpA+'"'+(has?'':' disabled')+'></div>'+
+    '<div class="opt"><label><span>END</span><output id="smpbo">'+Math.round(P.smpB*100)+'% · '+sec+'</output></label><input type="range" id="smpe" style="--p:'+P.smpB*100+'%" min="0" max="1" step="0.01" value="'+P.smpB+'"'+(has?'':' disabled')+'></div>'+
+    '<div class="opt"><label><span>TUNE</span><output id="smpto">'+(tn>0?'+':'')+tn+' semitones</output></label><input type="range" id="smpt" style="--p:'+(tn+12)/24*100+'%" min="-12" max="12" step="1" value="'+tn+'"'+(has?'':' disabled')+'></div>';
+  $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));smpDraw();
+  const play=()=>{if(!ctx)init();if(ctx.state!=='running')ctx.resume();smpHit(ctx.currentTime+.02,1)};
+  $('#smpact').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='rec')smpRecord();else if(a==='load')smpLoad();else if(a==='play')play();else if(a==='clear'){SMP.raw=null;SMP.buf=null;smpStore();say('Sample cleared.');smpMenu()}});
+  const upd=()=>{$('#smpao').textContent=Math.round(P.smpA*100)+'%';$('#smpbo').textContent=Math.round(P.smpB*100)+'% · '+(SMP.raw?(SMP.raw.length/SMP_SR*(P.smpB-P.smpA)).toFixed(2)+' s':'');const t=P.smpTune||0;$('#smpto').textContent=(t>0?'+':'')+t+' semitones';$('#smpa').style.setProperty('--p',P.smpA*100+'%');$('#smpe').style.setProperty('--p',P.smpB*100+'%');$('#smpt').style.setProperty('--p',(t+12)/24*100+'%');smpDraw()};
+  $('#smpa').addEventListener('input',e=>{P.smpA=Math.min(+e.target.value,P.smpB-.03);e.target.value=P.smpA;upd()});
+  $('#smpe').addEventListener('input',e=>{P.smpB=Math.max(+e.target.value,P.smpA+.03);e.target.value=P.smpB;upd()});
+  $('#smpt').addEventListener('input',e=>{P.smpTune=+e.target.value;upd()});
+  ['smpa','smpe','smpt'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();play()}))}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#smpb'))smpMenu()});

@@ -196,3 +196,22 @@ function snare(t,v=1){drumV.push({t,k:1});const K=KIT();v*=K.sv*(.9+Math.random(
   if(K.sb&&!ecoOn()){const o3=ctx.createOscillator(),g3=ctx.createGain();o3.type='sine';o3.frequency.setValueAtTime(K.st*1.25,t);o3.frequency.exponentialRampToValueAtTime(K.st,t+.04);g3.gain.setValueAtTime(.32*v,t);g3.gain.exponentialRampToValueAtTime(.001,t+.16);o3.connect(g3);g3.connect(A.drum);o3.start(t);o3.stop(t+.18)}if(!K.st)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=K.st;
   g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(A.drum);o.start(t);o.stop(t+.1)}
 
+
+/* ---------- the sample slot: one short sound of your own, on the SMP row of the beat grid ----------
+   Kept small on purpose: mono, 11 kHz, 8-bit, at most 1.5 seconds (about 16 kB, stored on this device). */
+const SMP={raw:null,buf:null},SMP_SR=11025,SMP_MAX=1.5;
+function smpStore(){try{if(!SMP.raw){localStorage.removeItem('gliss-smp');return}let b='';for(let i=0;i<SMP.raw.length;i++)b+=String.fromCharCode(SMP.raw[i]+128);localStorage.setItem('gliss-smp',btoa(b))}catch(e){}}
+function smpRestore(){try{const s=localStorage.getItem('gliss-smp');if(!s)return;const b=atob(s),a=new Int8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)-128;SMP.raw=a;SMP.buf=null}catch(e){}}
+smpRestore();
+/* any recording or file becomes the small format: mono, silence at the start cut off, as loud as it goes */
+function smpFrom(au){const n=au.length,m=new Float32Array(n);for(let c=0;c<au.numberOfChannels;c++){const d=au.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/au.numberOfChannels}
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(m[i]));if(pk<.003)return false;
+  let st=0;while(st<n&&Math.abs(m[st])<pk*.06)st++;st=Math.max(0,st-Math.round(au.sampleRate*.004));
+  const step=au.sampleRate/SMP_SR,len=Math.min(Math.floor((n-st)/step),Math.round(SMP_MAX*SMP_SR)),o=new Int8Array(len);
+  for(let i=0;i<len;i++){const p=st+i*step,i0=Math.floor(p),v=(m[i0]+(m[Math.min(n-1,i0+1)]-m[i0])*(p-i0))/pk*.92;o[i]=Math.max(-127,Math.min(127,Math.round(v*127)))}
+  SMP.raw=o;SMP.buf=null;P.smpA=0;P.smpB=1;smpStore();return true}
+/* played back with each stored value held (no smoothing): that is the gritty old-sampler sound */
+function smpBuf(){if(!SMP.raw||!ctx)return null;if(!SMP.buf){const r=ctx.sampleRate/SMP_SR,n=Math.floor(SMP.raw.length*r),b=ctx.createBuffer(1,Math.max(1,n),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=SMP.raw[Math.min(SMP.raw.length-1,Math.floor(i/r))]/127;SMP.buf=b}return SMP.buf}
+function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a=Math.min(P.smpA,P.smpB-.02),off=Math.max(0,a)*b.duration,dur=Math.max(.02,(P.smpB-Math.max(0,a))*b.duration),rate=Math.pow(2,(P.smpTune||0)/12),out=dur/rate;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*v,t+.002);g.gain.setValueAtTime(.6*v,t+Math.max(.004,out-.012));g.gain.linearRampToValueAtTime(0,t+out);
+  s.connect(g);g.connect(A.drum);s.start(t,off,dur);s.stop(t+out+.02)}

@@ -179,7 +179,7 @@ function schedStep(s,t,dur){
     else{
     if(F!=='off'&&pb===0&&b===0&&barN>1)noiseHit(t,'highpass',4500,.55,1.6);
     if(G.k[b]||(F==='var'&&vr<.07&&b%2===0&&b>8))kick(t,G.k[b]?vv('k'):1);if(G.s[b])snare(t,vv('s'));else if(F==='var'&&vr<.1&&b%2===1)snare(t,.22);
-    if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));
+    if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));if(G.m&&G.m[b])smpHit(t,vv('m'));
     if(G.h[b])drumV.push({t,k:4});if(G.c[b])drumV.push({t,k:1});
     if(egThin>.5&&G.h[b]&&b%4!==0&&b%4!==2){}else if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(t,(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3),KIT().hl*(.9+Math.random()*.25));}
     if(!fillBar&&egBusy>0){if(!G.h[b]&&Math.random()<egBusy*.9)hat(t,(.05+egBusy*.06)*KIT().hv,KIT().hl*.8);if(egBusy>.55&&b%4===2&&!G.o[b])openHat(t,.35+egBusy*.3)}
