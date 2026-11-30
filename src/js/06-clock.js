@@ -127,10 +127,15 @@ function schedStep(s,t,dur){
     if(!was.bass){[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.004));A.b3.frequency.setTargetAtTime(f/2,t,.004);trPush(TR.bass,t,bassM,.004)}
     const hit=(len,up)=>{const ff=mtof(bassM+up),bt=bgl();[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,bt));A.b3.frequency.setTargetAtTime(ff/2,t,bt);bassEnv(t);trPush(TR.bass,t,bassM+up,.006);
       A.ba.gain.setTargetAtTime(1,t,.004);A.ba.gain.setTargetAtTime(0,t+len*sd,.012)};
-    if(P.bpat==='gate'){if(b%4!==0)hit(.55,b===14?12:0)}
-    else if(P.bpat==='gal'){if(b%4!==1)hit(b%4===0?.8:.5,b===15?12:0)}
-    else if(P.bpat==='pulse'){if(b%2===0)hit(1.1,0)}
-    else if(P.bpat==='off'){if(b%4===2)hit(1.4,0)}
+    /* part B: on the bars where the beat plays its part B (Beat tab: "B: every 4 bars"), the ready-made bass rhythms play a variation too:
+       a climb through the fifth to the octave at the end of the bar, leading into the next one */
+    const pB=P.bvar!=='0'&&barN%(+P.bvar)===0&&barN>1;
+    if(bassBup&&b===0){bassBup=false;[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.03));A.b3.frequency.setTargetAtTime(f/2,t,.03);trPush(TR.bass,t,bassM,.03)}
+    if(P.bpat==='gate'){if(b%4!==0)hit(.55,pB&&b>=13?12:pB&&b>=9?7:b===14?12:0)}
+    else if(P.bpat==='gal'){if(b%4!==1)hit(b%4===0?.8:.5,pB&&b>=14?12:pB&&b>=10?7:b===15?12:0)}
+    else if(P.bpat==='pulse'){if(b%2===0)hit(1.1,pB&&b===14?12:pB&&b===12?7:0);else if(pB&&b===15)hit(.6,12)}
+    else if(P.bpat==='off'){if(b%4===2)hit(1.4,pB&&b===14?12:pB&&b===10?7:0);else if(pB&&b===12)hit(.9,7)}
+    else if(P.bpat==='hold'&&pB&&(b===8||b===12)){const ff=mtof(bassM+(b===8?7:12));[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,.09));A.b3.frequency.setTargetAtTime(ff/2,t,.09);trPush(TR.bass,t,bassM+(b===8?7:12),.09);bassBup=true}
     else if(P.bpat==='grid'){const G=curGrid(),v=G.b[b];if(v){let n=1;while(n<4&&!G.b[(b+n)%16])n++;hit(n*.9,[0,0,7,12][v])}else if(b===0&&!G.b.some(x=>x))A.ba.gain.setTargetAtTime(1,t,.02)}
     else if(b%4===0||!was.bass)A.ba.gain.setTargetAtTime(1,t,.02);
   }else if(was.bass&&!bassOwned())A.ba.gain.setTargetAtTime(0,t,.05);

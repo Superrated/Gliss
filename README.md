@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.954** — Basslines have an A and a B pattern in every vibe: on the bars where the beat plays part B, the ready-made bass rhythms (hold, pulse, offbeat, 16ths, gallop) climb through the fifth to the octave. The lead and bass loop A / B switch on Jam is now the whole lower half of the Lead and Bass mute buttons.
 - **0.953** — Switch the lead and bass loops (A / B) from the Jam tab: in the Mute view, Lead and Bass each have a small loop A / B button.
 - **0.952** — Phonk drift replaced by **Neon funk** (electro funk: chopped poly stabs, a talking lead, popping funk bass, claps and cowbell). Night drive: back to the rolling Reese octave bass (the sliding 808 did not work with its octave pattern).
 - **0.951** — Eerie 84 uses the Solo saw lead and Night drive the Fat mono lead.
