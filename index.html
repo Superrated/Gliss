@@ -403,7 +403,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .egl span{color:#7a7fa8}
 
 /* two fingers at once (hold a move, tap a pad) must not look like a pinch to the browser */
-#pads,.pad,#punchJ,.pb,.morep,#mini,.bends,.bs,#xyp,#mgrid{touch-action:none}
+#pads,.pad,#punchJ,.pb,.morep,#mini,.bends,.bs,#xyp,#mgrid,.scope,#egr{touch-action:none}
 
 /* More: big buttons, three per row, grouped */
 .morep{gap:8px!important;padding:10px 10px 10px!important}
@@ -430,12 +430,21 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .glinr button.on svg{color:#fff}
 .glinr button span{font-size:9.5px!important;white-space:nowrap}
 @media (max-height:700px){.glinr button{height:44px!important}.glinr svg{height:20px}}
+
+/* energy: one wide slider from Hushed to Peak */
+#egr{-webkit-appearance:none;appearance:none;height:30px;background:transparent}
+#egr::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#3a4fd8 0%,#7f8cff 30%,#c9cdf0 45%,#ffb347 70%,#ff5e5e 100%)}
+#egr::-moz-range-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#3a4fd8 0%,#7f8cff 30%,#c9cdf0 45%,#ffb347 70%,#ff5e5e 100%)}
+#egr::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.5)}
+#egr::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0}
+.egl{display:flex!important;flex-direction:column;align-items:flex-start;gap:1px}
+.egl b{font-size:14px;color:#fff;font-family:var(--display)}.egl small{font-size:10px;color:#8d92ba;line-height:1.2}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.923</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.924</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -810,7 +819,7 @@ function init(){
   A.noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=A.noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   A.rz.buffer=A.noise;A.rz.loop=true;A.rz.connect(A.rzf);A.rzf.connect(A.rzg);A.rzg.connect(A.sOut);A.rz.start();
   applyLead();buildLines();applyMacros();applyFx();applyArpSnd();
-  vSleepInit();
+  vSleepInit();setTimeout(()=>egCont(+(P.energy??42)),50);
 }
 /* idle voices sleep: a voice that has been silent for a few seconds is unplugged, so the phone does not compute it.
    Any request to make it sound (a gain going above zero) plugs it back in first, so no note is ever lost */
@@ -1128,7 +1137,7 @@ function commit(t,pi,b){
   if(!preStarted)glideLines(t,pi,0);preStarted=false;if(leadM!=null)leadRoom(leadM,t);
   const pBM=bassM;setChord(pi);arpI=0;arp2I=0;spI=0;if(A.grv){hold(A.grv.offset,t);A.grv.offset.setTargetAtTime(0,t,.03)}breathT=t;if(P.scoop==='all'&&!first&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-160,t);A.scC.offset.setTargetAtTime(0,t+.005,.05)}
   /* late vibrato: the chord starts straight and a wobble fades in later */
-  if(P.vdel>0&&!first){const D=Math.max(vibC(),16),dl=P.vdel*240/P.bpm;A.lvg.forEach(g=>{hold(g.gain,t);g.gain.setTargetAtTime(0,t,.03);g.gain.setTargetAtTime(D,t+dl,dl*.35+.05)})}
+  if(P.vdel>0&&!first&&!vtX){const D=Math.max(vibC(),16),dl=P.vdel*240/P.bpm;A.lvg.forEach(g=>{hold(g.gain,t);g.gain.setTargetAtTime(0,t,.03);g.gain.setTargetAtTime(D,t+dl,dl*.35+.05)})}
   if(P.astrum==='on'&&!first)smartStrum(t+.01,pi);if(!first)breFollow(t);
   if(!first)applyVary(t,on('stag'));lastCommit=step;
   if(on('bass')&&!bassOwned()){const f=mtof(bassM),tc=first?.002:(.03+glideSec()*.25)/4;if(P.bdive==='on'&&!first){const sd=60/P.bpm/4,fd=mtof(pBM-5);[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(fd,Math.max(ctx.currentTime,t-sd*3),.07));A.b3.frequency.setTargetAtTime(fd/2,Math.max(ctx.currentTime,t-sd*3),.07)}[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,P.bdive==='on'?.05:tc));
@@ -1504,10 +1513,11 @@ function schedStep(s,t,dur){
     if(G.k[b]||(F==='var'&&vr<.07&&b%2===0&&b>8))kick(t,G.k[b]?vv('k'):1);if(G.s[b])snare(t,vv('s'));else if(F==='var'&&vr<.1&&b%2===1)snare(t,.22);
     if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));
     if(G.h[b])drumV.push({t,k:4});if(G.c[b])drumV.push({t,k:1});
-    if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(t,(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3),KIT().hl*(.9+Math.random()*.25));}
+    if(egThin>.5&&G.h[b]&&b%4!==0&&b%4!==2){}else if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(t,(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3),KIT().hl*(.9+Math.random()*.25));}
+    if(!fillBar&&egBusy>0){if(!G.h[b]&&Math.random()<egBusy*.9)hat(t,(.05+egBusy*.06)*KIT().hv,KIT().hl*.8);if(egBusy>.55&&b%4===2&&!G.o[b])openHat(t,.35+egBusy*.3)}
     if(!fillBar&&G.c[b]){const cv=vv('c');noiseHit(t,'bandpass',1300,.45*cv,.02);noiseHit(t+.012,'bandpass',1300,.45*cv,.02);noiseHit(t+.024,'bandpass',1300,.55*cv,.13)}
   }
-  if(k&&P.pump>0){A.pumpG.gain.setTargetAtTime(1-P.pump*.9,t,.004);A.pumpG.gain.setTargetAtTime(1,t+.035,.09);
+  if(k&&P.pump+egPump>0){A.pumpG.gain.setTargetAtTime(1-Math.min(1,P.pump+egPump)*.9,t,.004);A.pumpG.gain.setTargetAtTime(1,t+.035,.09);
     /* the arp and the echo and reverb tails breathe with the kick too */
     [[A.dkA,.6],[A.dkD,.75],[A.dkR,.7]].forEach(([n,a])=>{if(!n)return;hold(n.gain,t);n.gain.setTargetAtTime(1-P.pump*a,t,.006);n.gain.setTargetAtTime(1,t+.04,.11)})}
   if(k){const dr=1-(P.bsc??.55)*.9;A.bp.gain.setTargetAtTime(dr,t,.003);A.bp.gain.setTargetAtTime(1,t+.03,.07);
@@ -2298,7 +2308,7 @@ const TOUR=[
   ['Scenes','A B C D each save the whole jam. Tap an empty one to save, tap a saved one and it takes over at the next bar, hold one to save over it.','.scnrow','jam'],
   ['Under the pads','Lift moves the key up (hold: down), 1 bar sets how long each chord lasts, Stab picks the stab style, ↶ Undo takes back your last bigger change.','.jrow','jam'],
   ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Arp: left half Arp 1, right half Arp 2; hold it to melt the chord into the arp. Beat and bassline: tap Drums or Bass in MUTE. More has the other moves.','#punchJ','jam'],
-  ['Filter and mutes','Drag the pad for darker or brighter. MUTE: tap to mute a part, hold to solo it. ENERGY: one slider that builds the jam up.','.xyrow','jam'],
+  ['Filter and mutes','Drag the pad for darker or brighter. MUTE: tap to mute a part, hold to solo it. ENERGY: one slider for intensity, from Hushed to Peak.','.xyrow','jam'],
   ['Loop your chords','Loop records your chords and moves from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec loops what you play; the bass has ready-made presets.','#pg-play','play'],
   ['Glide','How one chord flows into the next, as a picture. Drag the dot, pick a shape, tap to hear it.','#gview','glide'],
@@ -2506,7 +2516,7 @@ const GUIDE=[
   ['Vary moves','<ul><li><b>Low only</b>: just the low notes.</li><li><b>Swell</b>: two notes swell up and down.</li><li><b>Pulse top</b>: the top notes pulse in rhythm.</li><li><b>One by one</b>: notes come in after each change.</li><li><b>Shimmer</b>: an octave above the top notes.</li><li><b>Pedal</b>: the bass holds while chords move.</li></ul>']]],
  ['Under the pads',[
   ['The small row','<ul><li><b>Lift</b>: the key goes up a step at the next bar. Hold: down.</li><li><b>1 bar / 2 bars</b>: how long each chord lasts.</li><li><b>Stab …</b>: the stab style: plucks, filter pump, gate, sweep, wobble, breath, dub, line arp and more.</li><li><b>↶ Undo</b>: takes back the last bigger change. Tap again to go further back.</li></ul>'],
-  ['Filter and mutes','<ul><li><b>Filter pad</b>: left-right darker or brighter, up-down resonance.</li><li>Switch to <b>MUTE</b>: five big buttons (Chords, Lead, Arp, Bass, Drums). Tap to switch a part off or on (Drums and Bass also start the beat and bassline), hold to solo it.</li><li>Switch to <b>ENERGY</b>: one slider that builds the jam up: soft chords, light beat, full beat, bassline, arp, both arps.</li></ul>']]],
+  ['Filter and mutes','<ul><li><b>Filter pad</b>: left-right darker or brighter, up-down resonance.</li><li>Switch to <b>MUTE</b>: five big buttons (Chords, Lead, Arp, Bass, Drums). Tap to switch a part off or on (Drums and Bass also start the beat and bassline), hold to solo it.</li><li>Switch to <b>ENERGY</b>: one slider for intensity, from Hushed (dark, soft, thin drums) through Normal to Peak (bright, driven, rolling hats, harder kick duck). It never switches parts on or off; pushing up a stage with the beat on adds a drum fill.</li></ul>']]],
  ['Loops',[
   ['Record a chord loop','<ol><li>Set the length with the <b>bars</b> chip (2–16).</li><li>Tap <b>Loop</b>. You hear a click on each beat until recording starts on the next bar; your phone buzzes while recording.</li><li>Play chords and moves. When the bars are full, it plays back.</li></ol><p>While it plays, tap a pad to swap that chord.</p>'],
   ['The loop menu','<p>Tap <b>Loop ▾</b> while it plays:</p><ul><li><b>Overdub</b>: add moves on top.</li><li><b>Undo</b>, <b>Loop B</b> (a second loop), <b>Chain</b> (A A B A …).</li><li><b>Edit</b>, <b>Save as MIDI</b>, <b>Clear</b>.</li></ul><p>Tap the loop bar to edit: chords per half bar, versions, breaks, layers.</p>']]],
@@ -2567,13 +2577,17 @@ function padEdit(i){const own=P.padE&&P.padE[P.set]&&P.padE[P.set][i],c=chordAt(
 
 /* ---------- song tools ---------- */
 /* Energy: one slider that builds the jam up: soft chords → light beat → full beat → bass → arp → both arps */
-const EG_ST=[[0,'Soft chords'],[16,'Light beat'],[34,'Full beat'],[52,'+ Bassline'],[70,'+ Arp'],[86,'+ Arp 2']];
-let egStage=-1;
-function egShow(){const r=$('#egr');if(!r)return;r.value=P.energy??40;const st=EG_ST.filter(x=>r.value>=x[0]).length-1;$('#egl').innerHTML=EG_ST.map((x,i)=>`<span class="${i<=st?'on':''}">${x[1]}</span>`).join('')}
-function egApply(v){P.energy=v;const st=EG_ST.filter(x=>v>=x[0]).length-1;egShow();if(st===egStage)return;egStage=st;
-  const set=(k,on)=>{if(on)latched[k]=true;else delete latched[k]};
-  set('soft',st===0);set('beat',st>=1);P.blite=st===1;set('bass',st>=3);set('arp',st>=4);set('arp2',st>=5);
-  ['soft','beat','bass','arp','arp2'].forEach(k=>punchChange(k));if(!playing&&st>=1)start();paint();save()}
+const EG_ST=[[0,'Hushed','dark, wide and soft; drums thin out'],[22,'Mellow','warmer, a little less space'],[42,'Normal','the jam as you set it'],[62,'Driving','brighter, warmer drive, busier hats, harder kick duck'],[82,'Peak','full drive, rolling hats, open hats on the offbeat']];
+let egPrev=-1,egBusy=0,egThin=0,egPump=0;
+function egShow(){const r=$('#egr');if(!r)return;const v=+(P.energy??42);r.value=v;const st=EG_ST.filter(x=>v>=x[0]).length-1;
+  $('#egl').innerHTML=`<b>${EG_ST[st][1]}</b><small>${EG_ST[st][2]}</small>`;r.style.setProperty('--eg',v+'%')}
+/* everything moves smoothly with the slider: brightness, master drive, hat density, kick duck and drum weight */
+function egCont(v){egBusy=Math.max(0,(v-60)/40);egThin=Math.max(0,(22-v)/22);egPump=Math.max(0,(v-55)/45)*.35;if(!ctx)return;const t=ctx.currentTime;
+  const f=v>=42?18000:500*Math.pow(18000/500,v/42);if(!bld.on&&!bld.rel){hold(A.fc.frequency,t);A.fc.frequency.setTargetAtTime(f,t,.15)}
+  if(A.shPre){hold(A.shPre.gain,t);A.shPre.gain.setTargetAtTime(.25*(1+Math.max(0,v-50)/50*1.3),t,.15)}}
+function egApply(v){P.energy=v;egShow();egCont(v);const st=EG_ST.filter(x=>v>=x[0]).length-1;
+  /* pushing up into a new stage with the beat running: a drum fill into the next bar */
+  if(egPrev>=0&&st>egPrev&&st>=3&&playing&&on('beat'))fillGo();egPrev=st;save()}
 document.addEventListener('input',e=>{if(e.target.id==='egr')egApply(+e.target.value)});
 document.addEventListener('change',e=>{if(e.target.id==='egr')snapAll('energy',true)});
 /* SONG row: riser, sweep and stop all land on the next bar; Vary changes one thing; End plays an ending on the next 4-bar line */

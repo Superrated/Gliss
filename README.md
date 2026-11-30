@@ -26,7 +26,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 - Eight big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Wash**, **Stab**, **More**. Tap to lock, hold to use while held.
 - More: Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
 - Under the pads: Lift (key change), chord length, stab style and **↶ Undo**.
-- Next to the pads: **Filter** pad, **Mute** (tap to switch a part on or off, including the beat and bassline; hold to solo) and **Energy** (one slider from soft chords to the full jam).
+- Next to the pads: **Filter** pad, **Mute** (tap to switch a part on or off, including the beat and bassline; hold to solo) and **Energy** (one intensity slider from Hushed to Peak).
 - **Scenes A–D** save the whole jam; switch on the bar, or tap SCENES for **Morph**.
 - **Loops:** record 2–16 bars with a count-in; overdub, loop B, chain, edit, save as MIDI.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.924** — Energy is now an intensity slider (Hushed → Mellow → Normal → Driving → Peak: brightness, drive, hat density, kick duck; never switches parts). Vibrato and tremolo from the picture carry on through chord changes.
 - **0.923** — Before chord shown as six picture cards on the Glide tab. Beat and Bassline buttons removed: the Mute buttons Drums and Bass switch them (and start them when off). Wash takes the free spot among the big moves.
 - **0.922** — Fix: Gliss could stop working at startup when the pad was left on Energy (no vibes window, pads not responding).
 - **0.921** — Fix: while a chord loop plays, tapping a pad queues the chord again (it lands on the next bar, then the loop carries on); changing the loop itself happens in Overdub.
