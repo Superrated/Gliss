@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.934** — Left and right swipes on a pad work like up and down (they no longer need to end on the same pad), with small ◀ ▶ arrows that light up while you swipe.
 - **0.933** — Swipe a chord pad **left** for its borrowed chord (♭ on the pad), **right** to move the bass to the 3rd, then the 5th (slash chords like C/E); kept in saves, loops and the MIDI export. **Pedal** is now a main move button next to Turn; Borrow (hold for all chords) moved to More.
 - **0.932** — Borrow and Turn are now main move buttons (two rows of five). Bigger sliders that fill the Sound tab. The lead sound is chosen in the lead's Sound ▾ panel, which frees space in the lead row.
 - **0.931** — MIDI export includes the other lead and bass loop (A or B) as extra tracks, and plays Push timing. Save slots and Undo keep the lead and bass A/B loops. Guide and tutorial mention Push, Borrow, Turnaround and the A/B loops. Layout: drum rows show their names (Kick, Snare…), the lead octave button reads "Oct", clearer A/B labels.
