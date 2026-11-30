@@ -210,7 +210,7 @@ function applyLead(){if(!ctx)return;const d=LEADS[P.lead][1];if(!d)return;const 
 function lVow(m,t,tc){const L=A.L;if(!L.ng)return;const f=mtof(m);L.nf.frequency.setTargetAtTime(Math.min(9000,f*2.2),t,tc);const u=Math.max(-12,Math.min(24,m-60));L.fm1.frequency.setTargetAtTime(650+u*14,t,tc);L.fm2.frequency.setTargetAtTime(1080+u*22,t,tc)}
 /* lead tone, lead echo */
 function applyLeadFx(){if(!ctx||!A.ltone)return;const t=ctx.currentTime;A.ltone.frequency.setTargetAtTime(500*Math.pow(32,P.ltone??1),t,.03);
-  const dt=60/P.bpm*({'8d':.75,'4':1,'8':.5}[P.ldt]||.75);A.ldD.delayTime.setTargetAtTime(dt,t,.05);A.ldS.gain.setTargetAtTime((P.ldly||0)*.55,t,.03);A.ldFb.gain.setTargetAtTime(.3+(P.ldly||0)*.25,t,.03)}
+  const dt=60/P.bpm*({'8d':.75,'4':1,'8':.5}[P.ldt]||.75);A.ldD.delayTime.setTargetAtTime(dt,t,.05);A.ldS.gain.setTargetAtTime(P.ldt==='off'?0:(P.ldly||0)*.55,t,.03);A.ldFb.gain.setTargetAtTime(.3+(P.ldly||0)*.25,t,.03)}
 /* the bass sound: Reese (wide, detuned), Sub (clean and deep), Acid (squelchy), Pluck (short and punchy), Wobble (moving filter) */
 const BSND={reese:{w1:'sawtooth',w2:'sawtooth',lfo:.19,ld:180,env:0},sub:{w1:'triangle',w2:'sine',lfo:.1,ld:0,env:0},acid:{w1:'sawtooth',w2:'square',lfo:.1,ld:0,env:1},pluck:{w1:'sawtooth',w2:'sawtooth',lfo:.1,ld:0,env:2},wobble:{w1:'sawtooth',w2:'square',lfo:-2,ld:1,env:0},
   /* 808: pure and booming with a small knock; Donk: hollow with a very fast filter bonk; Rubber: an elastic pluck */
@@ -225,7 +225,7 @@ function applyBass(){if(!ctx||!A.b1)return;const b=BSND[P.bsnd]||BSND.reese,t=ct
 const bgl=()=>(P.bglide||0)>0?.008+P.bglide*P.bglide*.18:.006;
 function bassEnv(t){const b=BSND[P.bsnd]||BSND.reese;if(!b.env)return;const c=bCut();hold(A.bf.frequency,t);const e=BENV[b.env]||BENV[2];A.bf.frequency.setTargetAtTime(Math.min(9000,c*e[0]),t,.003);A.bf.frequency.setTargetAtTime(c,t+.01,e[1])}
 /* the lead: one voice. legato = slide to the note without a new attack (Glide mode); otherwise a fresh note, which dies away in Pluck mode */
-const LLV={cowbell:.6,hyper:.65,whine:1.1,softp:1.1,harp:.9,gsaw:.9,square:.5,acid:1,fifths:1.1,whistle:1.3,bell:1.5,scream:.8,hoover:.95,glassl:1.25,flute:1.1};const llv=()=>LLV[P.lead]??1;
+const LLV={solosaw:1.5,softtri:1.2,cowbell:.6,hyper:.65,whine:1.1,softp:1.1,harp:.9,gsaw:.9,square:.5,acid:1,fifths:1.1,whistle:1.3,bell:1.5,scream:.8,hoover:.95,glassl:1.25,flute:1.1};const llv=()=>LLV[P.lead]??1;
 function leadNote(m,t,legato){
   const d=LEADS[P.lead][1],L=A.L,f=mtof(m),glide=P.lmode==='glide';
   const gtc=P.lglon==='off'?.002:P.lglide>0?.01+P.lglide*P.lglide*.3:d.gl/3,lr=LRAT[P.llay]||0;

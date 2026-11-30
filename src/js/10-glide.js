@@ -127,7 +127,7 @@ const TOUR2=[
   ['Filter, Mute, Energy','Three views of this strip; tap the big button on the left to step to the next one. Filter: drag for darker or brighter. Mute: tap a part to mute, hold to solo; Drums and Bass also start the beat and bassline. Energy: one slider from Hushed to Peak.','.xyrow','jam'],
   ['Loop','Tap Loop: after a count-in it records your chords, moves, filter, Energy and Mutes. Tap it again while it plays for overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Lead strip','Slide to play; the notes always fit the chord. Higher on the strip sounds brighter.','#lead','play'],
-  ['Lead sound','Octave, then Sound ▾ with 18 lead sounds (new: Cowbell, Hyper, Whine, Soft pluck), pluck or glide, echo, tone and an LFO.','#lsetb','play'],
+  ['Lead sound','Octave, then Sound ▾ with 22 lead sounds (new: Cowbell, Hyper, Whine, Soft pluck), pluck or glide, echo, tone and an LFO.','#lsetb','play'],
   ['Lead loops','Rec records what you play and stops by itself. Hold Rec to set the length. A switches to a second loop, B, at the next bar.','#hook','play'],
   ['Under the lead','Follow the chords or only the key, Hits (hold a note and it repeats), Scoop, a second Voice and Strum.','#lfolb','play'],
   ['Bass strip','The same idea, lower. Tap the preset name for 16 basslines, from Deep sub to 808 slide, Donk and Rubber, or Off.','#bassr','play'],

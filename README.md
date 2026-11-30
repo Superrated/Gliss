@@ -33,7 +33,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 **Play**
 - A **lead strip** and a **bass strip**: slide to play notes that always fit; higher on the strip is brighter. Notes play instantly (or snap to the beat).
 - Under each strip: follow the chords or stay in key, **Hits** (hold a note and it repeats in rhythm), Scoop, a second Voice, Strum, Dive.
-- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 16 bass presets, and full sound panels (18 lead sounds, glide on/off, range, sustain and more).
+- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 16 bass presets, and full sound panels (22 lead sounds, glide on/off, range, sustain and more).
 - A live picture of what you play.
 
 **Glide** — the chord change as a picture: drag the start, pick how lines arrive and move, timing, chord starts, note runs, gravity and **Push** (chords land an 8th note early).
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.950** — Lead echo has an **Off** option. Four classic analog lead sounds: **Fat mono**, **Reso sweep**, **Solo saw** and **Soft triangle**.
 - **0.949** — The note run varies by itself: it climbs or falls with the direction of the chord change, and its shape (straight, two-steps-forward-one-back, wide skips, a short late burst, overshoot and return), rhythm (even, speeding up, swung) and loudness curve change from chord to chord. No new settings.
 - **0.948** — The note run before a chord (Glide › Before chord) now plays in your arp sound instead of one fixed sound.
 - **0.947** — Afro dusk: the jumpy rubber bassline replaced by a deep sub on the offbeats.

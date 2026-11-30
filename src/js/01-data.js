@@ -67,6 +67,11 @@ const LEADS={gsaw:['Glide saw',{w1:'sawtooth',w2:'sawtooth',d2:14,g2:1,fb:900,fe
   hyper:['Hyper',{w1:'sawtooth',w2:'square',d2:1212,g2:.9,fb:3600,fe:6000,fd:.12,q:9,gl:.04,vib:9,vd:.12,sw:1200,st:.035,at:.002}],
   whine:['Whine',{w1:'sine',w2:'triangle',d2:6,g2:.25,fb:7000,fe:0,fd:.2,q:.7,gl:.5,vib:9,vd:.45,sw:-80,st:.12,at:.02}],
   softp:['Soft pluck',{w1:'triangle',w2:'sawtooth',d2:5,g2:.45,fb:480,fe:3000,fd:.13,q:1.3,gl:.05,vib:3,vd:.5,sw:0,st:.05,at:.003,dk:.3}],
+  /* classic analog (subtractive) leads: oscillators into a resonant low-pass filter with its own envelope */
+  fatmono:['Fat mono',{w1:'sawtooth',w2:'square',d2:-1200,g2:.8,fb:480,fe:2600,fd:.28,q:4,gl:.1,vib:5,vd:.4,sw:0,st:.05,at:.004}],
+  reso:['Reso sweep',{w1:'sawtooth',w2:'sawtooth',d2:7,g2:.5,fb:380,fe:4600,fd:.5,q:10,gl:.08,vib:4,vd:.5,sw:0,st:.05,at:.004}],
+  solosaw:['Solo saw',{w1:'sawtooth',w2:'sawtooth',d2:0,g2:0,fb:1300,fe:1700,fd:.3,q:1.6,gl:.12,vib:11,vd:.35,sw:0,st:.05,at:.006}],
+  softtri:['Soft triangle',{w1:'triangle',w2:'sine',d2:-1200,g2:.4,fb:2600,fe:600,fd:.3,q:.8,gl:.11,vib:6,vd:.4,sw:0,st:.05,at:.012}],
   bell:['Bell',null],harp:['Harp',null]};
 /* drum kits: kick pitch from-to, pitch drop time, kick length, kick level, click; snare noise colour, length, body tone; hat colour, length, level */
 const KITS={classic:['Classic',{k0:165,k1:42,kd:.12,kl:.32,kv:1,kc:0,sf:1900,sl:.17,st:185,sv:1,hf:7500,hl:.045,hv:1}],
