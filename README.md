@@ -1,15 +1,23 @@
 # Gliss
 
-> **ui branch:** a fresh redesign in progress (experimental beta 0.901 · UI). The parked version is on the `parked-0.894` branch and on `main`.
-> - **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves. Hold Beat for a fill into the next bar.
-> - **Scenes A–D** next to Rec: save the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a saved scene takes over at the next bar.
-> - **Play tab:** the six chords at the top, a big **lead ribbon** and a **bass ribbon**, each with its own **Rec** (tap to record from the next bar, tap to close, tap to overdub; hold for copy to the other ribbon, double, keep half or delete). Both ribbons show the chord glow; pinch a ribbon for fewer, wider notes. All lead and bass settings live here: the lead **Sound ▾** panel has a *Sound* tab (plays, shape, layer, echo, tone, unison) and a *Play* tab (slide, range, loop feel, sustain, notes, second voice, scoop, strum, glide); the bass **Sound ▾** panel has range, loop feel, sound (Reese, Sub, Acid, Pluck, Wobble), bassline pattern, a squelch pad, glide, sub, drive and duck under kick. Opening one panel folds the other ribbon away. Scoop, Voice and Strum switches stay at the bottom.
-> - **Mute and solo:** the FILTER / MUTE switch next to the filter pad on Jam turns it into five big buttons (Chords, Lead, Arp, Bass, Drums): tap to mute, hold to solo.
-> - **Bassline** (was Reese) plays the pattern chosen under Sound › Arp & bass, or your own bass row from the Beat tab.
-> - **Glide tab:** the chord change as a picture (drag the start point, tap to hear), Arrive and Lines move as drawings, glide time, uneven speed, one by one, chord starts, before chord (now with Cascade), and Gravity (pads glow by how strongly they pull; the lines lean towards your choice).
-> - **Sound tab:** three sections: Sound (presets, chord sound, vibrato, vibrato delay (late vibrato on chords), tremolo, Scoop (notes slide in from below), Answer (a second voice echoes, mirrors or harmonises your lead loop), Bass dive. tremolo), Arp, and Advanced (filter type, ensemble, tape, voicing, stack, phone load). Touch the glide view for live vibrato (left-right) and tremolo (up-down). Loop repeats moved to the Loop ▾ menu; Stab style is on Jam only; Strum is on Play only.
-> - **Stab styles:** Doubles, and filter styles Fade, Swell, Breath, Dub chops, Steps and Doubles, next to Pump, Wobble, Gate and Sweep.
-> - **Beat:** open hat and perc rows, a Bass row (root, fifth, octave), and a part B that plays every 4th or 2nd bar.
+**What's new in 0.903** (the redesign; the previous version stays on the `parked-0.894` branch):
+- **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves. Hold Beat for a fill into the next bar.
+- **Scenes A–D** next to Rec: save the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a saved scene takes over at the next bar.
+- **Play tab:** the six chords at the top, a big **lead ribbon** and a **bass ribbon**, each with its own **Rec** (tap to record from the next bar, tap to close, tap to overdub; hold for copy to the other ribbon, double, keep half or delete). Both ribbons show the chord glow; pinch a ribbon for fewer, wider notes. All lead and bass settings live here: the lead **Sound ▾** panel has a *Sound* tab (plays, shape, layer, echo, tone, unison) and a *Play* tab (slide, range, loop feel, sustain, notes, second voice, scoop, strum, glide); the bass **Sound ▾** panel has range, loop feel, sound (Reese, Sub, Acid, Pluck, Wobble), bassline pattern, a squelch pad, glide, sub, drive and duck under kick. Opening one panel folds the other ribbon away. Scoop, Voice and Strum switches stay at the bottom.
+- **Mute and solo:** the FILTER / MUTE switch next to the filter pad on Jam turns it into five big buttons (Chords, Lead, Arp, Bass, Drums): tap to mute, hold to solo.
+- **Bassline** (was Reese) plays the pattern chosen under Sound › Arp & bass, or your own bass row from the Beat tab.
+- **Glide tab:** the chord change as a picture (drag the start point, tap to hear), Arrive and Lines move as drawings, glide time, uneven speed, one by one, chord starts, before chord (now with Cascade), and Gravity (pads glow by how strongly they pull; the lines lean towards your choice).
+- **Sound tab:** three sections: Sound (presets, chord sound, vibrato, vibrato delay (late vibrato on chords), tremolo, Scoop (notes slide in from below), Answer (a second voice echoes, mirrors or harmonises your lead loop), Bass dive. tremolo), Arp, and Advanced (filter type, ensemble, tape, voicing, stack, phone load). Touch the glide view for live vibrato (left-right) and tremolo (up-down). Loop repeats moved to the Loop ▾ menu; Stab style is on Jam only; Strum is on Play only.
+- **Stab styles:** Doubles, and filter styles Fade, Swell, Breath, Dub chops, Steps and Doubles, next to Pump, Wobble, Gate and Sweep.
+- **Beat:** open hat and perc rows, a Bass row (root, fifth, octave), and a part B that plays every 4th or 2nd bar.
+- **Start a jam:** the eight vibes each set chords, sound, playing feel, a matching beat with part B and a bass row, and the layers that are on.
+- **Breathe** uses the notes of the chord that plays and follows chord changes.
+- **Drums:** metallic hats on 808, 909 and the new House kit, a snappier kick, a fuller snare and gentle drum-bus saturation. On phones the Beat grid shows 8 steps at a time (tap 1–8 ▸ for the rest).
+- **Mix & master** (Sound tab): levels, EQ per part (low cut and brightness for chords, lead and arp), glue, chord width, low end in mono, reverb (Room, Hall, Plate, Cathedral), delay (Ping-pong, Tape, Dub, Slap) and a texture bed (vinyl, tape hiss, rain, air).
+- **Kick duck** (Beat tab) now also ducks the arp and the echo and reverb tails. **Build** ends with a reverse cymbal and a sub drop; a held Beat fill gets a reverse cymbal too.
+- **Clean headroom:** 6 dB more room before the master saturation, a crossover that keeps the low end flat, and a final safety stage so the output never clips.
+- **Saving** keeps everything: beat part B, lead and bass loops, scenes and mutes. Scenes also survive a reload.
+- **Interface:** a header that fits small phones (Play becomes ▶ / ■; the WAV recorder lives in Export and shows a red REC while recording), bigger scenes, blue for chosen options and orange for what's on, a one-time tip the first time you tap a button that does something when held, and a shorter tour.
 
 
 A live-playable synth for gliding chords, by Superrated. Currently an experimental beta.
