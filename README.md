@@ -23,7 +23,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 
 **Jam**
 - Six chord pads in 14 chord sets plus 4 of your own. Tap: the chord lands on the next bar. Two taps: two chords in a bar. Swipe up/down: brighter or darker. Swipe left: the borrowed chord from the minor key (♭). Swipe right: the bass moves to the 3rd, then the 5th (C/E). **Long-press: pick the root and chord type yourself.**
-- Ten big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Pedal** (the bass holds while chords move), **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Wash**, **Stab**, **Turn** (a passing chord before each change), **More**. Tap to lock, hold to use while held.
+- Ten big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Pedal** (the bass holds while chords move), **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Octave**, **Stab**, **Turn** (a passing chord before each change), **More**. Tap to lock, hold to use while held.
 - More: Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
 - Under the pads: Lift (key change), chord length, stab style and **↶ Undo**.
 - Next to the pads: **Filter** pad, **Mute** (tap to switch a part on or off, including the beat and bassline; hold to solo) and **Energy** (one intensity slider from Hushed to Peak).
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.945** — **Octave** (the chord jumps an octave up) takes Wash's place in the main moves; Wash moved to More. Filter / Mute / Energy is now one big button that steps to the next view on each tap (the three small buttons were too tiny). A red dot on it shows when something is muted.
 - **0.944** — A **Vibe ▾** button on the picture (Jam tab) to pick another vibe at any time. Borrowed pads are much clearer: a dashed coloured border and a "♭ BORROWED" label; pads with a moved bass note keep their right arrow lit. The Borrow button is gone (swipe a pad left instead).
 - **0.943** — Monolith glides longer into each chord (Smear, Cascade, scoop) and is more ethereal (pitch drift, air layer, bell arp, voice lead).
 - **0.942** — Synthwave replaced by **Monolith**: maximum-impact cinema with a wall of saws, wild slow glides in big leaps, an octave shimmer and a deep sub; chords last two bars.

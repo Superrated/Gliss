@@ -449,3 +449,8 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 #pbox .seg button:first-child:nth-last-child(n+20),#pbox .seg button:first-child:nth-last-child(n+20)~button{height:39px!important;min-height:0!important}
 .scoperow{position:relative}#vibeb{position:absolute;right:7px;bottom:7px;height:30px!important;padding:0 11px!important;font-size:12px;background:rgba(16,18,31,.82);border-color:var(--hot);color:var(--hot);z-index:2}
 .vthint{right:auto!important;left:10px}
+/* one big button that steps through Filter, Mute and Energy */
+.xyt{display:block!important;width:74px!important;position:relative}.xyt button{display:none!important;width:100%;height:100%;font-size:13px!important;border-radius:13px!important}
+.xyt button.on{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#262b4e;color:#fff;border-color:var(--hot)!important}
+.xyt button small{font-size:8.5px;font-weight:600;letter-spacing:.02em;color:#a9aed6;white-space:nowrap}
+.xyt.dot::after{content:'';position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:#ff5b6e;pointer-events:none}

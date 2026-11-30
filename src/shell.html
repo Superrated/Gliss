@@ -19,7 +19,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.944</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.945</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -32,7 +32,7 @@
       <div class="pads" id="pads"></div>
       <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Lift ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="gundo" style="height:30px;flex:none;padding:0 10px" aria-label="Undo the last change">↶ Undo</button></div>
       <div class="punch" id="punchJ"></div><div class="morep" id="morep" hidden></div>
-      <div class="xyrow"><div class="xyt" id="xyt"><button data-v="filter" class="on">FILTER</button><button data-v="mute">MUTE</button><button data-v="energy">ENERGY</button></div><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas><div class="mgrid" id="mgrid" hidden></div><div class="egp" id="egp" hidden><input type="range" id="egr" min="0" max="100" step="1" aria-label="Energy: slide right to add beat, bass and arps"><div class="egl" id="egl"></div></div></div>
+      <div class="xyrow"><div class="xyt" id="xyt" aria-label="Switch this strip: filter pad, mutes or energy"><button data-v="filter" class="on">FILTER<small>tap: mute ›</small></button><button data-v="mute">MUTE<small>tap: energy ›</small></button><button data-v="energy">ENERGY<small>tap: filter ›</small></button></div><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas><div class="mgrid" id="mgrid" hidden></div><div class="egp" id="egp" hidden><input type="range" id="egr" min="0" max="100" step="1" aria-label="Energy: slide right to add beat, bass and arps"><div class="egl" id="egl"></div></div></div>
     </section>
     <section class="pg" id="pg-play" hidden>
       <div class="mini" id="mini"></div>
