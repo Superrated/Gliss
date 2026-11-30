@@ -102,6 +102,13 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.906
+- Play page: lead and bass strips are half as tall; up/down on a strip = tone (higher is brighter)
+- Glide On/Off for lead and bass
+- Lead / Bass notes: follow the chords, or key only
+- Lead / Bass hits: hold a note and it repeats in rhythm (8ths, 16ths, gallop, offbeat)
+- 8 bass presets (Deep sub, Rolling, Acid line, Offbeat pump, Wobble, Gallop, Dub, Walking), linked to the start vibes
+
 ## What's new in 0.905
 - New arp sounds: Marimba, Chip, Harp, Wobble
 - New lead sounds: Flute (breathy), Sync, Brass (opens up as you hold), Glass pad, Voice aah (vowel shifts as you slide)
