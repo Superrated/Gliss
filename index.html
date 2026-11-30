@@ -401,12 +401,30 @@ body.oled .pad:not(.on):not(.cur):not(.q){background:#07070c}
 body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 /* a little more contrast on the smallest labels */
 .egl span{color:#7a7fa8}
+
+/* two fingers at once (hold a move, tap a pad) must not look like a pinch to the browser */
+#pads,.pad,#punchJ,.pb,.morep,#mini,.bends,.bs,#xyp,#mgrid{touch-action:none}
+
+/* More: big buttons, three per row, grouped */
+.morep{gap:8px!important;padding:10px 10px 10px!important}
+.mgrp{display:flex;flex-direction:column;gap:4px}
+.mgl{font-size:10px;font-weight:800;letter-spacing:.1em}.mgl small{font-weight:500;letter-spacing:0;color:var(--mute);margin-left:6px}
+.mgg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mgg .pb{min-height:50px!important;height:auto!important;font-size:12px!important;letter-spacing:.02em!important;border-radius:14px}
+@media (max-height:720px){.mgg .pb{min-height:40px!important}.morep{gap:5px!important}.mhd small{display:none}}
+@media (min-width:600px){.mgg{grid-template-columns:repeat(4,1fr)}}
+/* Arp button: left half Arp 1, right half Arp 2 */
+.pb[data-k=arp]{position:relative}
+.a12{position:absolute;left:6px;right:6px;bottom:5px;display:flex;gap:4px;pointer-events:none}
+.a12 i{flex:1;font-style:normal;font-size:10px;font-weight:800;text-align:center;border-radius:6px;padding:1px 0;background:rgba(255,255,255,.08);color:#8d92ba}
+.a12 i.on{background:rgba(255,255,255,.9);color:#141628}
+.pb[data-k=arp] b{margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.919 · 1.0</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.920</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1300,6 +1318,7 @@ const REP={'8':[1,0],'16':[1],gal:[1,0,1,1],off8:[0,0,1,0]};let repLN=null,bassN
 function repHit(k,s){const p=REP[P[k]];return !!p&&!!p[s%p.length]}
 function gPh(s){const pg=document.getElementById('pg-drums');if(!pg||pg.hidden)return;document.querySelectorAll('#dg button.ph').forEach(b=>b.classList.remove('ph'));if(s<0)return;document.querySelectorAll('#dg button[data-i="'+(s%16)+'"]').forEach(b=>b.classList.add('ph'))}
 function cntClick(t,hi){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hi?1760:1180;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hi?.32:.2,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(A.vol);o.start(t);o.stop(t+.09)}
+let arpSide=1;
 function schedStep(s,t,dur){
   const b=s%16,sd=60/P.bpm/4,L=P.bars*16;
   /* the ending: one last hit on the bar line, then everything rings out and stops */
@@ -1499,7 +1518,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing)w
 /* hold Play/Stop: every locked button off at once */
 function allOff(){Object.keys(latched).forEach(k=>delete latched[k]);Object.keys(held).forEach(k=>held[k]=false);if(ctx){momentsApply();freezeSync(ctx.currentTime)}buzz(20);say('All buttons are off.');paint()}
 /* hold a button for a short explanation */
-const TIPS={arp:'Arp: tap to switch: Arp 1, Arp 2, both, off. Arp 1 is the main arp, Arp 2 a second one with its own shape, speed and place. Hold for Dissolve: the chord melts into the arp until you let go. Settings: Sound › Arp and Sound › Arp 2.',arp2:'Arp 2: a second arpeggio with its own shape, speed, place (below, in or above the chord) and sound. Switch it on with the Arp button (tap: Arp 1, Arp 2, both, off). Settings on Sound › Arp 2.',counter:'A second line that answers the chords, moving a little after each change.',
+const TIPS={arp:'Arp: tap the left half for Arp 1, the right half for Arp 2 (the 1 and 2 light up when on; both can play). Hold for Dissolve: the chord melts into the arp until you let go. Settings: Sound › Arp and Sound › Arp 2.',arp2:'Arp 2: a second arpeggio with its own shape, speed, place and sound. Switch it with the right half of the Arp button. Settings on Sound › Arp 2.',counter:'A second line that answers the chords, moving a little after each change.',
   beat:'The drums. Tap to cycle: full beat, light beat (soft kick and quiet hats), off. Hold for a drum fill into the next bar. Kit, fills and the step grid are on the Beat tab.',bass:'Bassline: a bass under the chords. It plays the pattern of the bass preset, or your own bass row from the Beat tab. Sounds and presets are on the Play page.',hops:'Chord notes scattered at random over the beat, left and right.',spark:'Spark: a shimmering air layer high above the chords (an octave up, plus a fifth on top). It fades in, glides along with your chords and fades out when you switch it off. Level: Mix › Sparkle.',
   frz:'Freeze: the chord playing now keeps ringing as a soft, slowly shifting drone, while you play new chords on top. Tap to lock, hold to freeze only while held.',oct:'Moves the top of the chord up an octave.',smear:'Long, slow glides between the notes.',build:'Build and drop: hold to build tension (the filter opens, noise rises, the snare rolls faster). Let go and it drops on the next bar. Tap a pad while holding and that chord lands on the drop.',
   stab:'Stab: chops the chords in rhythm: plucks, a pumping, gating or sweeping filter, or a line arp. Pick the style with the Stab button below the pads.',soft:'Makes the chords quieter, so other layers come forward.',nochd:'Mutes the chords; everything else keeps playing.',
@@ -1766,7 +1785,7 @@ function paint(){const sgs=playing?suggest():[];
   document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',!!latched[k]||!!held[k]||!!shots[k]);b.classList.toggle('lock',!!latched[k]);b.classList.toggle('lp',!!loopOn[k]&&!latched[k]&&!held[k]);b.classList.toggle('hold',!!held[k])});
   {const bu=document.querySelector('.pb[data-k=build]');if(bu){bu.classList.toggle('on',bld.on||bld.rel);bu.classList.toggle('hold',bld.on)}document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
   {const sm=$('#scnm');if(sm){sm.textContent=P.smorph==='on'?'MORPH':'SCENES';sm.classList.toggle('on',P.smorph==='on')}}
-  {const ab=document.querySelector('.pb[data-k=arp]');if(ab){const a1=on('arp'),a2=on('arp2');(ab.querySelector('b')||ab).textContent=a1&&a2?'ARP 1+2':a2?'ARP 2':a1?'ARP 1':'ARP';if(a2)ab.classList.add('on')}}
+  {const ab=document.querySelector('.pb[data-k=arp]');if(ab){const a1=on('arp'),a2=on('arp2');(ab.querySelector('b')||ab).textContent='ARP';let pl=ab.querySelector('.a12');if(!pl){pl=document.createElement('span');pl.className='a12';pl.innerHTML='<i>1</i><i>2</i>';ab.appendChild(pl)}pl.children[0].classList.toggle('on',a1);pl.children[1].classList.toggle('on',a2);ab.classList.toggle('on',a1||a2)}}
   {const bb=document.querySelector('.pb[data-k=beat]');if(bb)(bb.querySelector('b')||bb).textContent=on('beat')&&P.blite?'LIGHT':'BEAT'}
   document.querySelectorAll('#mgrid button').forEach(x=>{const k=x.dataset.m;x.classList.toggle('mute',!!MUTE[k]&&!SOLO);x.classList.toggle('solo',SOLO===k);x.classList.toggle('off',!!SOLO&&SOLO!==k);x.querySelector('small').textContent=SOLO===k?'solo · hold: off':MUTE[k]&&!SOLO?'muted':'hold: solo'});
   {const mb=document.querySelector('#xyt [data-v=mute]');if(mb)mb.classList.toggle('dot',Object.values(MUTE).some(Boolean)||!!SOLO)}
@@ -1779,7 +1798,7 @@ function paint(){const sgs=playing?suggest():[];
 }
 function tapPad(i){
   if(!playing){cur=i;start();return}
-  if(bld.on||bld.rel){bld.pad=bld.pad===i?-1:i;paint();return}
+  if(bld.on||bld.rel){bld.pad=bld.pad===i?-1:i;say(bld.pad>=0?'Drops on '+chordName(i)+'.':'Drops on the chord that plays.');paint();return}
   /* two chords in one bar: tap a second pad while one is waiting; the first lands on the bar, the second half a bar later.
      Tap a waiting pad again to take it back. */
   if(queued>=0&&qUser&&i===queue2){queue2=-1;paint();return}
@@ -1830,7 +1849,7 @@ function build(){
       p.classList.remove('pvup','pvdn');
       /* a swipe: mostly up or down. It sets the brighter or darker chord and plays it */
       const pu=padUnder(e);
-      if(m==='tap'&&Math.abs(g.dy||0)>26&&Math.abs(g.dy)>Math.abs(g.dx||0)*1.3&&(g.i!==cur||pu===g.i||pu<0)){
+      if(m==='tap'&&Math.abs(g.dy||0)>26&&Math.abs(g.dy)>Math.abs(g.dx||0)*1.3){
         const a=FLV[P.set]||(FLV[P.set]=[0,0,0,0,0,0]);a[g.i]=Math.max(-1,Math.min(1,a[g.i]+(g.dy<0?1:-1)));
         if(g.i===cur&&playing){queued=-1;qAt=-1;preStarted=false;commit(ctx.currentTime+.02,cur,0)}
         paint();g=null;return}
@@ -1865,7 +1884,7 @@ function build(){
     $('#ecopy').addEventListener('change',e=>{if(e.target.value==='')return;st.c=SETS[+e.target.value].c.map(x=>x.slice());changed();editSet(k)});
   };
   $('#setbtn').addEventListener('click',openSets);
-  const prow=(lab,gi)=>`<div class="prow"><span class="rl" style="align-self:center;color:var(${['--l3','--l4','--l2'][gi]})">${lab}</span>`+PUNCH.filter(x=>x[3]===gi&&!MAINP.includes(x[0])&&x[0]!=='arp2').map(([k,n,c])=>`<button class="pb" data-k="${k}" style="--c:var(${c})">${n}</button>`).join('')+'</div>';
+  const prow=(lab,gi)=>`<div class="mgrp"><div class="mgl" style="color:var(${['--l3','--l4','--l2'][gi]})">${lab}</div><div class="mgg">`+PUNCH.filter(x=>x[3]===gi&&!MAINP.includes(x[0])&&x[0]!=='arp2').map(([k,n,c])=>`<button class="pb" data-k="${k}" style="--c:var(${c})">${n}</button>`).join('')+'</div></div>';
   /* the Jam page shows the eight moves you use most; the rest live under More */
   const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`,
     ICON={build:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',echo:'<path d="M5 9v6M10 6v12M15 8v8M20 10v4"/>',frz:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
@@ -1873,7 +1892,7 @@ function build(){
       stab:'<path d="M4 12h3M10.5 12h3M17 12h3" stroke-width="4"/>',more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>'};
   $('#punchJ').innerHTML='<div class="pgrid">'+MAINP.map(k=>{const x=PUNCH.find(q=>q[0]===k);return `<button class="pb big" data-k="${k}" style="--c:var(${x[2]})">${IC(ICON[k])}<b>${x[1]}</b></button>`}).join('')+
     `<button class="pb big more" id="moreb" style="--c:var(--l2)">${IC(ICON.more)}<b>MORE</b></button></div>`;
-  $('#morep').innerHTML='<div class="mhd"><span>More moves <small>tap to lock, hold to use while held</small></span><button class="chip" id="morex">Done</button></div>'+prow('ADD',0)+prow('HOLD',1)+prow('VARY',2)+'<div class="prow"><span class="rl" style="align-self:center;color:var(--hot)">SONG</span>'+[['riser','RISER'],['sweep','SWEEP'],['stopb','STOP'],['varyb','VARY'],['endb','END']].map(([k,n])=>`<button class="pb tb" data-tr="${k}" style="--c:var(--hot)">${n}</button>`).join('')+'</div>';
+  $('#morep').innerHTML='<div class="mhd"><span>More moves <small>tap to lock, hold to use while held</small></span><button class="chip" id="morex">Done</button></div>'+prow('ADD',0)+prow('HOLD',1)+prow('VARY',2)+'<div class="mgrp"><div class="mgl" style="color:var(--hot)">SONG <small>one shot, lands on the next bar</small></div><div class="mgg">'+[['riser','RISER'],['sweep','SWEEP'],['stopb','STOP'],['varyb','VARY'],['endb','END']].map(([k,n])=>`<button class="pb tb" data-tr="${k}" style="--c:var(--hot)">${n}</button>`).join('')+'</div></div>';
   {let mt=0,mh=false;$('#morep').addEventListener('pointerdown',e=>{const x=e.target.closest('.mb');if(!x)return;mh=false;clearTimeout(mt);mt=setTimeout(()=>{mh=true;const k=x.dataset.m;SOLO=SOLO===k?null:k;applyMute();paint();buzz(15);say(SOLO?'Solo '+x.textContent.toLowerCase()+'.':'Solo off.')},420)});
     $('#morep').addEventListener('pointerup',e=>{clearTimeout(mt);const x=e.target.closest('.mb');if(!x||mh)return;const k=x.dataset.m;MUTE[k]=MUTE[k]?0:1;applyMute();paint()})}
   const moreOpen=o=>{const m=$('#morep');m.hidden=!o;if(o){const ph=m.parentElement.clientHeight,h=m.offsetHeight;m.style.top=Math.max(0,Math.min($('#punchJ').offsetTop-8,ph-h-4))+'px'}$('#moreb').classList.toggle('on',o)};
@@ -1889,13 +1908,13 @@ function build(){
       const close=()=>{if(!b.classList.contains('hold'))return;b.classList.remove('on','hold');b.style.setProperty('--tl',(k==='echo'?60/P.bpm*5:3.2)+'s');void b.offsetWidth;b.classList.add('tail');clearTimeout(b._tl);b._tl=setTimeout(()=>b.classList.remove('tail'),(k==='echo'?60/P.bpm*5:3.2)*1000);if(!ctx)return;const G=k==='echo'?A.thE.gain:A.thW.gain,tc=Math.max(ctx.currentTime,t0+60/P.bpm);hold(G,ctx.currentTime);G.setTargetAtTime(0,tc,.04)};
       b.addEventListener('pointerdown',open);b.addEventListener('pointerup',close);b.addEventListener('pointercancel',close);return}
     if(k==='build'){b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}buildStart()});const up=()=>buildEnd();b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);return}
-    if(k==='arp'){let dt=0;b.addEventListener('pointerdown',()=>{clearTimeout(dt);dt=setTimeout(()=>{if(!ctx||!playing)return;dissolve=true;const t=ctx.currentTime;hold(A.dis.gain,t);A.dis.gain.setTargetAtTime(0,t,.12);b.classList.add('hold');say('Dissolve: the chord melts into its arp. Let go to bring it back.')},320)});
+    if(k==='arp'){let dt=0;b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect();arpSide=e.clientX>r.left+r.width/2?2:1;clearTimeout(dt);dt=setTimeout(()=>{if(!ctx||!playing)return;dissolve=true;const t=ctx.currentTime;hold(A.dis.gain,t);A.dis.gain.setTargetAtTime(0,t,.12);b.classList.add('hold');say('Dissolve: the chord melts into its arp. Let go to bring it back.')},320)});
       ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(dt);if(dissolve){dissolve=false;b.classList.remove('hold');if(ctx){const t=ctx.currentTime;hold(A.dis.gain,t);A.dis.gain.setTargetAtTime(1,t,.3)}}}))}
     if(k==='beat'){let ft=0;b.addEventListener('pointerdown',()=>{clearTimeout(ft);ft=setTimeout(()=>{fillGo();b.classList.add('hold');say('Fill into the next bar.')},380)});['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(ft);b.classList.remove('hold')}))}
     if(k==='bloomb'){let nx='div';b.addEventListener('pointerdown',e=>{e.preventDefault();bloomShot(nx);nx=nx==='div'?'conv':'div'});return}
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}if(odub&&loop&&loopSt==='play'&&!(k in odState)){odState[k]=on(k);delete latched[k]}held[k]=true;t0=performance.now();punchChange(k);paint()});
     const up=()=>{if(!held[k])return;held[k]=false;if(performance.now()-t0<230){if(odub&&loop&&loopSt==='play'&&k in odState)odState[k]=!odState[k];
-      else if(k==='arp'){const a1=!!latched.arp,a2=!!latched.arp2;if(!a1&&!a2)latched.arp=true;else if(a1&&!a2){delete latched.arp;latched.arp2=true}else if(!a1&&a2)latched.arp=true;else{delete latched.arp;delete latched.arp2}punchChange('arp2');save();say(latched.arp&&latched.arp2?'Arp 1 + Arp 2.':latched.arp2?'Arp 2.':latched.arp?'Arp 1.':'Arp off.')}
+      else if(k==='arp'){const kk=arpSide===2?'arp2':'arp';if(latched[kk])delete latched[kk];else latched[kk]=true;punchChange('arp');punchChange('arp2');save();say((latched.arp&&latched.arp2?'Arp 1 + Arp 2':latched.arp2?'Arp 2':latched.arp?'Arp 1':'Arp off')+'. Left half: Arp 1, right half: Arp 2.')}
       else if(k==='beat'){if(!on('beat')){latched.beat=true;P.blite=false}else if(!P.blite){P.blite=true;if(!latched.beat&&loopOn.beat){}else latched.beat=true}else{P.blite=false;delete latched.beat}save();say(on('beat')?(P.blite?'Light beat.':'Full beat.'):'Beat off.')}
       else latched[k]=!latched[k]}punchChange(k);paint()};
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
@@ -2264,7 +2283,7 @@ const TOUR=[
   ['The picture','Shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo.','.scoperow','jam'],
   ['Scenes','A B C D each save the whole jam. Tap an empty one to save, tap a saved one and it takes over at the next bar, hold one to save over it.','.scnrow','jam'],
   ['Under the pads','Lift moves the key up (hold: down), 1 bar sets how long each chord lasts, Stab picks the stab style, ↶ Undo takes back your last bigger change.','.jrow','jam'],
-  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Tap Arp to switch Arp 1, Arp 2 or both; hold it to melt the chord into the arp. Hold Beat for a fill. More has the other moves.','#punchJ','jam'],
+  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Arp: left half Arp 1, right half Arp 2; hold it to melt the chord into the arp. Hold Beat for a fill. More has the other moves.','#punchJ','jam'],
   ['Filter and mutes','Drag the pad for darker or brighter. MUTE: tap to mute a part, hold to solo it. ENERGY: one slider that builds the jam up.','.xyrow','jam'],
   ['Loop your chords','Loop records your chords and moves from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec loops what you play; the bass has ready-made presets.','#pg-play','play'],
@@ -2462,8 +2481,8 @@ const GUIDE=[
   ['The picture','<p>The top picture shows every note you hear: chord lines, lead, bass, arp, drums ticks, Breathe, Spark and more.</p><p><b>Touch it while playing</b>: left-right adds vibrato, up-down tremolo. Let go and it returns.</p>'],
   ['Scenes A B C D','<ul><li><b>Tap an empty</b> scene: saves the whole jam (moves, loops, sound).</li><li><b>Tap a saved</b> one: it takes over at the next bar.</li><li><b>Hold</b> one: save over it.</li><li>Tap the <b>SCENES</b> label for <b>MORPH</b>: the filter and mutes glide over a bar instead of jumping.</li></ul><p>Use them as verse, chorus, break and drop.</p>']]],
  ['Moves',[
-  ['The big eight','<ul><li><b>Build</b>: hold to build tension, let go and it drops on the next bar. Tap a pad while holding to choose the drop chord.</li><li><b>Echo</b> / <b>Wash</b>: while held, the chords go into a long echo or a big reverb that rings on.</li><li><b>Freeze</b>: the current chord keeps ringing as a drone under new chords.</li><li><b>Breathe</b>: long notes fan out onto the chord, next push they pull together.</li></ul>'],
-  ['The big eight (2)','<ul><li><b>Arp</b>: the chord notes one by one. Tap to switch <b>Arp 1</b>, <b>Arp 2</b>, <b>both</b>, off. Hold it for <b>Dissolve</b>: the chord melts into the arp.</li><li><b>Beat</b>: tap for full beat, light beat, off. Hold for a fill.</li><li><b>Stab</b>: chops the chords in rhythm. The style is the Stab button under the pads.</li><li><b>More</b>: all other moves. A number shows how many are on.</li></ul>'],
+  ['The big eight','<ul><li><b>Build</b>: hold to build tension, let go and it drops on the next bar. Keep holding and tap a pad with another finger to choose the drop chord (or tap it right after you let go).</li><li><b>Echo</b> / <b>Wash</b>: while held, the chords go into a long echo or a big reverb that rings on.</li><li><b>Freeze</b>: the current chord keeps ringing as a drone under new chords.</li><li><b>Breathe</b>: long notes fan out onto the chord, next push they pull together.</li></ul>'],
+  ['The big eight (2)','<ul><li><b>Arp</b>: the chord notes one by one. Tap the <b>left half</b> for Arp 1, the <b>right half</b> for Arp 2; both can play. Hold it for <b>Dissolve</b>: the chord melts into the arp.</li><li><b>Beat</b>: tap for full beat, light beat, off. Hold for a fill.</li><li><b>Stab</b>: chops the chords in rhythm. The style is the Stab button under the pads.</li><li><b>More</b>: all other moves. A number shows how many are on.</li></ul>'],
   ['More moves','<ul><li><b>Bassline</b>: a bass under the chords.</li><li><b>Spark</b>: a shimmering air layer high above.</li><li><b>Octave up</b>, <b>Smear</b> (long slow glides), <b>Softer</b>, <b>No chords</b>.</li></ul>'],
   ['Song row','<p>The last row in More, for shaping a song:</p><ul><li><b>Riser</b>: a rising sweep into the next bar.</li><li><b>Sweep</b>: the filter closes and snaps open on the next bar.</li><li><b>Stop</b>: everything cuts out for the last beat, then lands on the bar.</li><li><b>Vary</b>: changes one thing (arp shape, stab style, beat part B, glide shape). Undo brings it back.</li><li><b>End</b>: a final hit on the next 4-bar line, then everything rings out and stops.</li></ul>'],
   ['Vary moves','<ul><li><b>Low only</b>: just the low notes.</li><li><b>Swell</b>: two notes swell up and down.</li><li><b>Pulse top</b>: the top notes pulse in rhythm.</li><li><b>One by one</b>: notes come in after each change.</li><li><b>Shimmer</b>: an octave above the top notes.</li><li><b>Pedal</b>: the bass holds while chords move.</li></ul>']]],
@@ -2492,7 +2511,7 @@ const GUIDE=[
   ['Dreamy intro','<ol><li>Vibe <b>Floating</b>.</li><li>Lock <b>Freeze</b> on a chord, change chords on top.</li><li>Push <b>Breathe</b>, then add <b>Spark</b>.</li></ol>'],
   ['Build and drop','<ol><li>Run a beat and a bassline.</li><li><b>Hold Build</b> for a bar or two, tap the drop chord while holding.</li><li>Let go: everything lands together.</li></ol>'],
   ['Song in four scenes','<ol><li>Verse: chords + soft beat → save scene <b>A</b>.</li><li>Chorus: add Arp and bass → <b>B</b>.</li><li>Break: No chords + Spark → <b>C</b>.</li><li>Drop: Stab + full beat → <b>D</b>. Switch scenes live.</li></ol>'],
-  ['Two arps','<ol><li>Vibe <b>Synthwave</b> or <b>Neo-soul</b>.</li><li>Tap <b>Arp</b> three times for <b>Arp 1+2</b>.</li><li>On Sound › Arp 2, set Place to <b>below</b> and Speed to <b>1/4</b> for a slow low line under the fast one.</li></ol>'],
+  ['Two arps','<ol><li>Vibe <b>Synthwave</b> or <b>Neo-soul</b>.</li><li>Tap both halves of <b>Arp</b> so 1 and 2 light up.</li><li>On Sound › Arp 2, set Place to <b>below</b> and Speed to <b>1/4</b> for a slow low line under the fast one.</li></ol>'],
   ['Hook on the lead','<ol><li>Play page, <b>Notes: key only</b>.</li><li>Tap <b>Rec</b>, play a short phrase, tap to close.</li><li>Turn on <b>Voice: harmony</b> for a second part.</li></ol>']]]];
 function guide(c,p){const sh=$('#gsheet'),bx=$('#gbox');sh.classList.add('open');
   if(c==null){bx.innerHTML='<h2>Full guide<button class="chip" id="gdone">Done</button></h2><div class="gidx">'+GUIDE.map(([t,pg],i)=>`<button class="chip" data-c="${i}"><b>${i+1}</b> ${t}<small>${pg.length} page${pg.length>1?'s':''}</small></button>`).join('')+'</div>';

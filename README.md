@@ -23,7 +23,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 
 **Jam**
 - Six chord pads in 14 chord sets plus 4 of your own. Tap: the chord lands on the next bar. Two taps: two chords in a bar. Swipe up/down: brighter or darker. **Long-press: pick the root and chord type yourself.**
-- Eight big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Arp** (tap: Arp 1, Arp 2, both, off; hold: Dissolve), **Beat** (hold for a fill), **Stab**, **More**. Tap to lock, hold to use while held.
+- Eight big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Beat** (hold for a fill), **Stab**, **More**. Tap to lock, hold to use while held.
 - More: Bassline, Wash, Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
 - Under the pads: Lift (key change), chord length, stab style and **↶ Undo**.
 - Next to the pads: **Filter** pad, **Mute** (tap to mute, hold to solo) and **Energy** (one slider from soft chords to the full jam).
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.920** — Build: hold it and tap a pad with another finger to pick the drop chord (two fingers no longer cancel each other); swipe up/down also on the chord that plays; bigger More buttons in groups of three; Arp button: left half Arp 1, right half Arp 2.
 - **1.0 / 0.919** — Long-press pad editor, accent and soft beat steps, Energy slider, Song row (Riser, Sweep, Stop, Vary, End), scene morph, true-black screen, screen-reader labels, code clean-up.
 - **0.918** — Lower latency (interactive audio mode, shorter look-ahead, instant strips) and sleeping idle voices.
 - **0.917** — Arp button switches Arp 1 / Arp 2 / both; arp settings in every preset and vibe; tablet layout.
