@@ -424,7 +424,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.920</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.921</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1804,12 +1804,14 @@ function tapPad(i){
   if(queued>=0&&qUser&&i===queue2){queue2=-1;paint();return}
   if(queued>=0&&qUser&&i===queued&&i!==cur){if(queue2>=0){queued=queue2;queue2=-1}else{queued=preStarted?cur:-1;if(queued<0)qUser=false}qAt=-1;preStarted=false;paint();return}
   if(queued>=0&&qUser&&i!==queued){queue2=i;
-    if(loop&&loopSt==='play'&&loop.ev.length){const rel=((step-loop.start)%loop.len+loop.len)%loop.len,o=(Math.floor(rel/16)*16+8)%loop.len;snapLoop();loop.ev=loop.ev.filter(x=>x.o!==o);loop.ev.push({o,pad:i})}
+    if(odub&&loop&&loopSt==='play'&&loop.ev.length){const rel=((step-loop.start)%loop.len+loop.len)%loop.len,o=(Math.floor(rel/16)*16+8)%loop.len;snapLoop();loop.ev=loop.ev.filter(x=>x.o!==o);loop.ev.push({o,pad:i})}
     paint();return}
   qUser=true;queue2=-1;qF=null;
   const late=(P.quant==='bar'&&(visStep%16)<2||P.quant==='2bar'&&(visStep%32)<2)&&!first&&i!==cur;
-  /* while a loop plays, a tapped chord replaces the chord in the current slot of the loop */
-  if(loop&&loopSt==='play'&&loop.ev.length){const rel=((step-loop.start)%loop.len+loop.len)%loop.len;
+  /* while a loop plays, a tapped chord queues like always and lands on the next bar; only in Overdub does it also
+     replace the chord in the current slot of the loop */
+  if(loop&&loopSt==='play'&&loop.ev.length&&!odub&&!window._lpHint){window._lpHint=1;say('Your chord lands on the next bar; the loop carries on after it. To change the loop itself: Loop ▾ › Overdub.')}
+  if(odub&&loop&&loopSt==='play'&&loop.ev.length){const rel=((step-loop.start)%loop.len+loop.len)%loop.len;
     snapLoop();let e=loop.ev.filter(x=>x.o<=rel).sort((a,b)=>b.o-a.o)[0]||loop.ev.slice().sort((a,b)=>b.o-a.o)[0];e.pad=i;delete e.f}
   if(i===cur&&queued>=0){queued=preStarted?cur:-1;qAt=-1;preStarted=false}
   else{queued=i;qAuto=false;qAt=late?step:-1;preStarted=false;
