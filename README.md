@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.922** — Fix: Gliss could stop working at startup when the pad was left on Energy (no vibes window, pads not responding).
 - **0.921** — Fix: while a chord loop plays, tapping a pad queues the chord again (it lands on the next bar, then the loop carries on); changing the loop itself happens in Overdub.
 - **0.920** — Build: hold it and tap a pad with another finger to pick the drop chord (two fingers no longer cancel each other); swipe up/down also on the chord that plays; bigger More buttons in groups of three; Arp button: left half Arp 1, right half Arp 2.
 - **1.0 / 0.919** — Long-press pad editor, accent and soft beat steps, Energy slider, Song row (Riser, Sweep, Stop, Vary, End), scene morph, true-black screen, screen-reader labels, code clean-up.

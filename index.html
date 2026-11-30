@@ -424,7 +424,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.921</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.922</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -2382,7 +2382,7 @@ function drawBxy(){const cv=$('#bxy');if(!cv)return;const r=cv.getBoundingClient
   document.addEventListener('click',e=>{for(const [q,k,txt] of HH){if(seen[k])continue;if(e.target.closest(q)){seen[k]=1;try{localStorage.setItem('gliss-hh',JSON.stringify(seen))}catch(x){}setTimeout(()=>say(txt),350);break}}},true)}
 /* the filter pad can switch to five big mute buttons: tap to mute, hold to solo */
 {const MG=[['c','Chords'],['l','Lead'],['a','Arp'],['b','Bass'],['d','Drums']];$('#mgrid').innerHTML=MG.map(([k,n])=>`<button data-m="${k}"><b>${n}</b><small>hold: solo</small></button>`).join('');
-  const setV=v=>{P.xyv=v;$('#xyp').hidden=v!=='filter';$('#mgrid').hidden=v!=='mute';$('#egp').hidden=v!=='energy';if(v==='energy')egShow();document.querySelectorAll('#xyt button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
+  const setV=v=>{P.xyv=v;$('#xyp').hidden=v!=='filter';$('#mgrid').hidden=v!=='mute';$('#egp').hidden=v!=='energy';if(v==='energy')setTimeout(()=>{try{egShow()}catch(e){}},0);document.querySelectorAll('#xyt button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
   $('#xyt').addEventListener('click',e=>{const x=e.target.closest('button');if(x){setV(x.dataset.v);save()}});setV(['mute','energy'].includes(P.xyv)?P.xyv:'filter');
   let mt=0,mh=false;$('#mgrid').addEventListener('pointerdown',e=>{const x=e.target.closest('button');if(!x)return;e.preventDefault();mh=false;clearTimeout(mt);mt=setTimeout(()=>{mh=true;const k=x.dataset.m;SOLO=SOLO===k?null:k;applyMute();paint();buzz(15);say(SOLO?'Solo: '+x.querySelector('b').textContent+'. Hold again to stop.':'Solo off.')},420)});
   $('#mgrid').addEventListener('pointerup',e=>{clearTimeout(mt);const x=e.target.closest('button');if(!x||mh)return;const k=x.dataset.m;if(SOLO){SOLO=null}else MUTE[k]=MUTE[k]?0:1;applyMute();paint()});
