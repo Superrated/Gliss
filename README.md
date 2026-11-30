@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.926** — 4 new vibes (Trance lift, Liquid rain, Midnight jazz, Dark techno); 4 new bass presets (Slow Reese, Funk pluck, Tempo wobble, Warm hum) and a bass Off option; lead and bass Rec stop by themselves after a set length (1, 2, 4, 8 bars or Free; hold Rec to choose) and the button shows the bar count and when it is closing.
 - **0.925** — LFO speed and depth sliders for the bass (Play › bass Sound ▾; each bass sound sets its own starting values) and for the lead filter (Play › lead Sound ▾ › Sound).
 - **0.924** — Energy is now an intensity slider (Hushed → Mellow → Normal → Driving → Peak: brightness, drive, hat density, kick duck; never switches parts). Vibrato and tremolo from the picture carry on through chord changes.
 - **0.923** — Before chord shown as six picture cards on the Glide tab. Beat and Bassline buttons removed: the Mute buttons Drums and Bass switch them (and start them when off). Wash takes the free spot among the big moves.
