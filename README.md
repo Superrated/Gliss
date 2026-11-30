@@ -33,7 +33,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 **Play**
 - A **lead strip** and a **bass strip**: slide to play notes that always fit; higher on the strip is brighter. Notes play instantly (or snap to the beat).
 - Under each strip: follow the chords or stay in key, **Hits** (hold a note and it repeats in rhythm), Scoop, a second Voice, Strum, Dive.
-- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 12 bass presets, and full sound panels (18 lead sounds, glide on/off, range, sustain and more).
+- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 16 bass presets, and full sound panels (18 lead sounds, glide on/off, range, sustain and more).
 - A live picture of what you play.
 
 **Glide** — the chord change as a picture: drag the start, pick how lines arrive and move, timing, chord starts, note runs, gravity and **Push** (chords land an 8th note early).
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.937** — Four new bass presets (**808 slide**, **Donk**, **Rubber**, **Fuzz sub**) and four arp sounds (**Supersaw pluck**, **Kalimba**, **Glass pluck**, **Vocal blip**). Four new sound presets built on the new colours: **Phonk**, **Hyper pop**, **Afro dusk**, **West coast**. Vibes use them: Night drive has the sliding 808, Neo-soul the whine lead, Lo-fi the kalimba, Trance lift the supersaw pluck, Synthwave and Liquid rain the glass pluck. A **long tour** (36 steps, under Help) next to the short one. Volume check: chord sounds, leads and arps evened out. Fix: filter-style stabs (Pump, Wobble, Gate…) now show in the picture.
 - **0.936** — Four new lead sounds: **Cowbell** (tuned, short), **Hyper** (buzzy with a pitch zap), **Whine** (a pure tone that slides slowly) and **Soft pluck** (round, made for long echoes; Deep dub now uses it).
 - **0.935** — Two new drum kits, **Punchy** (heavier kick with a beater click, fat snare) and **Breaks** (boxy kick, cracking snare with room). Two new chord sounds, **FM piano** (80s electric-piano ring) and **Choir aah**, with presets FM keys and Choir. Vibes updated: Neo-soul plays FM keys with Push, Floating has the choir, Festival and Trance lift use Punchy, Lo-fi and Liquid rain use Breaks, Midnight jazz has Turn, Synthwave walks the bass with G/B. Every vibe now starts clean (no leftover swipes, Push or Pedal). Loops also record **Energy** and **Mutes**. Steadier timing: when the phone is briefly busy, Gliss waits a moment instead of firing missed notes at once (no more glitch and tempo jump); if it keeps happening, Eco mode switches itself on.
 - **0.934** — Left and right swipes on a pad work like up and down (they no longer need to end on the same pad), with small ◀ ▶ arrows that light up while you swipe.
