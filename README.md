@@ -102,6 +102,12 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.914–0.915
+- Full guide under Help: 11 chapters with recipes
+- Arp: new shapes (Up-down inclusive, Converge, Thumb, Pattern, Walk, Random), gate length and chance
+- Arp 2: a second arpeggio with its own shape, speed, place and sound (More › Arp 2, settings on Sound › Arp 2)
+- Beat: all 16 steps on one screen
+
 ## What's new in 0.912–0.913
 - Spark is now a shimmering air layer over the chords (octave up, fifth on top) that glides along with them
 - Fix: a playing chord loop survives Stop and Play, like the lead and bass loops
