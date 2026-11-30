@@ -27,7 +27,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 - More: Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
 - Under the pads: Lift (key change), chord length, stab style and **↶ Undo**.
 - Next to the pads: **Filter** pad, **Mute** (tap to switch a part on or off, including the beat and bassline; hold to solo) and **Energy** (one intensity slider from Hushed to Peak).
-- **Scenes A–D** save the whole jam; switch on the bar, or tap SCENES for **Morph**.
+- **Scenes A–D:** ＋ Save then a slot stores the whole jam; tap a scene to switch on the bar (with a 3-2-1 countdown); hold it to name, morph, copy or clear it.
 - **Loops:** record 2–16 bars with a count-in; overdub, loop B, chain, edit, save as MIDI.
 
 **Play**
@@ -42,7 +42,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 
 **Beat** — 6 drum kits, fills, a 16-step grid with kick, snare, hats, open hat, clap, perc and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
 
-**Keep your music** — four save slots, WAV recording, a MIDI file of every part, a song file, undo. Settings and scenes survive a reload.
+**Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords, lead, loops, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
 
 **Phone-friendly** — no scrolling pages, swipe between tabs, a tablet layout (Jam next to the other page), a true-black screen option, low latency, idle voices sleep to save battery, and an Eco mode for weaker phones.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.927** — Scenes: ＋ Save then a slot (no accidental saves), a 3-2-1 countdown, hold a scene for its menu (name, morph, copy, clear). MIDI export adds Arp 1, Arp 2, the preset bassline, drum accents and your own pad chords. Sharper vibes: Festival (replaces Anthem), Sunday bossa (replaces Lounge keys), a livelier Lo-fi and a Deep dub that carries on phone speakers. Guide, help and tour updated.
 - **0.926** — 4 new vibes (Trance lift, Liquid rain, Midnight jazz, Dark techno); 4 new bass presets (Slow Reese, Funk pluck, Tempo wobble, Warm hum) and a bass Off option; lead and bass Rec stop by themselves after a set length (1, 2, 4, 8 bars or Free; hold Rec to choose) and the button shows the bar count and when it is closing.
 - **0.925** — LFO speed and depth sliders for the bass (Play › bass Sound ▾; each bass sound sets its own starting values) and for the lead filter (Play › lead Sound ▾ › Sound).
 - **0.924** — Energy is now an intensity slider (Hushed → Mellow → Normal → Driving → Peak: brightness, drive, hat density, kick duck; never switches parts). Vibrato and tremolo from the picture carry on through chord changes.
