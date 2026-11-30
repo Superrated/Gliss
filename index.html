@@ -460,12 +460,13 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 #scsave{white-space:nowrap;font-size:10px!important}
 .scnrow{height:38px!important}
 #lsndb{display:none!important}#pg-shape #fadersS{flex:1 1 auto!important;align-content:space-evenly!important;row-gap:6px!important;min-height:0}#pg-shape #fadersS .fd label,#pg-shape #fadersS .fd output{font-size:11px}#pg-shape #fadersS input[type=range]{height:44px}#pg-shape #fadersS input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px}#pg-shape #fadersS input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-8px}#pg-shape #fadersS input[type=range]::-moz-range-thumb{width:30px;height:30px}#pg-shape #fadersS input[type=range]::-moz-range-track,#pg-shape #fadersS input[type=range]::-moz-range-progress{height:14px}
+.pad.brw span::after{content:' ♭';color:var(--l3);font-weight:800}.pad.pvl{box-shadow:inset 4px 0 0 var(--l3)}.pad.pvr{box-shadow:inset -4px 0 0 var(--l3)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.932</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.933</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -551,7 +552,7 @@ const FILLS=[['Pop lift',[[0,'add9'],[7,'add9'],[9,'m9'],[5,'maj9'],[2,'m11'],[7
   for(let k=0;k<4;k++){const c=my&&my[k]&&my[k].length===6&&my[k].every(x=>Q[x[1]])?my[k]:FILLS[k][1].map(x=>x.slice());SETS.push({n:'My set '+(k+1),c,my:true})}}
 SETS.push({n:'Deep',c:[[0,'m11'],[0,'m9'],[8,'lyd'],[10,'sus'],[5,'m9'],[3,'maj9']]});
 const saveMySets=()=>{try{localStorage.setItem('gliss-sets',JSON.stringify(SETS.slice(MYSET0).map(x=>x.c)))}catch(e){}};
-const MAINP=['build','echo','frz','bloomb','borrow','arp','wash','stab','turn'];
+const MAINP=['build','echo','frz','bloomb','pedal','arp','wash','stab','turn'];
 const PUNCH=[['arp','ARP','--l3',0],['bass','BASSLINE','--l3',0],['beat','BEAT','--l3',0],['echo','ECHO','--lead',0],['wash','WASH','--lead',0],
   ['frz','FREEZE','--l4',1],['oct','OCTAVE UP','--l4',1],['smear','SMEAR','--l4',1],['build','BUILD','--l4',1],['stab','STAB','--l4',1],['soft','SOFTER','--l4',1],['nochd','NO CHORDS','--l4',1],['spark','SPARK','--l3',0],['arp2','ARP 2','--l3',0],
   ['low','LOW ONLY','--l2',2],['vswell','SWELL','--l2',2],['vpulse','PULSE TOP','--l2',2],['stag','ONE BY ONE','--l2',2],['shim','SHIMMER','--l2',2],['pedal','PEDAL','--l2',2],['borrow','BORROW','--l4',1],['turn','TURNAROUND','--l2',2],['bloomb','BREATHE','--lead',2]];
@@ -702,13 +703,17 @@ const DARK={six9:'m6',sus2:'min',hdim:'m6',quart:'m11',aug:'maj9',maj9:'m9',lyd:
 function flavShift(nx,pi){const f=effF(pi);if(!f)return nx;const o=[0,1,2,3].sort((a,b)=>nx[a]-nx[b]),r=nx.slice();
   [o[3],o[2]].forEach(i=>{const m=r[i]+12*f;if(m<=96&&m>=46)r[i]=m});return r}
 let TA=[7,'d13'];
-function chordAt(i){if(i===6)return TA;const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=effF(i)||(loop&&loopSt==='play'&&P.lvar!==false&&lpPass%4===2&&loop.ev.length>1&&i===loop.ev.slice().sort((a,b)=>a.o-b.o)[1].pad?1:0);const r=f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c;return i!==6&&on('borrow')?borrowOf(r):r}
+function chordAt(i){if(i===6)return TA;const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=effF(i)||(loop&&loopSt==='play'&&P.lvar!==false&&lpPass%4===2&&loop.ev.length>1&&i===loop.ev.slice().sort((a,b)=>a.o-b.o)[1].pad?1:0);let r=f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c;if(i!==6){const x=pdx(i);if(on('borrow')&&!(x&&x.b))r=borrowOf(r);r=padX(i,r)}return r}
 function isMinQ(q){return ['m9','m11','min','mM','m7','m6','hdim'].includes(q)}
 /* borrow: the chord's darker twin from the minor key (iv, bVI, bVII, bIII…); minor chords borrow the major colour instead */
 function borrowOf(c){const r=c[0],q=c[1],dom=['d13','sus','alt','b9'].includes(q);
   if(isMinQ(q)){if(r===9)return[8,'maj9'];if(r===4)return[3,'maj9'];if(r===2&&q!=='hdim')return[2,'hdim'];return[r,'six9']}
   if(dom)return r===7?[10,'add9']:[r,'b9'];if(r===0)return[0,'m9'];if(r===5)return[5,'m6'];if(r===7)return[10,'add9'];return[r,'m9']}
-const chordName=i=>{const c=chordAt(i);return NOTE[(P.key+c[0])%12]+Q[c[1]][0]};
+const chordName=i=>{const c=chordAt(i);return NOTE[(P.key+c[0])%12]+Q[c[1]][0]+(c[2]?'/'+NOTE[(P.key+c[0]+c[2])%12]:'')};
+function pdx(i){return i>5||!P.padx||!P.padx[P.set]?null:P.padx[P.set][i]||null}
+/* the bass note under a chord: its 3rd or its 5th instead of the root (a slash chord like C/E) */
+function slashIv(q,sl){const iv=Q[q][1].map(x=>x%12);if(sl===1){const t=iv.find(x=>x===3||x===4);return t!=null?t:iv.includes(5)?5:2}if(sl===2){return iv.includes(7)?7:iv.find(x=>x===6||x===8)??7}return 0}
+function padX(i,c){const x=pdx(i);if(!x)return c;let r=x.b?borrowOf(c):c;if(x.s){const v=slashIv(r[1],x.s);if(v)r=[r[0],r[1],v]}return r}
 const glideSec=()=>.02+P.glide*P.glide*1.6;
 const PERMS=[];(function p(a,r){if(!r.length)PERMS.push(a);r.forEach((x,i)=>p(a.concat(x),r.filter((_,j)=>j!==i)))})([],[0,1,2,3]);
 
@@ -720,6 +725,7 @@ function voicing(ch){
 }
 /* the two low lines: root and a fifth (or octave) above it, kept close to where they were */
 function lowNotes(ch,prevRoot){
+  if(ch[2]){const bn=(P.key+ch[0]+ch[2])%12;let a=36+bn;if(prevRoot&&a-12>=31&&Math.abs(a-12-prevRoot)<Math.abs(a-prevRoot))a-=12;return [a+((12-ch[2])%12||12),a]}
   const root=(P.key+ch[0])%12;let a=36+root;if(prevRoot&&a-12>=31&&Math.abs(a-12-prevRoot)<Math.abs(a-prevRoot))a-=12;
   return [a+(ch[1]==='alt'?12:7),a];
 }
@@ -1154,7 +1160,7 @@ function setChord(pi){
   let b;if(P.lcol==='chord'){b=48+root;if(b<50)b+=12}else{b=55+root;if(b>61)b-=12}pool=[];
   for(let o=0;o<P.aoct;o++)tones.forEach(x=>pool.push(b+x+12*o));pool.push(b+12*P.aoct);
   poolRoot=b%12;poolTri=Q[ch[1]][1].filter(x=>x>=3&&x<=8).map(x=>(poolRoot+x)%12);
-  bassM=31+((root-7+12)%12);const iv=Q[ch[1]][1];
+  bassM=31+((root+(ch[2]||0)-7+12)%12);const iv=Q[ch[1]][1];
   if(on('pedal')&&pedalPc!=null){bassM=31+((pedalPc-7+12)%12)}
   bass3=iv.find(x=>x%12===3||x%12===4);if(bass3===undefined)bass3=5;bass3%=12;bass7=iv.find(x=>x%12===10||x%12===11);if(bass7===undefined)bass7=9;bass7%=12;if(on('pedal')&&pedalPc!=null){bass3=0;bass7=0}
   const lo=(P.creg==='high'&&!leadBusy())?69:52,hi=(P.creg==='high'&&!leadBusy())?91:72;cPool=[];
@@ -1772,7 +1778,7 @@ function encodeWav(r,sr){
 function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&loop.ev&&loop.ev.length?loop:{len:Math.max(hl(hook),hl(hookB),64),ev:[{o:0,pad:cur}],im:[]};if(!loop&&!hl(hook)&&!hl(hookB)&&!on('beat'))return null;
   const T=24,ev=lp.ev.map(e=>P.push==='on'&&e.o%16===0?Object.assign({},e,{o:(e.o-2+lp.len)%lp.len}):e).sort((a,b)=>a.o-b.o),segs=[];
   if(ev[0].o>0)segs.push({o:0,pad:ev[ev.length-1].pad,f:ev[ev.length-1].f});ev.forEach(e=>segs.push(e));
-  const chOf=(i,f0)=>{const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=f0!=null?f0:flav(i);return f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c};
+  const chOf=(i,f0)=>{const c=(P.padE&&P.padE[P.set]&&P.padE[P.set][i])||SETS[P.set].c[i],f=f0!=null?f0:flav(i);return padX(i,f>0?[c[0],BRIGHT[c[1]]]:f<0?[c[0],DARK[c[1]]]:c)};
   const wf=wideFlip,tr=[[],[],[],[],[],[],[]],add=(k,tk,on,n,v)=>tr[k].push([tk,on,n,v]);let prev=null,pr=0;
   segs.forEach((sg,j)=>{const end=(j+1<segs.length?segs[j+1].o:lp.len)*T,st=sg.o*T,ch=chOf(sg.pad,sg.f);if(end<=st)return;
     let up,c0;try{c0=leadVoices(prev,ch)}catch(e){c0=voicing(ch)}prev=c0;up=flavShift(openV(c0),sg.pad);const lo=lowNotes(ch,pr);pr=lo[1];
@@ -1795,7 +1801,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   /* the bassline when it plays a preset pattern (not your own bass row) */
   if(on('bass')&&P.bpat!=='grid'){const PT={hold:[0],pulse:[0,2,4,6,8,10,12,14],off:[2,6,10,14],gate:[...Array(16).keys()],gal:[0,2,3,4,6,7,8,10,11,12,14,15]}[P.bpat]||[0];
     for(let o=0;o<lp.len;o++){const b=o%16;let isNew=segs.some(x=>x.o===o);if(!PT.includes(b)&&!(P.bpat==='hold'&&isNew))continue;
-      const ch=chordAtStep(o),m=36+((P.key+ch[0])%12);let n=1;while(n<16&&o+n<lp.len&&!PT.includes((o+n)%16)&&!segs.some(x=>x.o===o+n))n++;
+      const ch=chordAtStep(o),m=36+((P.key+ch[0]+(ch[2]||0))%12);let n=1;while(n<16&&o+n<lp.len&&!PT.includes((o+n)%16)&&!segs.some(x=>x.o===o+n))n++;
       const len=P.bpat==='hold'?n:Math.min(n,P.bpat==='gate'?1:2);tr[5].push([o*T,1,m,100]);tr[5].push([(o+len)*T-2,0,m,0])}}
   /* Arp 1 and Arp 2, with their shape, speed and range, restarting on each chord like they do live */
   const tr8=[],tr9=[];
@@ -1853,7 +1859,7 @@ function suggest(){if(cur>5)return [];const c=SETS[P.set].c,r0=c[cur][0],sc=[];
   sc.sort((a,b)=>b[0]-a[0]);return [sc[0][1],sc[1][1]]}
 let lastGlow='',lastBGlow='',echoT=0;
 function paint(){const sgs=playing?suggest():[];
-  document.querySelectorAll('.pad').forEach((p,i)=>{p.classList.toggle('cur',i===cur);p.classList.toggle('queued',i===queued);p.classList.toggle('queued2',i===queue2);p.classList.toggle('sug',sgs.includes(i));p.querySelector('b').textContent=chordName(i);p.classList.toggle('fup',flav(i)>0);p.classList.toggle('fdn',flav(i)<0)});
+  document.querySelectorAll('.pad').forEach((p,i)=>{p.classList.toggle('cur',i===cur);p.classList.toggle('queued',i===queued);p.classList.toggle('queued2',i===queue2);p.classList.toggle('sug',sgs.includes(i));p.querySelector('b').textContent=chordName(i);{const x=pdx(i);p.classList.toggle('brw',!!(x&&x.b))}p.classList.toggle('fup',flav(i)>0);p.classList.toggle('fdn',flav(i)<0)});
   $('#now').textContent=chordName(cur);$('#next').textContent=queued>=0?'next: '+chordName(queued):'';
   $('#setbtn').textContent=SETS[P.set].n+' ▾';{const nar=innerWidth<440;$('#lbars').textContent=loop&&loopSt!=='off'?(odub?'● '+(nar?'Dub':'Overdub'):(nar?'Dub':'Overdub')):P.lbars+' bars'}$('#lbars').classList.toggle('on',!!(loop&&odub));$('#loop').textContent=loopSt==='off'?'Loop':loopSt==='play'?(odub?'● ':'')+(chain?chain:'Loop '+'AB'[lslot])+(pendSlot>=0?' → '+'AB'[pendSlot]:'')+' ▾':(clearArm?'Sure?':'Cancel');$('#loop').classList.toggle('odub',!!(odub&&loopSt==='play'));$('#loop').classList.toggle('arm',!!clearArm);{const lab=$('#lab');lab.hidden=true;lab.innerHTML=chain?chain.split('').map((n,i)=>`<span class="${i===ci?'cur':''} ${pendSlot>=0&&i===(ci+1)%chain.length?'pend':''}">${n}</span>`).join(''):['A','B'].map((n,i)=>`<span class="${i===lslot?'cur':''} ${i===pendSlot?'pend':''}">${n}</span>`).join('')}$('#undo').hidden=true;$('#lbars').hidden=!!(loop&&loopSt!=='off');$('#loop').classList.toggle('on',loopSt!=='off');
   {const l=leadLad(),root=poolRoot,tri=poolTri,
@@ -1931,13 +1937,20 @@ function build(){
       g.dx=dx;g.dy=dy;
       if(Math.hypot(dx,dy)>12)clearTimeout(p._h);
       /* live hint while swiping: the arrow you are heading for lights up */
-      const vert=Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)*1.3&&g.mode==='tap';p.classList.toggle('pvup',vert&&dy<0);p.classList.toggle('pvdn',vert&&dy>0);
+      const vert=Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)*1.3&&g.mode==='tap';p.classList.toggle('pvup',vert&&dy<0);p.classList.toggle('pvdn',vert&&dy>0);const hor=Math.abs(dx)>26&&Math.abs(dx)>Math.abs(dy)*1.3&&g.mode==='tap'&&padUnder(e)===g.i;p.classList.toggle('pvl',hor&&dx<0);p.classList.toggle('pvr',hor&&dx>0);
       });
     const up=e=>{clearTimeout(p._h);if(!g)return;let m=g.mode;
       /* a swipe is decided when the finger lifts: mostly up or down, and still on the same pad */
-      p.classList.remove('pvup','pvdn');
+      p.classList.remove('pvup','pvdn','pvl','pvr');
       /* a swipe: mostly up or down. It sets the brighter or darker chord and plays it */
       const pu=padUnder(e);
+      /* sideways on the same pad: left = borrowed chord on/off, right = bass note root → 3rd → 5th */
+      if(m==='tap'&&Math.abs(g.dx||0)>26&&Math.abs(g.dx)>Math.abs(g.dy||0)*1.3&&pu===g.i){
+        snapAll('pad '+(g.i+1),true);P.padx=P.padx||{};const a=P.padx[P.set]||(P.padx[P.set]=[null,null,null,null,null,null]),x=a[g.i]||(a[g.i]={b:0,s:0});
+        if(g.dx<0){x.b=x.b?0:1;say((x.b?'Borrowed: ':'Back to normal: ')+chordName(g.i))}else{x.s=(x.s+1)%3;say(['Bass on the root: ','Bass on the 3rd: ','Bass on the 5th: '][x.s]+chordName(g.i))}
+        if(!x.b&&!x.s)a[g.i]=null;save();buzz(12);
+        if(g.i===cur&&playing){queued=-1;qAt=-1;preStarted=false;commit(ctx.currentTime+.02,cur,0)}
+        paint();g=null;return}
       if(m==='tap'&&Math.abs(g.dy||0)>26&&Math.abs(g.dy)>Math.abs(g.dx||0)*1.3){
         const a=FLV[P.set]||(FLV[P.set]=[0,0,0,0,0,0]);a[g.i]=Math.max(-1,Math.min(1,a[g.i]+(g.dy<0?1:-1)));
         if(g.i===cur&&playing){queued=-1;qAt=-1;preStarted=false;commit(ctx.currentTime+.02,cur,0)}
@@ -1976,7 +1989,7 @@ function build(){
   const prow=(lab,gi)=>`<div class="mgrp"><div class="mgl" style="color:var(${['--l3','--l4','--l2'][gi]})">${lab}</div><div class="mgg">`+PUNCH.filter(x=>x[3]===gi&&!MAINP.includes(x[0])&&!['arp2','beat','bass'].includes(x[0])).map(([k,n,c])=>`<button class="pb" data-k="${k}" style="--c:var(${c})">${n}</button>`).join('')+'</div></div>';
   /* the Jam page shows the eight moves you use most; the rest live under More */
   const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`,
-    ICON={borrow:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',turn:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',build:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',echo:'<path d="M5 9v6M10 6v12M15 8v8M20 10v4"/>',frz:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+    ICON={pedal:'<path d="M4 18h16M7 18V9M12 18V6M17 18v-5"/>',borrow:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',turn:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',build:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',echo:'<path d="M5 9v6M10 6v12M15 8v8M20 10v4"/>',frz:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
       bloomb:'<path d="M12 3v7M12 14v7M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>',arp:'<path d="M4 18h4v-4h4v-4h4V6h4"/>',beat:'<circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>',
       stab:'<path d="M4 12h3M10.5 12h3M17 12h3" stroke-width="4"/>',wash:'<path d="M3 15c3-4 6 4 9 0s6 4 9 0M3 9c3-4 6 4 9 0s6 4 9 0"/>',more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>'};
   $('#punchJ').innerHTML='<div class="pgrid">'+MAINP.map(k=>{const x=PUNCH.find(q=>q[0]===k);return `<button class="pb big" data-k="${k}" style="--c:var(${x[2]})">${IC(ICON[k])}<b>${{turn:'TURN',borrow:'BORROW'}[k]||x[1]}</b></button>`}).join('')+
@@ -2368,11 +2381,11 @@ build();draw();
 if('serviceWorker' in navigator&&/github\.io$|localhost/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- first-time tour: a few short cards that point at the parts of the screen ---------- */
 const TOUR=[
-  ['Welcome to Gliss','Tap a chord pad to start; tap another and all the notes glide to it. Swipe a pad up or down for a brighter or darker version.','#pads','jam'],
+  ['Welcome to Gliss','Tap a chord pad to start; tap another and all the notes glide to it. Swipe a pad up or down for a brighter or darker version, left for its borrowed (darker, minor) chord, right to move the bass note.','#pads','jam'],
   ['The picture','Shows every note you hear. Touch it while playing: left-right adds vibrato, up-down tremolo.','.scoperow','jam'],
   ['Scenes','＋ Save then a slot stores the whole jam. Tap a saved scene and it takes over at the next bar (watch the 3-2-1). Hold one to name, morph, copy or clear it.','.scnrow','jam'],
   ['Under the pads','Lift moves the key up (hold: down), 1 bar sets how long each chord lasts, Stab picks the stab style, ↶ Undo takes back your last bigger change.','.jrow','jam'],
-  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Arp: left half Arp 1, right half Arp 2; hold it to melt the chord into the arp. Beat and bassline: tap Drums or Bass in MUTE. Borrow darkens the chords while held; Turn adds a passing chord before each change. More has the other moves.','#punchJ','jam'],
+  ['Moves','Tap to lock a move on, hold to use it only while held. Build: hold, let go to drop. Arp: left half Arp 1, right half Arp 2; hold it to melt the chord into the arp. Beat and bassline: tap Drums or Bass in MUTE. Pedal holds the bass note, Turn adds a passing chord before each change. More has the other moves.','#punchJ','jam'],
   ['Filter and mutes','Drag the pad for darker or brighter. MUTE: tap to mute a part, hold to solo it. ENERGY: one slider for intensity, from Hushed to Peak.','.xyrow','jam'],
   ['Loop your chords','Loop records your chords and moves from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec loops what you play, and A next to it switches to a second loop. The bass has ready-made presets.','#pg-play','play'],
@@ -2590,7 +2603,7 @@ window.addEventListener('pageshow',()=>{if(ctx&&awayPaused&&!document.hidden){ct
 const GUIDE=[
  ['Your first jam',[
   ['Start','<p>Press <b>▶</b> or pick one of twelve vibes under <b>Help › Start a jam</b>. A vibe sets chords, sound, beat, bass, arps, reverb and texture in one tap.</p><p>Then tap any of the six <b>chord pads</b>. Every note glides to the new chord on the next bar.</p>'],
-  ['Playing chords','<ul><li><b>Tap</b> a pad: it waits and lands on the next bar (a tap just after the bar still counts).</li><li><b>Two pads</b> quickly: two chords in one bar, the second marked ½.</li><li><b>Swipe up</b> on a pad for a brighter version, <b>down</b> for a darker one.</li><li><b>Long-press</b> a pad to pick its root and chord type yourself.</li></ul>'],
+  ['Playing chords','<ul><li><b>Tap</b> a pad: it waits and lands on the next bar (a tap just after the bar still counts).</li><li><b>Two pads</b> quickly: two chords in one bar, the second marked ½.</li><li><b>Swipe up</b> on a pad for a brighter version, <b>down</b> for a darker one.</li><li><b>Swipe left</b>: its borrowed chord from the minor key (♭ on the pad). <b>Right</b>: the bass moves to the 3rd, then the 5th (C/E).</li><li><b>Long-press</b> a pad to pick its root and chord type yourself.</li></ul>'],
   ['Stop and start','<ul><li><b>▶ / ■</b> starts and fades out.</li><li><b>Hold</b> it to switch every locked move off at once.</li><li>Your loops survive Stop and Play.</li></ul>'],
   ['Button language','<ul><li><b>Tap</b> a move: locks on or off.</li><li><b>Hold</b> a move: on only while you hold.</li><li>Filled = on, outlined = the loop plays it, white ring = you are holding it.</li><li>A small dot = holding does something extra.</li><li>Blue = the option that is chosen. Orange = on.</li><li><b>Swipe left or right</b> to change tab (not on pads, strips or sliders).</li></ul>']]],
  ['The picture and scenes',[
@@ -2598,10 +2611,10 @@ const GUIDE=[
   ['Scenes A B C D','<ul><li><b>＋ Save</b>, then tap A, B, C or D: stores the whole jam there (moves, loops, sound, mutes).</li><li><b>Tap a saved scene</b>: it takes over at the next bar; a 3-2-1 badge counts the beats.</li><li><b>Hold a scene</b> for its menu: save over it, give it a name (Intro, Verse, Chorus, Break, Drop, Outro), jump or <b>morph</b> into it over a bar, copy it to another slot, or clear it.</li><li>Tapping an empty slot never saves by accident.</li></ul><p>Use them as verse, chorus, break and drop.</p>']]],
  ['Moves',[
   ['The big ten','<ul><li><b>Build</b>: hold to build tension, let go and it drops on the next bar. Keep holding and tap a pad with another finger to choose the drop chord (or tap it right after you let go).</li><li><b>Echo</b>: while held, the chords go into a long echo that rings on.</li><li><b>Freeze</b>: the current chord keeps ringing as a drone under new chords.</li><li><b>Breathe</b>: long notes fan out onto the chord, next push they pull together.</li></ul>'],
-  ['The big ten (2)','<ul><li><b>Borrow</b>: hold for darker chords from the minor key. <b>Turn</b>: a passing chord one beat before each change.</li><li><b>Arp</b>: the chord notes one by one. Tap the <b>left half</b> for Arp 1, the <b>right half</b> for Arp 2; both can play. Hold it for <b>Dissolve</b>: the chord melts into the arp.</li><li><b>Wash</b>: while held, the chords go into a big reverb that rings on.</li><li><b>Stab</b>: chops the chords in rhythm. The style is the Stab button under the pads.</li><li><b>More</b>: all other moves. A number shows how many are on.</li></ul>'],
-  ['More moves','<ul><li><b>Beat and bassline</b>: switch them with the <b>Mute</b> buttons next to the filter pad (Drums, Bass). Tap to switch on or off; the beat style, kit and fills are on the Beat tab.</li><li><b>Spark</b>: a shimmering air layer high above.</li><li><b>Octave up</b>, <b>Smear</b> (long slow glides), <b>Softer</b>, <b>No chords</b>.</li></ul>'],
+  ['The big ten (2)','<ul><li><b>Pedal</b>: the bass holds its note while the chords move. <b>Turn</b>: a passing chord one beat before each change.</li><li><b>Arp</b>: the chord notes one by one. Tap the <b>left half</b> for Arp 1, the <b>right half</b> for Arp 2; both can play. Hold it for <b>Dissolve</b>: the chord melts into the arp.</li><li><b>Wash</b>: while held, the chords go into a big reverb that rings on.</li><li><b>Stab</b>: chops the chords in rhythm. The style is the Stab button under the pads.</li><li><b>More</b>: all other moves. A number shows how many are on.</li></ul>'],
+  ['More moves','<ul><li><b>Beat and bassline</b>: switch them with the <b>Mute</b> buttons next to the filter pad (Drums, Bass). Tap to switch on or off; the beat style, kit and fills are on the Beat tab.</li><li><b>Spark</b>: a shimmering air layer high above.</li><li><b>Borrow</b> (hold): every chord borrowed at once.</li><li><b>Octave up</b>, <b>Smear</b> (long slow glides), <b>Softer</b>, <b>No chords</b>.</li></ul>'],
   ['Song row','<p>The last row in More, for shaping a song:</p><ul><li><b>Riser</b>: a rising sweep into the next bar.</li><li><b>Sweep</b>: the filter closes and snaps open on the next bar.</li><li><b>Stop</b>: everything cuts out for the last beat, then lands on the bar.</li><li><b>Vary</b>: changes one thing (arp shape, stab style, beat part B, glide shape). Undo brings it back.</li><li><b>End</b>: a final hit on the next 4-bar line, then everything rings out and stops.</li></ul>'],
-  ['Vary moves','<ul><li><b>Low only</b>: just the low notes.</li><li><b>Swell</b>: two notes swell up and down.</li><li><b>Pulse top</b>: the top notes pulse in rhythm.</li><li><b>One by one</b>: notes come in after each change.</li><li><b>Shimmer</b>: an octave above the top notes.</li><li><b>Pedal</b>: the bass holds while chords move.</li></ul>']]],
+  ['Vary moves','<ul><li><b>Low only</b>: just the low notes.</li><li><b>Swell</b>: two notes swell up and down.</li><li><b>Pulse top</b>: the top notes pulse in rhythm.</li><li><b>One by one</b>: notes come in after each change.</li><li><b>Shimmer</b>: an octave above the top notes.</li></ul>']]],
  ['Under the pads',[
   ['The small row','<ul><li><b>Lift</b>: the key goes up a step at the next bar. Hold: down.</li><li><b>1 bar / 2 bars</b>: how long each chord lasts.</li><li><b>Stab …</b>: the stab style: plucks, filter pump, gate, sweep, wobble, breath, dub, line arp and more.</li><li><b>↶ Undo</b>: takes back the last bigger change. Tap again to go further back.</li></ul>'],
   ['Filter and mutes','<ul><li><b>Filter pad</b>: left-right darker or brighter, up-down resonance.</li><li>Switch to <b>MUTE</b>: five big buttons (Chords, Lead, Arp, Bass, Drums). Tap to switch a part off or on (Drums and Bass also start the beat and bassline), hold to solo it.</li><li>Switch to <b>ENERGY</b>: one slider for intensity, from Hushed (dark, soft, thin drums) through Normal to Peak (bright, driven, rolling hats, harder kick duck). It never switches parts on or off; pushing up a stage with the beat on adds a drum fill.</li></ul>']]],
@@ -2660,7 +2673,7 @@ function padEdit(i){const own=P.padE&&P.padE[P.set]&&P.padE[P.set][i],c=chordAt(
   $('#peR').onclick=e=>{const b=e.target.closest('button');if(!b)return;setC(((+b.dataset.v-P.key)%12+12)%12,c[1])};
   $('#peQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;setC(c[0],b.dataset.v)};
   $('#pePlay').onclick=()=>tapPad(i);
-  $('#peReset').onclick=()=>{snapAll('pad '+(i+1));P.padE[P.set][i]=null;save();if(playing&&cur===i){queued=-1;qAt=-1;preStarted=false;commit(ctx.currentTime+.02,cur,0)}paint();padEdit(i)};
+  $('#peReset').onclick=()=>{snapAll('pad '+(i+1));P.padE[P.set][i]=null;if(P.padx&&P.padx[P.set])P.padx[P.set][i]=null;save();if(playing&&cur===i){queued=-1;qAt=-1;preStarted=false;commit(ctx.currentTime+.02,cur,0)}paint();padEdit(i)};
   $('#pclose').onclick=()=>$('#pick').classList.remove('open')}
 
 /* ---------- song tools ---------- */
