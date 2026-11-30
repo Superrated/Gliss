@@ -474,7 +474,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.950</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.951</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -2675,7 +2675,7 @@ const VIBE_BASE={drift:.3,quant:'bar',glide:.5,stag:.3,rvb:'hall',dlyt:'ping',te
   bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55,bdive:'off',bpat:'hold',grav:'on',lin:'off',fill:'off',bvar:'0',blite:false,lqz:'16',bqz:'16',pump:.35,lcol:'dreamy'};
 const VIBES=[
   ['Night drive','Dark chords, a sliding 808 bass, echoing lead, late vibrato',{set:2,key:9,bpm:100,kit:'808',swing:.08},'juno',true,['bass'],
-    {a2snd:'pluck',a2pat:'thumb',a2rate:'8',a2oct:'low',agate:'short',achance:'85',bpre:'s808',asnd:'wobble',apat:'up:5',arate:'16',aoct:2,aacc:'acc',lead:'square',lenv:'own',scoop:'lead',ldt:'8d',ldly:.4,ltone:.7,vib:.18,vdel:.45,bsnd:'pluck',bpat:'grid',bcut:.3,bres:.5,bsc:.6,arr:'curve',pre:4,fill:'8',bvar:'4',
+    {a2snd:'pluck',a2pat:'thumb',a2rate:'8',a2oct:'low',agate:'short',achance:'85',bpre:'s808',asnd:'wobble',apat:'up:5',arate:'16',aoct:2,aacc:'acc',lead:'fatmono',lenv:'own',scoop:'lead',ldt:'8d',ldly:.4,ltone:.7,vib:.18,vdel:.45,bsnd:'pluck',bpat:'grid',bcut:.3,bres:.5,bsc:.6,arr:'curve',pre:4,fill:'8',bvar:'4',
      grid:GD({k:[0,8],s:[4,12],h:OFF,p:[7,11],o:[14],b:{0:1,2:3,4:1,6:3,8:1,10:3,12:1,14:3}}),gridB:GD({k:[0,8,10],s:[4,12],h:OFF,p:[7,11,13],o:[6,14],b:{0:1,2:3,4:1,6:3,8:1,10:3,12:2,14:3}})}],
   ['Lo-fi','Dusty tape and vinyl, lazy swing, a wandering marimba, a lead that sways',{set:7,key:5,bpm:82,kit:'breaks',swing:.35},'lofi',true,['bass'],
     {a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'65',bpre:'hum',asnd:'kalimba',lead:'flute',apat:'thumb',arate:'8',aoct:1,aacc:'off',lenv:'swell',scoop:'lead',ltone:.5,llfs:.22,llfd:.3,vib:.2,vdel:.5,trem:.25,tremr:'8t',lqz:'sw',bqz:'sw',bsnd:'sub',bpat:'grid',bsub:.85,bglide:.35,bsc:.4,srhy:'fbreath',lin:'swell',arr:'late',bvar:'4',rvb:'room',dlyt:'tape',tex:'vinyl',texv:.45,
@@ -2714,7 +2714,7 @@ const VIBES=[
     {a2snd:'vblip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'fuzz',bpat:'grid',asnd:'vblip',apat:'up:3',arate:'16',aoct:1,aacc:'acc',lead:'cowbell',lenv:'pluck',ldt:'8d',ldly:.3,ltone:.9,lrep:'16',srhy:'off',arr:'fall',lin:'dip',pre:4,fill:'8',bvar:'4',pump:.55,rvb:'room',dlyt:'slap',tex:'tape',texv:.3,
      grid:GD({k:[0,3,8,11],s:[4,12],c:[4,12],h:H8,o:[14],p:[2,6,10],b:{0:1,3:1,8:1,11:3}}),gridB:GD({k:[0,3,8,10,11],s:[4,12,15],c:[4,12],h:[0,2,4,6,8,10,12,13,14],o:[6,14],p:[2,6,10],b:{0:1,3:1,8:1,10:2,11:3}})}],
   ['Eerie 84','Slow analog arpeggio over dark pads, a pulsing bass, a heartbeat kick, tape hiss',{set:3,key:4,bpm:84,kit:'808',swing:0,space:.7},'juno',true,['bass','arp'],
-    {a2snd:'soft',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'85',bpre:'roll',bpat:'pulse',asnd:'saw',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'gsaw',lenv:'swell',lglide:.35,ldt:'8d',ldly:.45,ltone:.6,vib:.2,vdel:.6,bcut:.3,bres:.3,bsc:.4,srhy:'fbreath',arr:'sfan',lin:'swell',pre:16,fill:'off',bvar:'4',pump:.25,rvb:'hall',dlyt:'tape',tex:'tape',texv:.35,
+    {a2snd:'soft',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'85',bpre:'roll',bpat:'pulse',asnd:'saw',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'solosaw',lenv:'swell',lglide:.35,ldt:'8d',ldly:.45,ltone:.6,vib:.2,vdel:.6,bcut:.3,bres:.3,bsc:.4,srhy:'fbreath',arr:'sfan',lin:'swell',pre:16,fill:'off',bvar:'4',pump:.25,rvb:'hall',dlyt:'tape',tex:'tape',texv:.35,
      grid:GD({k:[0,8],p:[12],h:[4,12]}),gridB:GD({k:[0,8,10],p:[6,12],h:[4,12],o:[14]})}]
 ];
 /* install as an app: Android/desktop Chrome offers a real install prompt; iPhone needs Share > Add to Home Screen */

@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.951** — Eerie 84 uses the Solo saw lead and Night drive the Fat mono lead.
 - **0.950** — Lead echo has an **Off** option. Four classic analog lead sounds: **Fat mono**, **Reso sweep**, **Solo saw** and **Soft triangle**.
 - **0.949** — The note run varies by itself: it climbs or falls with the direction of the chord change, and its shape (straight, two-steps-forward-one-back, wide skips, a short late burst, overshoot and return), rhythm (even, speeding up, swung) and loudness curve change from chord to chord. No new settings.
 - **0.948** — The note run before a chord (Glide › Before chord) now plays in your arp sound instead of one fixed sound.
