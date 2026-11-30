@@ -461,7 +461,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.928</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.929</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1848,7 +1848,7 @@ function paint(){const sgs=playing?suggest():[];
   {const bu=document.querySelector('.pb[data-k=build]');if(bu){bu.classList.toggle('on',bld.on||bld.rel);bu.classList.toggle('hold',bld.on)}document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
   {const ab=document.querySelector('.pb[data-k=arp]');if(ab){const a1=on('arp'),a2=on('arp2');(ab.querySelector('b')||ab).textContent='ARP';let pl=ab.querySelector('.a12');if(!pl){pl=document.createElement('span');pl.className='a12';pl.innerHTML='<i>1</i><i>2</i>';ab.appendChild(pl)}pl.children[0].classList.toggle('on',a1);pl.children[1].classList.toggle('on',a2);ab.classList.toggle('on',a1||a2)}}
   {const bb=document.querySelector('.pb[data-k=beat]');if(bb)(bb.querySelector('b')||bb).textContent=on('beat')&&P.blite?'LIGHT':'BEAT'}
-  document.querySelectorAll('#mgrid button').forEach(x=>{const k=x.dataset.m,pk={d:'beat',b:'bass'}[k],idle=pk&&!on(pk);x.classList.toggle('mute',(!!MUTE[k]||idle)&&!SOLO);x.classList.toggle('solo',SOLO===k);x.classList.toggle('off',!!SOLO&&SOLO!==k);x.querySelector('small').textContent=SOLO===k?'solo · hold: off':idle&&!SOLO?'off · tap: on':MUTE[k]&&!SOLO?'muted':'hold: solo'});
+  document.querySelectorAll('#mgrid button').forEach(x=>{const k=x.dataset.m,pk={d:'beat',b:'bass'}[k],idle=!!pk&&!on(pk);x.classList.toggle('mute',(!!MUTE[k]||idle)&&!SOLO);x.classList.toggle('solo',SOLO===k);x.classList.toggle('off',!!SOLO&&SOLO!==k);x.querySelector('small').textContent=SOLO===k?'solo · hold: off':idle&&!SOLO?'off · tap: on':MUTE[k]&&!SOLO?'muted':'hold: solo'});
   {const mb=document.querySelector('#xyt [data-v=mute]');if(mb)mb.classList.toggle('dot',Object.values(MUTE).some(Boolean)||!!SOLO)}
   document.querySelectorAll('.mrow .mb').forEach(x=>{const k=x.dataset.m;x.classList.toggle('mute',!!MUTE[k]&&!SOLO);x.classList.toggle('solo',SOLO===k)});
   document.querySelectorAll('#scn button').forEach(x=>{const i=+x.dataset.i;x.classList.toggle('has',!!SC[i]);x.classList.toggle('cur',curScene===i);x.classList.toggle('pend',pendScene===i)});scnLabels();
@@ -2537,9 +2537,18 @@ try{if(!localStorage.getItem('gliss-tour'))setTimeout(()=>tour(0),400);else setT
 ['pointerup','touchend','click'].forEach(ev=>addEventListener(ev,()=>{if(ctx&&ctx.state!=='running')ctx.resume()},true));
 /* iPhone stops web audio in the background: fade out instead of a hard cut, and come back in smoothly */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-document.addEventListener('visibilitychange',()=>{if(!ctx||!playing)return;const t=ctx.currentTime;
-  if(document.hidden){if(isIOS){hold(A.vol.gain,t);A.vol.gain.setTargetAtTime(0,t,.05)}}
-  else{ctx.resume();if(!fading){hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.15)}}});
+/* switching apps: Gliss fades out and pauses its sound engine while you are away (a phone throttles apps in the background,
+   which makes the sound crunchy and warbly), then picks up exactly where it was and fades back in */
+let awayT=0,awayPaused=false;
+function recOn(){try{return !!rec}catch(e){return false}}
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;const t=ctx.currentTime;
+  if(document.hidden){if(!playing||recOn())return;hold(A.vol.gain,t);A.vol.gain.setTargetAtTime(0,t,.04);clearTimeout(awayT);
+    awayT=setTimeout(()=>{if(document.hidden&&playing){awayPaused=true;try{ctx.suspend()}catch(e){}}},220)}
+  else{clearTimeout(awayT);const back=()=>{const n=ctx.currentTime;if(playing){nextT=Math.max(nextT,n+.06);while(uiQ.length&&uiQ[0].t<=n)uiQ.shift().f()}
+      if(!fading){hold(A.vol.gain,n);A.vol.gain.setValueAtTime(0,n);A.vol.gain.setTargetAtTime(P.vol,n+.03,.12)}awayPaused=false};
+    if(ctx.state!=='running')ctx.resume().then(back,back);else back()}});
+window.addEventListener('pagehide',()=>{if(ctx&&playing&&!recOn()){try{ctx.suspend()}catch(e){}awayPaused=true}});
+window.addEventListener('pageshow',()=>{if(ctx&&awayPaused&&!document.hidden){ctx.resume();awayPaused=false;if(!fading){const n=ctx.currentTime;hold(A.vol.gain,n);A.vol.gain.setTargetAtTime(P.vol,n,.12)}}});
 
 /* the Play page picture: the last few seconds of lead (top) and bass (bottom) notes, scrolling left */
 (function pvLoop(){requestAnimationFrame(pvLoop);const cv=document.getElementById('pviz'),pg=document.getElementById('pg-play');if(!cv||!pg||pg.hidden||!cv.offsetHeight)return;
