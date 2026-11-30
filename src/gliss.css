@@ -454,3 +454,4 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .xyt button.on{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#262b4e;color:#fff;border-color:var(--hot)!important}
 .xyt button small{font-size:8.5px;font-weight:600;letter-spacing:.02em;color:#a9aed6;white-space:nowrap}
 .xyt.dot::after{content:'';position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:#ff5b6e;pointer-events:none}
+.mgrid button.hasab{gap:1px;justify-content:space-between;padding:4px 2px 3px}.mgrid button.hasab small{display:none}.mgrid button.hasab{justify-content:space-evenly}.mab{font-style:normal;font-size:10px;font-weight:800;line-height:1;padding:6px 0;width:92%;border-radius:8px;background:#262b4e;border:1px solid #4a5190;color:#fff;white-space:nowrap}.mab.pend{border-color:#fff;background:#3a4180}

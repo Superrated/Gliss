@@ -60,7 +60,8 @@ function recLabels(){[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q
   else L={off:['Rec',rl?rl+' bar'+(rl>1?'s':''):'free'],arm:['Rec','starts on the bar'],play:['▶ Loop','tap: overdub'],dub:['● Dub','tap: stop']}[H.st]||['Rec',nm];
   hb.innerHTML='<b>'+L[0]+'</b><small>'+L[1]+'</small>';hb.classList.toggle('on',H.st==='play');hb.classList.toggle('arm',H.st==='arm');hb.classList.toggle('recl',H.st==='rec'||H.st==='dub')});
   [['#hab',hook],['#hbab',hookB]].forEach(([q,H])=>{const b=document.querySelector(q);if(!b)return;const S=hsOf(H),o=1-S.slot;
-    b.innerHTML='<b>'+'AB'[S.slot]+'</b><small>'+(S.pend>=0?'→ '+'AB'[S.pend]:S.bank[o]?'tap: '+'AB'[o]:'AB'[o]+' empty')+'</small>';b.classList.toggle('pend',S.pend>=0)})}
+    b.innerHTML='<b>'+'AB'[S.slot]+'</b><small>'+(S.pend>=0?'→ '+'AB'[S.pend]:S.bank[o]?'tap: '+'AB'[o]:'AB'[o]+' empty')+'</small>';b.classList.toggle('pend',S.pend>=0)});
+  document.querySelectorAll('.mab').forEach(el=>{const S=el.dataset.h==='l'?hsL:hsB;el.textContent=S.pend>=0?'AB'[S.slot]+' → '+'AB'[S.pend]:'loop '+'AB'[S.slot];el.classList.toggle('pend',S.pend>=0)})}
 
 /* scenes: labels with names and a countdown, the Save button, and the menu you get by holding a scene */
 function scnLabels(){document.querySelectorAll('#scn button').forEach((x,i)=>{const X=SC[i],L='ABCD'[i];

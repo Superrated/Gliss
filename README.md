@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.953** — Switch the lead and bass loops (A / B) from the Jam tab: in the Mute view, Lead and Bass each have a small loop A / B button.
 - **0.952** — Phonk drift replaced by **Neon funk** (electro funk: chopped poly stabs, a talking lead, popping funk bass, claps and cowbell). Night drive: back to the rolling Reese octave bass (the sliding 808 did not work with its octave pattern).
 - **0.951** — Eerie 84 uses the Solo saw lead and Night drive the Fat mono lead.
 - **0.950** — Lead echo has an **Off** option. Four classic analog lead sounds: **Fat mono**, **Reso sweep**, **Solo saw** and **Soft triangle**.
