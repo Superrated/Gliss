@@ -335,12 +335,28 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .gtool,#cycD,#fadersD{flex-shrink:0!important}#fadersD{height:auto!important;max-height:none!important;padding-bottom:5px;flex:0 0 auto!important;min-height:max-content;overflow:clip}#fadersD .fd label{white-space:nowrap;font-size:11px}#pg-drums .dgw{flex-basis:0!important}
 .dg button.ph{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .dg button.ph:not(.on){background:#2a2f58}
+
+/* full guide */
+#gsheet .box{min-height:min(520px,80vh);display:flex!important;flex-direction:column;gap:14px}
+#gbox h2{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0}
+#gbox h2 span{display:flex;flex-direction:column;gap:3px}
+.gch{font-size:10.5px;letter-spacing:.08em;color:#8d92ba;font-weight:700;text-transform:uppercase}
+.gidx{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gidx button{height:auto!important;min-height:52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px!important;text-align:left;white-space:normal;line-height:1.2;font-size:12.5px}
+.gidx button b{color:var(--hot);font-size:11px}
+.gidx button small{color:#8d92ba;font-size:9.5px}
+.gtxt{font-size:14px;line-height:1.5;color:#dfe2ff}
+.gtxt ul,.gtxt ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.gtxt p{margin:0 0 10px}
+.gnav{display:flex;gap:6px;margin-top:auto}
+.gnav .chip{flex:1;height:44px!important}
+.gnav .chip[disabled]{opacity:.35}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.913</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.914</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -388,7 +404,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 </div>
 <div class="sheet" id="sheet"><div class="box" id="box"></div></div>
 <div id="tourhole" hidden></div><div id="tourcard" hidden></div>
-<div id="tip" hidden></div><div class="sheet" id="pick"><div class="box" id="pbox"></div></div>
+<div id="tip" hidden></div><div class="sheet" id="gsheet"><div class="box" id="gbox"></div></div><div class="sheet" id="pick"><div class="box" id="pbox"></div></div>
 
 <script>
 'use strict';
@@ -1915,7 +1931,7 @@ function build(){
     $('#pbox').innerHTML='<h2>Arrive<button class="chip" id="pclose">Close</button></h2><div class="opt"><div>How the notes travel to each new chord</div></div><div class="seg">'+ARR.map(([v,n])=>`<button data-v="${v}" class="${P.arr===v?'on':''}">${n}</button>`).join('')+'</div>';
     $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
     $('#pbox .seg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;P.arr=x.dataset.v;save();paint();$('#pick').classList.remove('open')})});
-  $('#box').innerHTML='<h2>Help<button class="chip" id="close">Done</button></h2><div class="opt"><button class="chip" id="qstart">Start a jam…</button><button class="chip on" id="instH" hidden>⬇ Install as app</button><button class="chip" id="retour" style="justify-self:start">Show the tour again</button></div><div class="opt"><div>Hold any button to read what it does. Buttons: quick tap locks on or off, hold to play only while held. Filled = locked on, outlined = the loop plays it, white ring = you are holding it. Chord pads: tap and the notes glide to the chord on the next bar (a tap just after the bar still counts). Tap a second pad while one waits for two chords in a bar (the second marked ½). Swipe up for the brighter version, down for the darker one. Chord set (left of the loop bar): sets, key, and ✎ My set 1–4 to build your own. Lead strip: slide to play notes that always fit; they snap gently to the beat and the chords make room for them. Played something nice on the strip? Tap Hook to keep your last 2 bars (it ends differently every second time); play again and tap Hook to redo it, tap without playing to stop; hold Hook for a suggestion. Pedal (Vary row) holds the bass note while the chords move. With Loop repeats on Vary a little, the last half bar of a loop of 2 bars or more sometimes gets a chord that pulls back to the start. The 1 bar / 2 bars button sets how long each chord lasts (two pads split it in half). Lead moves the strip an octave, Lift ↑ moves the jam up a step at the next bar (hold for down), Stab sets the stab rhythm. Loop: tap to record 2–16 bars (bars chip next to it). While it plays, tap a pad to swap a chord. Loop A ▾ opens the loop menu: Overdub, Undo, loop B, Chain (A A B A…), Edit loop, Save as MIDI, Clear. Tap the loop bar to edit: chords per half bar, darker or brighter versions, breaks, layers per block, clear lead or moves, double the loop. Shape: Sound / Chords / Arp & bass options (Sound preset sets everything at once, including Mirage, Lift, Full and Wild; Arrive is under Chords), faders, Save (four slots), Mixer, Export (WAV, MIDI, .gliss song file) and this help. A dot on a button means holding it does something extra. Drums: beat, kit, fills, step grid, tempo, swing and pump. Stop fades out; hold Play/Stop to switch every locked button off. Rec records a WAV. Start a jam picks a whole vibe in one tap.</div></div><div class="opt"><div style="color:var(--mute);font-size:11px">Gliss © 2026 Superrated · free for noncommercial use under the PolyForm Noncommercial License 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0).</div></div>'+TUNE.map(([lab,k,type,a,b2,c])=>type==='grid'?`<div class="opt"><div>${lab}</div><div class="seg" id="gpre"><button data-v="four">4 on the floor</button><button data-v="break">Break</button><button data-v="half">Half-time</button><button data-v="clear">Clear</button></div><div class="dg" id="dg"></div></div>`:type==='range'
+  $('#box').innerHTML='<h2>Help<button class="chip" id="close">Done</button></h2><div class="opt"><button class="chip" id="qstart">Start a jam…</button><button class="chip on" id="instH" hidden>⬇ Install as app</button><button class="chip" id="retour" style="justify-self:start">Show the tour again</button></div><div class="opt"><button class="chip on" id="fguide">📖 Full guide</button><div>Everything Gliss can do, chapter by chapter, with a few recipes to try.</div></div><div class="opt"><div>Quick: tap a move to lock it, hold it to use it only while held. Hold any button while stopped to read what it does.</div></div><div class="opt"><div style="color:var(--mute);font-size:11px">Gliss © 2026 Superrated · free for noncommercial use under the PolyForm Noncommercial License 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0).</div></div>'+TUNE.map(([lab,k,type,a,b2,c])=>type==='grid'?`<div class="opt"><div>${lab}</div><div class="seg" id="gpre"><button data-v="four">4 on the floor</button><button data-v="break">Break</button><button data-v="half">Half-time</button><button data-v="clear">Clear</button></div><div class="dg" id="dg"></div></div>`:type==='range'
     ?`<div class="opt"><label for="t-${k}"><span>${lab}</span><output id="to-${k}"></output></label><input type="range" id="t-${k}" min="${a}" max="${b2}" step="${c}" value="${P[k]}"></div>`
     :`<div class="opt"><div>${lab}</div><div class="seg" data-k="${k}">${a.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('')}</div></div>`).join('');
   TUNE.forEach(([lab,k,type,a,b2])=>{
@@ -1978,7 +1994,7 @@ function build(){
         if(dl.plain){dl.save({filename:nm,data:new Blob([d],{type:'application/json'})});say('Saved '+nm+'.')}
         else dl.save({filename:nm.replace('.gliss','.zip'),data:zipStore(nm,d)}).then(()=>say('Saved a zip with '+nm+' inside.')).catch(()=>say('Could not save the file.'));
         $('#pick').classList.remove('open')}})});
-  $('#tune').addEventListener('click',()=>$('#sheet').classList.add('open'));
+  $('#tune').addEventListener('click',()=>$('#sheet').classList.add('open'));$('#fguide').addEventListener('click',()=>{$('#sheet').classList.remove('open');guide()});
   /* tap tempo: tap in time, the last few taps set the tempo */
   {let taps=[];$('#tap').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(x=>n-x<2500);taps.push(n);
     if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);P.bpm=Math.round(Math.max(60,Math.min(180,60000/d)));applyMacros();UIR.forEach(f=>f());save()}
@@ -2311,7 +2327,7 @@ const VIBES=[
   ['Synthwave','Strings, harp strums, rolling 16th bass, big snare',{set:9,key:9,bpm:108,kit:'808',swing:0},'strings',true,['bass'],
     {bpre:'gal',asnd:'chip',lead:'sync',apat:'updn',arate:'16',aoct:2,aacc:'both',ldt:'8d',ldly:.45,vib:.2,vdel:.3,bsnd:'pluck',bpat:'gate',bcut:.32,bres:.35,bsc:.5,lin:'swell',fill:'4',bvar:'4',arr:'sfan',
      grid:GD({k:[0,8],s:[4,12],c:[4,12],h:OFF}),gridB:GD({k:[0,8,11],s:[4,12],c:[4,12],h:OFF,o:[14]})}],
-  ['Floating','No drums: breathing filter, shimmering tremolo, sparkles',{set:0,key:0,bpm:84,space:.85},'glass',false,['spark','bass'],
+  ['Floating','No drums: breathing filter, shimmering tremolo, airy shimmer',{set:0,key:0,bpm:84,space:.85},'glass',false,['spark','bass'],
     {bpre:'sub',asnd:'bell',lead:'glassl',apat:'spiral',arate:'16t',aoct:3,aacc:'off',srhy:'fbreath',trem:.3,tremr:'8t',vib:.25,vdel:.6,llay:'oct',ldt:'4',ldly:.5,bsnd:'sub',bpat:'hold',bsub:.9,bglide:.6,bdive:'on',bsc:0,arr:'sfan',pre:16}],
   ['Lounge keys','Rhodes with tremolo, keys slide in, counter line, brushes',{set:6,key:5,bpm:86,kit:'brush',swing:.28},'lounge',true,['bass'],
     {bpre:'walk',asnd:'marimba',lead:'whistle',apat:'up:3',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',trem:.35,tremr:'8',bsnd:'sub',bpat:'grid',bsub:.65,bglide:.2,bsc:.3,ldt:'4',ldly:.25,bvar:'4',
@@ -2354,6 +2370,55 @@ document.addEventListener('visibilitychange',()=>{if(!ctx||!playing)return;const
   const lane=(k,lo,hi,y0,col)=>{const ev=pvN.filter(e=>e.k===k);for(let i=0;i<ev.length;i++){const e=ev[i];if(e.m==null||e.t>now)continue;const nx=ev[i+1],t1=Math.min(now,nx?nx.t:now,e.t+(k==='l'&&!(A.L&&A.L.on)?.45:9));if(now-t1>span)continue;
       const x0=w-(now-e.t)/span*w,x1=w-(now-t1)/span*w,y=y0+hh-8-Math.max(0,Math.min(1,(e.m-lo)/(hi-lo)))*(hh-22);c.fillStyle=col;c.globalAlpha=Math.max(.15,1-(now-t1)/span);c.beginPath();c.roundRect(Math.max(0,x0),y-3,Math.max(5,x1-Math.max(0,x0)),6,3);c.fill()}c.globalAlpha=1};
   lane('l',55,100,0,'#ffaa50');lane('b',26,58,hh,'#78e6be')})();
+/* the full guide: chapters of short pages, opened from Help */
+const GUIDE=[
+ ['Your first jam',[
+  ['Start','<p>Press <b>▶</b> or pick a vibe under <b>Help › Start a jam</b>. A vibe sets chords, sound, beat and bass in one tap.</p><p>Then tap any of the six <b>chord pads</b>. Every note glides to the new chord on the next bar.</p>'],
+  ['Playing chords','<ul><li><b>Tap</b> a pad: it waits and lands on the next bar (a tap just after the bar still counts).</li><li><b>Two pads</b> quickly: two chords in one bar, the second marked ½.</li><li><b>Swipe up</b> on a pad for a brighter version, <b>down</b> for a darker one.</li></ul>'],
+  ['Stop and start','<ul><li><b>▶ / ■</b> starts and fades out.</li><li><b>Hold</b> it to switch every locked move off at once.</li><li>Your loops survive Stop and Play.</li></ul>'],
+  ['Button language','<ul><li><b>Tap</b> a move: locks on or off.</li><li><b>Hold</b> a move: on only while you hold.</li><li>Filled = on, outlined = the loop plays it, white ring = you are holding it.</li><li>A small dot = holding does something extra.</li><li>Blue = the option that is chosen. Orange = on.</li></ul>']]],
+ ['The picture and scenes',[
+  ['The picture','<p>The top picture shows every note you hear: chord lines, lead, bass, arp, drums ticks, Breathe, Spark and more.</p><p><b>Touch it while playing</b>: left-right adds vibrato, up-down tremolo. Let go and it returns.</p>'],
+  ['Scenes A B C D','<ul><li><b>Tap an empty</b> scene: saves the whole jam (moves, loops, sound).</li><li><b>Tap a saved</b> one: it takes over at the next bar.</li><li><b>Hold</b> one: save over it.</li></ul><p>Use them as verse, chorus, break and drop.</p>']]],
+ ['Moves',[
+  ['The big eight','<ul><li><b>Build</b>: hold to build tension, let go and it drops on the next bar. Tap a pad while holding to choose the drop chord.</li><li><b>Echo</b> / <b>Wash</b>: while held, the chords go into a long echo or a big reverb that rings on.</li><li><b>Freeze</b>: the current chord keeps ringing as a drone under new chords.</li><li><b>Breathe</b>: long notes fan out onto the chord, next push they pull together.</li></ul>'],
+  ['The big eight (2)','<ul><li><b>Arp</b>: the chord notes one by one. Hold it for <b>Dissolve</b>: the chord melts into the arp.</li><li><b>Beat</b>: tap for full beat, light beat, off. Hold for a fill.</li><li><b>Stab</b>: chops the chords in rhythm. The style is the Stab button under the pads.</li><li><b>More</b>: all other moves. A number shows how many are on.</li></ul>'],
+  ['More moves','<ul><li><b>Bassline</b>: a bass under the chords.</li><li><b>Spark</b>: a shimmering air layer high above.</li><li><b>Octave up</b>, <b>Smear</b> (long slow glides), <b>Softer</b>, <b>No chords</b>.</li></ul>'],
+  ['Vary moves','<ul><li><b>Low only</b>: just the low notes.</li><li><b>Swell</b>: two notes swell up and down.</li><li><b>Pulse top</b>: the top notes pulse in rhythm.</li><li><b>One by one</b>: notes come in after each change.</li><li><b>Shimmer</b>: an octave above the top notes.</li><li><b>Pedal</b>: the bass holds while chords move.</li></ul>']]],
+ ['Under the pads',[
+  ['The small row','<ul><li><b>Lift</b>: the key goes up a step at the next bar. Hold: down.</li><li><b>1 bar / 2 bars</b>: how long each chord lasts.</li><li><b>Stab …</b>: the stab style: plucks, filter pump, gate, sweep, wobble, breath, dub, line arp and more.</li><li><b>↶ Undo</b>: takes back the last bigger change. Tap again to go further back.</li></ul>'],
+  ['Filter and mutes','<ul><li><b>Filter pad</b>: left-right darker or brighter, up-down resonance.</li><li>Switch to <b>MUTE</b>: five big buttons. Tap to mute a part, hold to solo it.</li></ul>']]],
+ ['Loops',[
+  ['Record a chord loop','<ol><li>Set the length with the <b>bars</b> chip (2–16).</li><li>Tap <b>Loop</b>. Recording starts on the next bar.</li><li>Play chords and moves. When the bars are full, it plays back.</li></ol><p>While it plays, tap a pad to swap that chord.</p>'],
+  ['The loop menu','<p>Tap <b>Loop ▾</b> while it plays:</p><ul><li><b>Overdub</b>: add moves on top.</li><li><b>Undo</b>, <b>Loop B</b> (a second loop), <b>Chain</b> (A A B A …).</li><li><b>Edit</b>, <b>Save as MIDI</b>, <b>Clear</b>.</li></ul><p>Tap the loop bar to edit: chords per half bar, versions, breaks, layers.</p>']]],
+ ['Play: lead and bass',[
+  ['The strips','<ul><li><b>Slide across</b> to play. Every note fits the chord.</li><li><b>Higher on the strip</b> = brighter, lower = darker.</li><li>The root glows warm; note names sit at the bottom.</li><li><b>Pinch</b> a strip for fewer, wider notes.</li><li>The picture on top shows what you played.</li></ul>'],
+  ['Under the lead strip','<ul><li><b>Notes</b>: follow the chords, or key only (the same notes all song).</li><li><b>Hits</b>: hold a note and it repeats: 8ths, 16ths, gallop, offbeat.</li><li><b>Scoop</b>: notes slide in from below.</li><li><b>Voice</b>: a second voice: counter, echo, mirror or harmony.</li><li><b>Strum</b>: each new chord gets a quick strum.</li></ul>'],
+  ['Under the bass strip','<ul><li><b>Notes</b> and <b>Hits</b>, like the lead.</li><li><b>Dive</b>: the bass dips into each chord.</li><li><b>Bass preset ▾</b>: Deep sub, Rolling, Acid line, Offbeat pump, Wobble, Gallop, Dub, Walking.</li></ul>'],
+  ['Rec: lead and bass loops','<ol><li>Tap <b>Rec</b>, play, tap again to close the loop.</li><li>Tap again to overdub.</li><li><b>Hold Rec</b>: copy, double, keep half or delete.</li></ol>'],
+  ['Sound ▾ panels','<p><b>Lead</b>: Sound tab (plays, shape, layer, echo, tone, unison) and Play tab (glide on/off, slide, range, loop feel, sustain, colour).</p><p><b>Bass</b>: glide, range, loop feel, sound, pattern and a squelch pad.</p>']]],
+ ['Glide',[
+  ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Chord starts</b>, <b>Before chord</b>, <b>Gravity</b>: tap to change.</li></ul>']]],
+ ['Sound and mix',[
+  ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound, tremolo, plus space, detune, bloom, vibrato, drive, volume.</li><li><b>Arp</b>: sound, pattern, speed, range, accents.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode.</li></ul>'],
+  ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Master</b>: glue, width, reverb type, delay type, texture (vinyl, tape, rain, air).</li></ul>']]],
+ ['Beat',[
+  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, steps 1–8 / 9–16, <b>Pattern ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>bass</b> (tap again for root, fifth, octave).</li><li>The playing step lights up. Tempo, swing, kick duck below.</li></ul>']]],
+ ['Keep your music',[
+  ['Save, export, undo','<ul><li><b>Save ▾</b>: four slots with everything: loops, scenes, mutes.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part, or a song file.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li></ul>']]],
+ ['Recipes',[
+  ['Dreamy intro','<ol><li>Vibe <b>Floating</b>.</li><li>Lock <b>Freeze</b> on a chord, change chords on top.</li><li>Push <b>Breathe</b>, then add <b>Spark</b>.</li></ol>'],
+  ['Build and drop','<ol><li>Run a beat and a bassline.</li><li><b>Hold Build</b> for a bar or two, tap the drop chord while holding.</li><li>Let go: everything lands together.</li></ol>'],
+  ['Song in four scenes','<ol><li>Verse: chords + soft beat → save scene <b>A</b>.</li><li>Chorus: add Arp and bass → <b>B</b>.</li><li>Break: No chords + Spark → <b>C</b>.</li><li>Drop: Stab + full beat → <b>D</b>. Switch scenes live.</li></ol>'],
+  ['Hook on the lead','<ol><li>Play page, <b>Notes: key only</b>.</li><li>Tap <b>Rec</b>, play a short phrase, tap to close.</li><li>Turn on <b>Voice: harmony</b> for a second part.</li></ol>']]]];
+function guide(c,p){const sh=$('#gsheet'),bx=$('#gbox');sh.classList.add('open');
+  if(c==null){bx.innerHTML='<h2>Full guide<button class="chip" id="gdone">Done</button></h2><div class="gidx">'+GUIDE.map(([t,pg],i)=>`<button class="chip" data-c="${i}"><b>${i+1}</b> ${t}<small>${pg.length} page${pg.length>1?'s':''}</small></button>`).join('')+'</div>';
+    bx.querySelectorAll('.gidx button').forEach(b=>b.onclick=()=>guide(+b.dataset.c,0))}
+  else{const [ct,pg]=GUIDE[c],[t,h]=pg[p],last=c===GUIDE.length-1&&p===pg.length-1;
+    bx.innerHTML=`<h2><span><small class="gch">${c+1}. ${ct}${pg.length>1?' · '+(p+1)+'/'+pg.length:''}</small>${t}</span><button class="chip" id="gdone">Done</button></h2><div class="gtxt">${h}</div><div class="gnav"><button class="chip" id="gback">‹ Back</button><button class="chip" id="gidx">Contents</button><button class="chip on" id="gnext"${last?' disabled':''}>Next ›</button></div>`;
+    $('#gback').onclick=()=>p>0?guide(c,p-1):c>0?guide(c-1,GUIDE[c-1][1].length-1):guide();
+    $('#gidx').onclick=()=>guide();$('#gnext').onclick=()=>p<pg.length-1?guide(c,p+1):c<GUIDE.length-1?guide(c+1,0):0}
+  $('#gdone').onclick=()=>sh.classList.remove('open')}
 </script>
 </body>
 </html>
