@@ -1,9 +1,11 @@
 # Gliss
 
-> **ui branch:** a fresh redesign in progress (experimental beta 0.897 · UI). The parked version is on the `parked-0.894` branch and on `main`.
-> - **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves plus Mute (tap) and Solo (hold) for chords, lead, arp, bass and drums. Hold Beat for a fill into the next bar.
+> **ui branch:** a fresh redesign in progress (experimental beta 0.898 · UI). The parked version is on the `parked-0.894` branch and on `main`.
+> - **Jam:** eight big moves (Build, Echo, Freeze, Breathe, Arp, Beat, Stab, More) with press, hold and tail feedback; More holds the other moves. Hold Beat for a fill into the next bar.
 > - **Scenes A–D** next to Rec: save the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a saved scene takes over at the next bar.
-> - **Strip:** LEAD / BASS switch; slide up or down while holding a note to bend it. **Rec** loops whatever the strip plays: tap to record from the next bar, tap to close, tap to overdub, hold to delete.
+> - **Play tab:** the six chords at the top, a big **lead ribbon** and a **bass ribbon**, each with its own **Rec** (tap to record from the next bar, tap to close, tap to overdub, hold to delete). Slide up or down while holding a lead note to bend it. **Sound ▾** on the lead: shape (pluck, swell, pad), octave or fifth layer, slide on every note or only when sliding, echo (1/8 dotted, 1/4, 1/8), glide, tone, unison. **Sound ▾** on the bass: Reese, Sub, Acid, Pluck or Wobble, a squelch pad (tone and resonance), glide, sub, drive and how much it ducks under the kick. Scoop, Answer and Strum switches below.
+> - **Mute and solo:** the FILTER / MUTE switch next to the filter pad on Jam turns it into five big buttons (Chords, Lead, Arp, Bass, Drums): tap to mute, hold to solo.
+> - **Bassline** (was Reese) plays the pattern chosen under Sound › Arp & bass, or your own bass row from the Beat tab.
 > - **Glide tab:** the chord change as a picture (drag the start point, tap to hear), Arrive and Lines move as drawings, glide time, uneven speed, one by one, chord starts, before chord (now with Cascade), and Gravity (pads glow by how strongly they pull; the lines lean towards your choice).
 > - **Sound:** vibrato, vibrato delay (late vibrato on chords), tremolo, Scoop (notes slide in from below), Answer (a second voice echoes, mirrors or harmonises your lead loop), Bass dive. Touch the glide view for live vibrato (left-right) and tremolo (up-down).
 > - **Stab styles:** Doubles, and filter styles Fade, Swell, Breath, Dub chops, Steps and Doubles, next to Pump, Wobble, Gate and Sweep.
