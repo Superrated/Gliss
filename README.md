@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.942** — Synthwave replaced by **Monolith**: maximum-impact cinema with a wall of saws, wild slow glides in big leaps, an octave shimmer and a deep sub; chords last two bars.
 - **0.941** — Hyper bounce replaced by **Eerie 84**: a slow analog arpeggio over dark pads, pulsing bass, a heartbeat kick and tape hiss, like an 80s mystery score.
 - **0.940** — Guide: a new page "Your own sample" and the SMP row on the Beat page. Both tours mention the sample slot (the long tour has 37 steps).
 - **0.939** — **Sample slot**: one short sound of your own on a new SMP row in the beat grid. Record from the microphone or load a file; trim the start and end and tune it ±12 semitones. Kept small on purpose (mono, 11 kHz, 8-bit, at most 1.5 seconds), stored on the device.

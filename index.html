@@ -467,7 +467,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.941</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.942</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -2627,7 +2627,7 @@ if(matchMedia('(min-width:900px)').matches)document.querySelector('.tabs [data-p
    and which layers are on. GD builds a step pattern: k kick, s snare, h hat, o open hat, c clap, p perc, b bass row (1 root, 2 fifth, 3 octave) */
 const GD=o=>{const g={};for(const k of 'kshcop')g[k]=Array.from({length:16},(_,i)=>(o[k]||[]).includes(i)?1:0);g.b=Array.from({length:16},(_,i)=>(o.b||{})[i]||0);return g};
 const H8=[0,2,4,6,8,10,12,14],OFF=[2,6,10,14];
-const VIBE_BASE={rvb:'hall',dlyt:'ping',tex:'off',texv:.4,llfs:.5,llfd:0,blfFor:null,agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',bpre:'custom',lfol:'chord',bfol:'chord',lrep:'off',brep:'off',lglon:'on',bglon:'on',aacc:'off',srhy:'8',kit:'classic',scoop:'off',resp:'off',creg:'high',vib:0,vibr:5,vdel:0,trem:0,tremr:'8',lenv:'own',llay:'off',lporta:'legato',ldt:'8d',ldly:0,ltone:1,luni:0,lglide:0,
+const VIBE_BASE={quant:'bar',glide:.5,stag:.3,rvb:'hall',dlyt:'ping',tex:'off',texv:.4,llfs:.5,llfd:0,blfFor:null,agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',bpre:'custom',lfol:'chord',bfol:'chord',lrep:'off',brep:'off',lglon:'on',bglon:'on',aacc:'off',srhy:'8',kit:'classic',scoop:'off',resp:'off',creg:'high',vib:0,vibr:5,vdel:0,trem:0,tremr:'8',lenv:'own',llay:'off',lporta:'legato',ldt:'8d',ldly:0,ltone:1,luni:0,lglide:0,
   bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55,bdive:'off',bpat:'hold',grav:'on',lin:'off',fill:'off',bvar:'0',blite:false,lqz:'16',bqz:'16',pump:.35,lcol:'dreamy'};
 const VIBES=[
   ['Night drive','Dark chords, a sliding 808 bass, echoing lead, late vibrato',{set:2,key:9,bpm:100,kit:'808',swing:.08},'juno',true,['bass'],
@@ -2642,9 +2642,10 @@ const VIBES=[
   ['Neo-soul','FM keys lean in early, a sliding whine lead, walking sub',{set:6,key:3,bpm:88,kit:'brush',swing:.3},'fmkeys',true,['bass'],
     {push:'on',a2snd:'soft',a2pat:'incl',a2rate:'8t',a2oct:'low',agate:'legato',achance:'85',bpre:'walk',asnd:'gpluck',lead:'whine',apat:'updn',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',creg:'low',vib:.12,vdel:.5,lenv:'swell',ldt:'4',ldly:.2,bsnd:'sub',bpat:'grid',bsub:.7,bglide:.45,bsc:.3,arr:'late',bvar:'4',
      grid:GD({k:[0,10,11],s:[4,12],h:H8,p:[2,7,13],b:{0:1,3:1,6:2,10:3,12:1}}),gridB:GD({k:[0,10],s:[4,12,15],h:H8,p:[2,7,13],b:{0:1,3:2,6:3,10:2,12:1,14:3}})}],
-  ['Synthwave','Strings, harp strums, rolling 16th bass, big snare',{set:9,key:9,bpm:108,kit:'808',swing:0},'strings',true,['bass'],
-    {padx:{9:[null,null,{b:0,s:1},null,null,null]},a2snd:'chip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'100',bpre:'gal',asnd:'gpluck',lead:'sync',apat:'updn',arate:'16',aoct:2,aacc:'both',ldt:'8d',ldly:.45,vib:.2,vdel:.3,bsnd:'pluck',bpat:'gate',bcut:.32,bres:.35,bsc:.5,lin:'swell',fill:'4',bvar:'4',arr:'sfan',
-     grid:GD({k:[0,8],s:[4,12],c:[4,12],h:OFF}),gridB:GD({k:[0,8,11],s:[4,12],c:[4,12],h:OFF,o:[14]})}],
+  ['Monolith','Maximum-impact cinema: a wall of saws, wild slow glides that leap and crash together, earth-shaking sub',{set:1,key:2,bpm:70,kit:'808',swing:0,space:.9},'full',true,['bass','shim'],
+    {quant:'2bar',glide:.92,spread:.85,stag:.45,lmove:'wide',arr:'coll',pre:16,lin:'swell',det:.75,bloom:.55,mot:.5,vce:'open',ens:'deep',drv:.4,chd:.95,filt:1,
+     a2snd:'bell',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'65',bpre:'dub',bpat:'hold',asnd:'ssaw',apat:'spiral',arate:'16',aoct:3,aacc:'off',lead:'brass',llay:'oct',luni:.8,lenv:'swell',lglide:.4,ldt:'4',ldly:.4,vib:.15,vdel:.6,bsub:.95,bdrv:.3,bsc:.3,srhy:'fsweep',fill:'off',bvar:'0',pump:.3,rvb:'hall',dlyt:'ping',tex:'off',
+     grid:GD({k:[0],p:[10]}),gridB:null}],
   ['Floating','No drums: a breathing choir, shimmering tremolo, airy shimmer',{set:0,key:0,bpm:84,space:.85},'choir',false,['spark','bass'],
     {a2snd:'bell',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'65',bpre:'sub',asnd:'bell',lead:'glassl',apat:'spiral',arate:'16t',aoct:3,aacc:'off',srhy:'fbreath',trem:.3,tremr:'8t',vib:.25,vdel:.6,llay:'oct',ldt:'4',ldly:.5,bsnd:'sub',bpat:'hold',bsub:.9,bglide:.6,bdive:'on',bsc:0,arr:'sfan',pre:16}],
   ['Sunday bossa','Bossa groove, clave rim, Rhodes, marimba and a whistled tune',{set:10,key:2,bpm:112,kit:'brush',swing:.12,space:.6},'lounge',true,['bass'],
@@ -2759,7 +2760,7 @@ const GUIDE=[
   ['Dreamy intro','<ol><li>Vibe <b>Floating</b>.</li><li>Lock <b>Freeze</b> on a chord, change chords on top.</li><li>Push <b>Breathe</b>, then add <b>Spark</b>.</li></ol>'],
   ['Build and drop','<ol><li>Run a beat and a bassline.</li><li><b>Hold Build</b> for a bar or two, tap the drop chord while holding.</li><li>Let go: everything lands together.</li></ol>'],
   ['Song in four scenes','<ol><li>Verse: chords + soft beat → save scene <b>A</b>.</li><li>Chorus: add Arp and bass → <b>B</b>.</li><li>Break: No chords + Spark → <b>C</b>.</li><li>Drop: Stab + full beat → <b>D</b>. Switch scenes live.</li></ol>'],
-  ['Two arps','<ol><li>Vibe <b>Synthwave</b> or <b>Neo-soul</b>.</li><li>Tap both halves of <b>Arp</b> so 1 and 2 light up.</li><li>On Sound › Arp 2, set Place to <b>below</b> and Speed to <b>1/4</b> for a slow low line under the fast one.</li></ol>'],
+  ['Two arps','<ol><li>Vibe <b>Trance lift</b> or <b>Neo-soul</b>.</li><li>Tap both halves of <b>Arp</b> so 1 and 2 light up.</li><li>On Sound › Arp 2, set Place to <b>below</b> and Speed to <b>1/4</b> for a slow low line under the fast one.</li></ol>'],
   ['Hook on the lead','<ol><li>Play page, <b>Notes: key only</b>.</li><li>Tap <b>Rec</b>, play a short phrase, tap to close.</li><li>Turn on <b>Voice: harmony</b> for a second part.</li></ol>']]]];
 function guide(c,p){const sh=$('#gsheet'),bx=$('#gbox');sh.classList.add('open');
   if(c==null){bx.innerHTML='<h2>Full guide<button class="chip" id="gdone">Done</button></h2><div class="gidx">'+GUIDE.map(([t,pg],i)=>`<button class="chip" data-c="${i}"><b>${i+1}</b> ${t}<small>${pg.length} page${pg.length>1?'s':''}</small></button>`).join('')+'</div>';
