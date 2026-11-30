@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.925** — LFO speed and depth sliders for the bass (Play › bass Sound ▾; each bass sound sets its own starting values) and for the lead filter (Play › lead Sound ▾ › Sound).
 - **0.924** — Energy is now an intensity slider (Hushed → Mellow → Normal → Driving → Peak: brightness, drive, hat density, kick duck; never switches parts). Vibrato and tremolo from the picture carry on through chord changes.
 - **0.923** — Before chord shown as six picture cards on the Glide tab. Beat and Bassline buttons removed: the Mute buttons Drums and Bass switch them (and start them when off). Wash takes the free spot among the big moves.
 - **0.922** — Fix: Gliss could stop working at startup when the pad was left on Energy (no vibes window, pads not responding).
