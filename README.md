@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.928** — Dark techno replaced by **8-bit quest** (a retro game adventure: square-wave lead, fast chip arps, gallop bass). Fix: the guide's Moves chapter was missing its first page.
 - **0.927** — Scenes: ＋ Save then a slot (no accidental saves), a 3-2-1 countdown, hold a scene for its menu (name, morph, copy, clear). MIDI export adds Arp 1, Arp 2, the preset bassline, drum accents and your own pad chords. Sharper vibes: Festival (replaces Anthem), Sunday bossa (replaces Lounge keys), a livelier Lo-fi and a Deep dub that carries on phone speakers. Guide, help and tour updated.
 - **0.926** — 4 new vibes (Trance lift, Liquid rain, Midnight jazz, Dark techno); 4 new bass presets (Slow Reese, Funk pluck, Tempo wobble, Warm hum) and a bass Off option; lead and bass Rec stop by themselves after a set length (1, 2, 4, 8 bars or Free; hold Rec to choose) and the button shows the bar count and when it is closing.
 - **0.925** — LFO speed and depth sliders for the bass (Play › bass Sound ▾; each bass sound sets its own starting values) and for the lead filter (Play › lead Sound ▾ › Sound).
