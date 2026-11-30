@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.931** — MIDI export includes the other lead and bass loop (A or B) as extra tracks, and plays Push timing. Save slots and Undo keep the lead and bass A/B loops. Guide and tutorial mention Push, Borrow, Turnaround and the A/B loops. Layout: drum rows show their names (Kick, Snare…), the lead octave button reads "Oct", clearer A/B labels.
 - **0.930** — Arrangement tools: **Push** (Glide tab: chords land an 8th note before the bar), **Borrow** (hold for darker chords from the minor key) and **Turnaround** (a passing chord just before each change) as moves. Lead and bass each get their own **A / B** loops, separate from the chord loops.
 - **0.929** — Switching apps: Gliss fades out and pauses its sound engine while you are away, then picks up where it was and fades back in (no more crunchy, warbly catch-up). Fix: Chords, Lead and Arp no longer show red in Mute when they are not muted.
 - **0.928** — Dark techno replaced by **8-bit quest** (a retro game adventure: square-wave lead, fast chip arps, gallop bass). Fix: the guide's Moves chapter was missing its first page.
