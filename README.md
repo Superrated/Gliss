@@ -22,27 +22,27 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 ## What it does
 
 **Jam**
-- Six chord pads in 14 chord sets plus 4 of your own. Tap: the chord lands on the next bar. Two taps: two chords in a bar. Swipe up/down: brighter or darker. **Long-press: pick the root and chord type yourself.**
-- Eight big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Wash**, **Stab**, **More**. Tap to lock, hold to use while held.
-- More: Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
+- Six chord pads in 14 chord sets plus 4 of your own. Tap: the chord lands on the next bar. Two taps: two chords in a bar. Swipe up/down: brighter or darker. Swipe left: the borrowed chord from the minor key (♭). Swipe right: the bass moves to the 3rd, then the 5th (C/E). **Long-press: pick the root and chord type yourself.**
+- Ten big moves: **Build** (hold, let go to drop), **Echo**, **Freeze**, **Breathe**, **Pedal** (the bass holds while chords move), **Arp** (left half: Arp 1, right half: Arp 2; hold: Dissolve), **Wash**, **Stab**, **Turn** (a passing chord before each change), **More**. Tap to lock, hold to use while held.
+- More: Borrow (hold: every chord borrowed), Spark (an air layer), Octave up, Smear, Softer, No chords, six Vary moves and a **Song row**: Riser, Sweep, Stop, Vary and End.
 - Under the pads: Lift (key change), chord length, stab style and **↶ Undo**.
 - Next to the pads: **Filter** pad, **Mute** (tap to switch a part on or off, including the beat and bassline; hold to solo) and **Energy** (one intensity slider from Hushed to Peak).
 - **Scenes A–D:** ＋ Save then a slot stores the whole jam; tap a scene to switch on the bar (with a 3-2-1 countdown); hold it to name, morph, copy or clear it.
-- **Loops:** record 2–16 bars with a count-in; overdub, loop B, chain, edit, save as MIDI.
+- **Loops:** record 2–16 bars with a count-in (chords, moves, the filter pad, Energy and Mutes); overdub, loop B, chain, edit, save as MIDI.
 
 **Play**
 - A **lead strip** and a **bass strip**: slide to play notes that always fit; higher on the strip is brighter. Notes play instantly (or snap to the beat).
 - Under each strip: follow the chords or stay in key, **Hits** (hold a note and it repeats in rhythm), Scoop, a second Voice, Strum, Dive.
-- **Rec** loops for lead and bass, 8 bass presets, and full sound panels (14 lead sounds, glide on/off, range, sustain and more).
+- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 12 bass presets, and full sound panels (14 lead sounds, glide on/off, range, sustain and more).
 - A live picture of what you play.
 
-**Glide** — the chord change as a picture: drag the start, pick how lines arrive and move, timing, chord starts, note runs and gravity.
+**Glide** — the chord change as a picture: drag the start, pick how lines arrive and move, timing, chord starts, note runs, gravity and **Push** (chords land an 8th note early).
 
-**Sound** — presets, chord sounds, two arps (shapes such as Inclusive, Converge, Thumb, Pattern, Walk, Random; gate and chance), advanced settings and **Mix ▾**: levels, EQ per part, glue, width, reverb and delay types, textures.
+**Sound** — presets, chord sounds (including FM piano and Choir aah), two arps (shapes such as Inclusive, Converge, Thumb, Pattern, Walk, Random; gate and chance), advanced settings and **Mix ▾**: levels, EQ per part, glue, width, reverb and delay types, textures.
 
-**Beat** — 6 drum kits, fills, a 16-step grid with kick, snare, hats, open hat, clap, perc and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
+**Beat** — 8 drum kits (including Punchy and Breaks), fills, a 16-step grid with kick, snare, hats, open hat, clap, perc and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
 
-**Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords, lead, loops, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
+**Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords with your swipes and Push, lead, lead and bass loops A and B, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
 
 **Phone-friendly** — no scrolling pages, swipe between tabs, a tablet layout (Jam next to the other page), a true-black screen option, low latency, idle voices sleep to save battery, and an Eco mode for weaker phones.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.935** — Two new drum kits, **Punchy** (heavier kick with a beater click, fat snare) and **Breaks** (boxy kick, cracking snare with room). Two new chord sounds, **FM piano** (80s electric-piano ring) and **Choir aah**, with presets FM keys and Choir. Vibes updated: Neo-soul plays FM keys with Push, Floating has the choir, Festival and Trance lift use Punchy, Lo-fi and Liquid rain use Breaks, Midnight jazz has Turn, Synthwave walks the bass with G/B. Every vibe now starts clean (no leftover swipes, Push or Pedal). Loops also record **Energy** and **Mutes**. Steadier timing: when the phone is briefly busy, Gliss waits a moment instead of firing missed notes at once (no more glitch and tempo jump); if it keeps happening, Eco mode switches itself on.
 - **0.934** — Left and right swipes on a pad work like up and down (they no longer need to end on the same pad), with small ◀ ▶ arrows that light up while you swipe.
 - **0.933** — Swipe a chord pad **left** for its borrowed chord (♭ on the pad), **right** to move the bass to the 3rd, then the 5th (slash chords like C/E); kept in saves, loops and the MIDI export. **Pedal** is now a main move button next to Turn; Borrow (hold for all chords) moved to More.
 - **0.932** — Borrow and Turn are now main move buttons (two rows of five). Bigger sliders that fill the Sound tab. The lead sound is chosen in the lead's Sound ▾ panel, which frees space in the lead row.
