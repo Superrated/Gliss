@@ -102,6 +102,12 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.917
+- Arp button switches Arp 1, Arp 2, both, off (hold: Dissolve)
+- Every preset and start vibe sets both arps, arp gate and chance
+- Guide, help and tour updated (arp switching, swipe, count-in, a Two arps recipe)
+- Tablet layout: Jam and the other page side by side at equal width in landscape, roomier upright layout
+
 ## What's new in 0.916
 - Swipe left or right to change tab (phones)
 - Bigger buttons in More
