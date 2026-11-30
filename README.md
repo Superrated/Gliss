@@ -102,6 +102,13 @@ Pure Web Audio API and plain JavaScript in a single file, with no libraries. Set
 
 Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): free to use, change and share for noncommercial purposes. See [LICENSE.md](LICENSE.md). Music you make with Gliss is yours.
 
+## What's new in 0.908 (layout pass)
+- Jam: scenes in their own row, a clearer row under the pads, a taller filter pad
+- Play: live picture of lead and bass notes on top, each part's options under its strip, note names in the strips, equal strip heights
+- Glide: bigger Arrive cards, the sliders in a Timing card, Chord starts / Before chord / Gravity as tap-to-change buttons
+- Sound: options as wide rows, sliders packed in a card, a clear footer (Save, Mix, Export, Help)
+- Beat: one toolbar (A/B, B variation, steps, Pattern ▾), the grid fills the page, the playing step lights up
+
 ## What's new in 0.906
 - Play page: lead and bass strips are half as tall; up/down on a strip = tone (higher is brighter)
 - Glide On/Off for lead and bass
