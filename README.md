@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.005** — Fix: the count-in for lead and bass recording played two ticks at once (the old click and the new one). Only the new one is left.
 - **1.004** — The playing chord pad stays yellow in two cases where it lost its colour: when you tap or swipe the pad that is already playing, and during the passing chord that Turn plays.
 - **1.003** — Coming back from another app: after more than a second away, Gliss builds a fresh sound engine and carries on with the whole jam (from the top of the loop), instead of resuming one that crackles. New rain texture: a gentle bright hiss with slow gusts and a few tiny drips, no rumble.
 - **1.002** — **Clock offset** for MIDI clock (Sound › Advanced): move Gliss up to 80 ms earlier or 40 ms later against the other device.

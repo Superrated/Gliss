@@ -9,8 +9,8 @@ function schedStep(s,t,dur){
   /* the ending: one last hit on the bar line, then everything rings out and stops */
   if(endAt>=0&&s>=endAt){if(!endDone){endDone=true;kick(t,1.25);subDrop(t);noiseHit(t,'highpass',4500,.55,2.2);['beat','bass','arp','arp2','stab'].forEach(k=>{delete latched[k];punchChange(k)});uiQ.push({t,f:()=>{paint();say('The end.')}});setTimeout(()=>{endAt=-1;if(playing)stop()},(t-ctx.currentTime)*1000+2600)}return}
   /* count-in: while a loop waits to start recording, a click on every beat (higher on the last one before it starts) */
-  {const armed=loopSt==='arm'||hook.st==='arm'||hookB.st==='arm';if(armed&&b%4===0&&b!==0){cntClick(t,b===12);uiQ.push({t,f:()=>buzz(b===12?25:10)})}
-   const recn=loopSt==='rec'||hook.st==='rec'||hookB.st==='rec';if(recn&&b===0)uiQ.push({t,f:()=>buzz(35)});else if(recn&&b%4===0)uiQ.push({t,f:()=>buzz(8)})}
+  {const armed=loopSt==='arm';if(armed&&b%4===0&&b!==0){cntClick(t,b===12);uiQ.push({t,f:()=>buzz(b===12?25:10)})}
+   const recn=loopSt==='rec';if(recn&&b===0)uiQ.push({t,f:()=>buzz(35)});else if(recn&&b%4===0)uiQ.push({t,f:()=>buzz(8)})}
   /* hits: hold a note on the lead or bass strip and it plays again on every beat of the chosen rhythm */
   if(ribLive!==null&&repLN!=null&&repHit('lrep',s)&&t-ribDownT>.07){strumNote(repLN,t,false);strumEnd(t+sd*.55)}
   if(bassLive!==null&&bassNote!=null&&repHit('brep',s)&&t-bassDownT>.07){bassPlay(bassNote,t,false);bassStop(t+sd*.6)}
