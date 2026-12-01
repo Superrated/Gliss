@@ -7,22 +7,23 @@ const tl=$('#tl'),tx=tl.getContext('2d');tl.addEventListener('click',loopEditor)
 /* loop editor: every block is half a bar; tap one, then tap a chord (or Keep) */
 function loopEditor(){
   if(!loop||loopSt!=='play'){say(loopSt==='off'?'Record a loop first, then tap here to edit it.':'Wait until the loop has recorded.');return}
-  let sel=-1;const nC=loop.len/8;
+  let sel=-1;const nC=loop.len/8,SRL=[['','as the song'],['8','8ths'],['off','offbeat'],['dot','dotted'],['16','16ths'],['4','quarters'],['skank','skank'],['clave','clave'],['gallop','gallop']];
   const draw=()=>{const ev=loop.ev.slice().sort((a,b)=>a.o-b.o);let last=ev.length?ev[ev.length-1].pad:cur;
     const cells=[];for(let c=0;c<nC;c++){const inC=ev.filter(e=>e.o>=c*8&&e.o<c*8+8);const fe=inC.length?inC[inC.length-1].f:undefined;if(inC.length)last=inC[inC.length-1].pad;cells.push({f:fe,set:inC.length>0,pad:last,odd:inC.some(e=>e.o%8),brk:!!(loop.brk&&loop.brk[c])})}
     $('#ledg').innerHTML=cells.map((x,c)=>`<button data-c="${c}" class="lc ${x.set?'set':''} ${c===sel?'sel':''} ${c%2?'':'bar'} ${x.brk?'brk':''}">${c%2?'':`<i>${c/2+1}</i>`}<b>${x.set?(x.pad+1)+(x.f>0?'▲':x.f<0?'▼':''):'·'}</b><small>${chordName(x.pad)}</small></button>`).join('');
     $('#lpads').innerHTML=[0,1,2,3,4,5].map(i=>`<button class="chip" data-p="${i}" ${sel<0?'disabled':''}>${i+1} · ${chordName(i)}</button>`).join('')+`<button class="chip" data-p="-1" ${sel<=0?'disabled':''}>Keep last</button><button class="chip ${sel>=0&&loop.brk&&loop.brk[sel]?'on':''}" data-p="-2" ${sel<0?'disabled':''}>Break</button>`+
       (()=>{const own=sel>=0&&cells[sel].set,f=own?cells[sel].f:undefined;return [[-1,'▼ Darker'],[0,'Normal'],[1,'▲ Brighter']].map(([v,n])=>`<button class="chip ${own&&(f===v||(v===0&&f==null))?'on':''}" data-v="${v}" ${own?'':'disabled'}>${n}</button>`).join('')})();
     /* what plays in the chosen block: tap to switch a layer on or off there */
-    const LK=PUNCH.filter(x=>x[3]<2&&!['echo','wash','build'].includes(x[0])).map(x=>x[0]);
+    const LK=PUNCH.map(x=>x[0]);
     if(sel<0)$('#llay').innerHTML='<div class="lhint">Tap a block to see and change what plays in it.</div>';
     else{const st=k=>{let n=0;for(let o=sel*8;o<sel*8+8;o++)if(loop.mv[o]&&loop.mv[o][k])n++;return n===8?'on':n?'part':''};
       let ld=false;for(let o=sel*8;o<sel*8+8;o++)if(loop.im[o]&&loop.im[o].rb!=null)ld=true;
       $('#llay').innerHTML=`<div class="lhint">In block ${sel+1}:</div>`+LK.map(k=>`<button data-l="${k}" class="${st(k)}">${PUNCH.find(x=>x[0]===k)[1]}</button>`).join('')+
-        `<button data-l="lead" class="${ld?'on':''}" ${ld?'':'disabled'}>${ld?'LEAD ✕':'NO LEAD'}</button>`}
+        `<button data-l="lead" class="${ld?'on':''}" ${ld?'':'disabled'}>${ld?'LEAD ✕':'NO LEAD'}</button>`+
+        `<button data-l="sr" class="wide ${loop.sr&&loop.sr[sel]?'on':''}">STAB STYLE HERE: ${(SRL.find(x=>x[0]===((loop.sr&&loop.sr[sel])||''))||SRL[0])[1].toUpperCase()} ▸</button>`}
     const hasLead=loop.im.some(x=>x&&x.rb!=null),hasAu=loop.au&&Object.keys(loop.au).length;
     $('#ltools').innerHTML=`<button class="chip" data-t="lead" ${hasLead?'':'disabled'}>Clear lead</button><button class="chip" data-t="moves" ${hasAu?'':'disabled'}>Clear moves</button><button class="chip" data-t="dbl" ${loop.len>=256?'disabled':''}>Double loop</button>`};
-  $('#pbox').innerHTML='<h2>Edit loop<button class="chip" id="pclose">Done</button></h2><div class="opt"><div>Each block is half a bar. Tap a block, then the chord it should change to; ▼ Darker and ▲ Brighter pick the variation of that chord. "Keep last" lets the chord before it ring on. Break makes the last beat of a block go quiet. Below, switch layers on or off in the chosen block. Undo is in the loop menu.</div></div><div class="ledg" id="ledg"></div><div class="shsec" id="etabs"><button class="chip on" data-e="c">Chords</button><button class="chip" data-e="l">Layers</button></div><div class="lpads" id="lpads"></div><div class="llay" id="llay" hidden></div><div class="ltools" id="ltools"></div>';
+  $('#pbox').innerHTML='<h2>Edit loop<button class="chip" id="pclose">Done</button></h2><div class="opt"><div>Each block is half a bar. Tap a block, then the chord it should change to; ▼ Darker and ▲ Brighter pick the variation of that chord. "Keep last" lets the chord before it ring on. Break makes the last beat of a block go quiet. Layers and moves: switch any layer or move (Stab, Turn, Pedal, Swell…) on or off in the chosen block, and give it its own stab style. Undo is in the loop menu.</div></div><div class="ledg" id="ledg"></div><div class="shsec" id="etabs"><button class="chip on" data-e="c">Chords</button><button class="chip" data-e="l">Layers and moves</button></div><div class="lpads" id="lpads"></div><div class="llay" id="llay" hidden></div><div class="ltools" id="ltools"></div>';
   $('#etabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.e==='c';$('#lpads').hidden=!c;$('#llay').hidden=c;document.querySelectorAll('#etabs button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#pick').classList.add('open');draw();
   const tm=setInterval(()=>{if(!$('#pick').classList.contains('open')||!loop){clearInterval(tm);return}const o=((visStep-loop.start)%loop.len+loop.len)%loop.len,c=Math.floor(o/8);
@@ -30,6 +31,7 @@ function loopEditor(){
   $('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
   $('#ledg').addEventListener('click',e=>{const b=e.target.closest('.lc');if(!b)return;sel=+b.dataset.c;draw()});
   $('#llay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||sel<0||!loop)return;const k=b.dataset.l;snapLoop();
+    if(k==='sr'){if(!loop.sr)loop.sr={};const i=SRL.findIndex(x=>x[0]===(loop.sr[sel]||''));const v=SRL[(i+1)%SRL.length][0];if(v)loop.sr[sel]=v;else delete loop.sr[sel];draw();return}
     if(k==='lead'){for(let o=sel*8;o<sel*8+8;o++)if(loop.im[o])loop.im[o]={bs:loop.im[o].bs||[0,0,0,0],rb:null}}
     else{const turnOn=!b.classList.contains('on');for(let o=sel*8;o<sel*8+8;o++){const m=Object.assign({},loop.mv[o]||{});if(turnOn)m[k]=1;else delete m[k];loop.mv[o]=m}delete latched[k]}
     draw();paint()});
@@ -38,7 +40,7 @@ function loopEditor(){
     if(t==='moves'){loop.au={};say('Knob moves cleared. The knobs are free again.')}
     if(t==='dbl'){const L=loop.len,cp=a=>{const r=[];for(let o=0;o<L;o++)r[o]=a[o];for(let o=0;o<L;o++)r[o+L]=a[o]?JSON.parse(JSON.stringify(a[o])):a[o];return r};
       loop.ev=loop.ev.concat(loop.ev.map(x=>({o:x.o+L,pad:x.pad})));loop.mv=cp(loop.mv);loop.im=cp(loop.im);
-      Object.keys(loop.au||{}).forEach(k=>loop.au[k]=loop.au[k].concat(loop.au[k]));const nb={};Object.keys(loop.brk||{}).forEach(c=>{nb[c]=true;nb[+c+L/8]=true});loop.brk=nb;
+      Object.keys(loop.au||{}).forEach(k=>loop.au[k]=loop.au[k].concat(loop.au[k]));const nb={};Object.keys(loop.brk||{}).forEach(c=>{nb[c]=true;nb[+c+L/8]=true});loop.brk=nb;{const ns={};Object.keys(loop.sr||{}).forEach(c=>{ns[c]=loop.sr[c];ns[+c+L/8]=loop.sr[c]});loop.sr=ns}
       loop.len=L*2;say('The loop is now '+loop.len/16+' bars: change the second half in the editor.');$('#pick').classList.remove('open');setTimeout(loopEditor,30);return}
     draw();paint()});
   $('#lpads').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||sel<0||!loop)return;if(b.dataset.v!==undefined){const o=sel*8,v=+b.dataset.v;snapLoop();loop.ev.filter(x=>x.o>=o&&x.o<o+8).forEach(x=>{if(v)x.f=v;else delete x.f});draw();return}

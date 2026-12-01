@@ -251,14 +251,14 @@ function build(){
     $('#pbox').onclick=e=>{const b=e.target.closest('.lmenu button');if(!b||b.disabled)return;const a=b.dataset.a,close=()=>{$('#pick').classList.remove('open');$('#pbox').onclick=null};
       if(a==='lvar'){P.lvar=P.lvar===false;save();draw();return}
       if(a==='odub'){odub=!odub;odState={};if(odub)snapLoop();close()}
-      else if(a==='undo'){const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;if(u.len)loop.len=u.len;say('Undone.')}draw()}
+      else if(a==='undo'){const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;loop.sr=u.sr||{};if(u.len)loop.len=u.len;say('Undone.')}draw()}
       else if(a==='ab'){pendSlot=pendSlot>=0?-1:1-lslot;if(pendSlot>=0)say(lbank[pendSlot]?'Loop '+other+' at the next bar.':'Loop '+other+' records from the next bar.');close()}
       else if(a==='chain'){close();openChain()}
       else if(a==='edit'){close();loopEditor()}
       else if(a==='midi'){saveMidi();close()}
       else if(a==='clear'){if(!clr){clr=true;draw();return}snapAll('clearing the loop');clearLoop();lbank[lslot]=null;undoSt=[];if(chain&&!lbank[1-lslot])chain='';close()}
       paint()}};
-  $('#undo').addEventListener('click',()=>{const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;if(u.len)loop.len=u.len;say('Undone.')}paint()});
+  $('#undo').addEventListener('click',()=>{const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;loop.sr=u.sr||{};if(u.len)loop.len=u.len;say('Undone.')}paint()});
   const fd=pg=>FADERS.filter(x=>x[2]===pg).map(([k,n,,mn=0,mx=1,st=.01])=>`<div class="fd"><label for="f-${k}">${n}</label><input type="range" id="f-${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><output id="o-${k}"></output></div>`).join('');
   $('#fadersS').innerHTML=fd('S');$('#fadersD').innerHTML=fd('D');$('#fadersG').innerHTML=fd('G');$('#fadersLp').innerHTML=fd('LP');$('#fadersLq').innerHTML=fd('LQ');$('#fadersBp').innerHTML=fd('BP');
   FADERS.forEach(([k,,,mn=0,mx=1])=>{const el=$('#f-'+k);if(!el)return;const show=()=>{el.value=P[k];el.style.setProperty('--p',(P[k]-mn)/(mx-mn)*100+'%');const f=90*Math.pow(200,P.filt);

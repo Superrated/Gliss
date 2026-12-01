@@ -45,7 +45,7 @@ function schedStep(s,t,dur){
     if(loop.brk&&loop.brk[Math.floor(o/8)]&&o%8===4)[A.bkS,A.bkX].forEach(n=>{hold(n.gain,t);n.gain.setTargetAtTime(0,t,.008);n.gain.setTargetAtTime(1,t+4*sd-.006,.003)});
     const pass=Math.floor((s-loop.start)/loop.len);lpPass=pass;
     loopVar={shim:P.lvar!==false&&pass%2===1&&o>=loop.len-16};
-    const pm=Object.assign({},loop.mv[o]||{},loopVar.shim?{shim:1}:{}),im=loop.im[o]||{bs:[0,0,0,0],rb:null};let chg=false;
+    srOv=(loop.sr&&loop.sr[Math.floor(o/8)])||'';const pm=Object.assign({},loop.mv[o]||{},loopVar.shim?{shim:1}:{}),im=loop.im[o]||{bs:[0,0,0,0],rb:null};let chg=false;
     PUNCH.forEach(([k])=>{const v=!!pm[k];if(v!==!!loopOn[k]){loopOn[k]=v;chg=true}});
     if(chg)uiQ.push({t,f:()=>{momentsApply();paint()}});
     if(im.bs.some((v,k)=>v!==bsL[k])){const nb=im.bs.slice();uiQ.push({t,f:()=>{for(let k=0;k<4;k++)bsL[k]=nb[k]}})}
@@ -104,7 +104,7 @@ function schedStep(s,t,dur){
   }
   /* gate punch-in */
   /* STAB: the whole chord is plucked in rhythm: each hit opens the chord filter and lets it fall, with a short ringing tail */
-  const fStab=(P.srhy||'')[0]==='f',lArp=on('stab')&&(P.srhy==='larp'||P.srhy==='lrnd'),gOn=on('stab')&&!fStab&&!lArp,SR={'8':[0,2,4,6,8,10,12,14],off:[2,6,10,14],dot:[0,3,6,8,11,14],'16':[...Array(16).keys()],'4':[0,4,8,12],tres:[0,6,12],clave:[0,3,6,10,12],garage:[0,3,6,10,13],skank:[4,12],gallop:[0,3,4,7,8,11,12,15],dbl:[0,1,4,5,8,9,12,13]}[P.srhy||'8']||[0,2,4,6,8,10,12,14];
+  const fStab=srK()[0]==='f',lArp=on('stab')&&(srK()==='larp'||srK()==='lrnd'),gOn=on('stab')&&!fStab&&!lArp,SR={'8':[0,2,4,6,8,10,12,14],off:[2,6,10,14],dot:[0,3,6,8,11,14],'16':[...Array(16).keys()],'4':[0,4,8,12],tres:[0,6,12],clave:[0,3,6,10,12],garage:[0,3,6,10,13],skank:[4,12],gallop:[0,3,4,7,8,11,12,15],dbl:[0,1,4,5,8,9,12,13]}[srK()]||[0,2,4,6,8,10,12,14];
   /* Stab fades in over one bar and back out over half a bar: between hits the chord sinks a little more each step */
   const G=A.gate.gain,F=A.sf.frequency,sl=P.slen??.35;
   stabAmt=gOn?Math.min(1,stabAmt+1/3):Math.max(0,stabAmt-1/4);if(A.stabS)A.stabS.gain.setTargetAtTime(gOn?.3*stabAmt:0,t,.06);
@@ -117,7 +117,7 @@ function schedStep(s,t,dur){
          Each style has its own length, brightness and ring; the Stab length slider scales the length. */
       const gap=Math.min(...SR.map(x=>((x-b+16)%16)||16))*sd,
         ST={'16':[.45,9500,.008,.2],dbl:[.45,9500,.008,.2],gallop:[.5,9500,.009,.22],'8':[.5,10500,.012,.3],off:[.42,13500,.01,.25],skank:[.3,14500,.012,.25],
-            dot:[.5,10500,.03,.4],tres:[.5,10500,.035,.4],clave:[.5,10500,.03,.4],garage:[.5,11000,.028,.38],'4':[.62,8500,.045,.45]}[P.srhy||'8']||[.5,10500,.012,.3],
+            dot:[.5,10500,.03,.4],tres:[.5,10500,.035,.4],clave:[.5,10500,.03,.4],garage:[.5,11000,.028,.38],'4':[.62,8500,.045,.45]}[srK()]||[.5,10500,.012,.3],
         len=Math.max(.03,Math.min(gap*.92,gap*ST[0]*(.5+sl*1.4))),pk=Math.max(flF,Math.min(16000,ST[1]*(.75+.25*acc))),fs=flF+(pk-flF)*ST[3];
       G.setTargetAtTime(Math.max(acc*1.12,flG),t,.0015);G.setTargetAtTime(Math.max(acc,flG),t+.008,.012);G.setTargetAtTime(flG,t+len,ST[2]);
       F.setTargetAtTime(pk,t,.0015);F.setTargetAtTime(fs,t+.006,Math.max(.012,len*.35));F.setTargetAtTime(flF,t+len,ST[2]*1.5)}
@@ -125,7 +125,7 @@ function schedStep(s,t,dur){
   else if(was.gate||G.value<.99){hold(G,t);G.setTargetAtTime(1,t,.05);hold(F,t);F.setTargetAtTime(18000,t,.05)}
   was.gate=gOn;
   /* LINE ARP: the chord itself becomes the arpeggio: one line sounds at a time, the others wait, all still gliding */
-  if(lArp){const ord=IDX.slice().sort((x,y)=>LN[x].midi-LN[y].midi),seq=[0,1,2,3,4,5,4,3,2,1],sel=P.srhy==='lrnd'?ord[(Math.random()*6)|0]:ord[seq[lineArpI++%seq.length]];
+  if(lArp){const ord=IDX.slice().sort((x,y)=>LN[x].midi-LN[y].midi),seq=[0,1,2,3,4,5,4,3,2,1],sel=srK()==='lrnd'?ord[(Math.random()*6)|0]:ord[seq[lineArpI++%seq.length]];
     LN.forEach((L,i)=>{if(!L.nodes)return;const g=L.nodes.vg.gain;hold(g,t);g.setTargetAtTime(i===sel?1:0,t,i===sel?.004:.035)});lineArpOn=true}
   else if(lineArpOn){lineArpOn=false;LN.forEach(L=>{if(L.nodes){hold(L.nodes.vg.gain,t);L.nodes.vg.gain.setTargetAtTime(1,t,.05)}})}
   /* reese bass */
@@ -162,7 +162,7 @@ function schedStep(s,t,dur){
   arp2Step(b,t,dur);
   
   /* FILTER MOVE: the whole synth opens and closes in rhythm */
-  {const F=A.fr.frequency,m=on('stab')&&(P.srhy||'')[0]==='f'?{fpump:'pump',fwob:'wob',fgate:'gate',fsweep:'sweep',ffade:'fade',fswell:'swell',fbreath:'breath',fdub:'dub',fstep:'steps',fdbl:'dbl'}[P.srhy]:'off',TG2=[1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0];
+  {const F=A.fr.frequency,m=on('stab')&&srK()[0]==='f'?{fpump:'pump',fwob:'wob',fgate:'gate',fsweep:'sweep',ffade:'fade',fswell:'swell',fbreath:'breath',fdub:'dub',fstep:'steps',fdbl:'dbl'}[srK()]:'off',TG2=[1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0];
     if(m==='pump'){if(b%4===0){F.setTargetAtTime(350,t,.006);F.setTargetAtTime(16000,t+.04,sd*1.3)}}
     else if(m==='wob'){if(b%2===0){F.setTargetAtTime(9000,t,.02);F.setTargetAtTime(450,t+sd*.5,sd*.55)}}
     else if(m==='gate'){if(TG2[b]){F.setTargetAtTime(12000,t,.004);F.setTargetAtTime(260,t+dur*.55,.02)}}
@@ -369,7 +369,7 @@ function loopDone(){const lp=loop;if(!lp)return;lp.snd=snapSnd();lp.au={};const 
   AK.forEach((k,j)=>{let v=[],last=null;for(let o=0;o<lp.len;o++){if(a0[o])last=a0[o][j];v.push(last)}const f=v.find(x=>x!==null);if(f===undefined)return;v=v.map(x=>x===null?f:x);
     if(Math.max(...v)-Math.min(...v)>.02)lp.au[k]=v});delete lp.au0;
   const used={};lp.mv.forEach(m=>m&&Object.keys(m).forEach(k=>used[k]=1));Object.keys(used).forEach(k=>delete latched[k])}
-let barFlash=0,clearArm=0,undoSt=[];const snapLoop=()=>{if(loop){undoSt.push(JSON.parse(JSON.stringify({ev:loop.ev,mv:loop.mv,im:loop.im,au:loop.au||{},brk:loop.brk||{},len:loop.len})));if(undoSt.length>12)undoSt.shift()}};
+let barFlash=0,clearArm=0,undoSt=[];const snapLoop=()=>{if(loop){undoSt.push(JSON.parse(JSON.stringify({ev:loop.ev,mv:loop.mv,im:loop.im,au:loop.au||{},brk:loop.brk||{},sr:loop.sr||{},len:loop.len})));if(undoSt.length>12)undoSt.shift()}};
 /* ---------- freeze: the current chord keeps sounding as a slowly shifting drone ---------- */
 let frz=null;
 function freezeSync(t){
