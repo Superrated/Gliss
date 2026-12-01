@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.965** — Guide and both tours cover the latest additions: parts and SONG ▾, the record count-in, start on your first note, the Keys button and loops that keep their notes.
 - **0.964** — Lead and bass loops keep their notes when you change Keys (or Range) after recording. Loops recorded before this update still follow the setting.
 - **0.963** — A **Keys** button under the lead and bass strips: many, medium or few keys (few keys are wide and easy to hit).
 - **0.962** — Start on your first note, while the music is stopped: tap Rec (the strip shows PLAY TO START), and your first touch starts the music and the recording together on beat one.
