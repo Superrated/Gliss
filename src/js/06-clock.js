@@ -54,9 +54,9 @@ function schedStep(s,t,dur){
   /* lead and bass loops: what you play on the strip is recorded from the next bar and repeats; the notes follow every chord change.
      Overdub: what you play replaces that part of the loop, the rest keeps playing */
   capRing[s%64]={s,rb:ribLive};if(ribLive!==null)lastPlay=s;
-  looperStep(hook,ribLive,s,b,t,'Lead',(rb,t)=>{if(loopSeg>=0)return;const l=leadLad(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==hookSeg){strumNote(l[sg],t,hookSeg>=0);hookSeg=sg}},
+  looperStep(hook,ribLive,s,b,t,'Lead',(rb,t)=>{if(loopSeg>=0)return;const l=hook.full?strumLad():leadLad(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==hookSeg){strumNote(l[sg],t,hookSeg>=0);hookSeg=sg}},
     t=>{if(hookSeg>=0){if(ribLive===null&&loopSeg<0)strumEnd(t);hookSeg=-1}});
-  looperStep(hookB,bassLive,s,b,t,'Bass',(rb,t)=>{const l=bassLadZ(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==bassSeg){bassPlay(l[sg],t,bassSeg>=0);bassSeg=sg}},
+  looperStep(hookB,bassLive,s,b,t,'Bass',(rb,t)=>{const l=hookB.full?bassLad():bassLadZ(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==bassSeg){bassPlay(l[sg],t,bassSeg>=0);bassSeg=sg}},
     t=>{if(bassSeg>=0){if(bassLive===null)bassStop(t);bassSeg=-1}});
   respStep(s,b,t);
   if(leadM!=null&&ribLive===null&&!A.L.on&&t-leadT>.6){leadM=null;leadRoom(null,t)}
@@ -245,7 +245,7 @@ function start(){
   if(fading){clearTimeout(fading);fading=0;hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.05);paint();return}
   if(!ctx)init();ctx.resume();wake(true);
   [hook,hookB].forEach(H=>{if(H.wait){H.wait=false;recOv(H,null)}});
-  [hook,hookB].forEach(H=>{if(H.first){H.first=false;const rl=recLen(H);Object.assign(H,{st:'rec',start:0,len:0,rb:[],closeAt:rl?rl*16:null,early:false})}else if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
+  [hook,hookB].forEach(H=>{if(H.first){H.first=false;const rl=recLen(H);Object.assign(H,{st:'rec',full:true,start:0,len:0,rb:[],closeAt:rl?rl*16:null,early:false})}else if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
   /* a chord loop that was playing survives Stop and Play, like the lead and bass loops */
   const keepLoop=loop&&loopSt==='play'?loop:null;
   playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();if(keepLoop){loop=keepLoop;loop.start=0;loopSt='play'}ribSound=false;
@@ -292,19 +292,22 @@ let odState={},fTouch={},chain='',ci=0,hook={st:'off',start:0,len:32,rb:[]},hook
 /* keep the bars of lead that end at 'end' (a bar line): 2 bars, or 1 if the first was empty; it starts repeating on the next bar line */
 /* the lead loop button: tap to record (from the next bar), tap again to close the loop at the end of that bar.
    While it plays: tap to overdub, tap again to stop overdubbing. Hold to delete. */
+/* a loop remembers its notes as places on the full strip, so changing Keys (or Range) later does not change what it plays */
+function ribFull(H,x){if(x==null||!H.full)return x;const z=+(H===hookB?P.bzoom:P.lzoom)||0;if(!z)return x;
+  const n=(H===hookB?bassLad():strumLad()).length,k=Math.min(n,Math.max(z===1?6:5,Math.round(n*(z===1?.66:.45)))),a=Math.round((n-k)/2);return (a+Math.min(k-1,Math.floor(x*k))+.5)/n}
 function looperStep(H,live,s,b,t,name,play,end){
   if(b===0&&hsOf(H).pend>=0){hSwap(H,s);if(H.st==='off')end(t);uiQ.push({t,f:paint})}
   /* armed: count the beats down on the strip itself, with a soft tick, so the start is never a surprise */
   if(H.st==='arm'){const left=(H.armAt??(s-b+16))-s;
     if(left>0&&left<=16&&left%4===0){const n=left/4;recClick(t,false,.3);uiQ.push({t,f:()=>{buzz(12);recOv(H,n,'arm')}})}
-    if(left<=0){H.st='rec';H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
+    if(left<=0){H.st='rec';H.full=true;H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
   /* while recording without drums you still hear a soft click on every beat */
   if(H.st==='rec'&&b%4===0&&s>H.start&&(!on('beat')||MUTE.d||(SOLO&&SOLO!=='d')))recClick(t,b===0,.14);
-  if(H.st==='rec'){const o=s-H.start;H.rb[o]=live;if(b%4===0)uiQ.push({t,f:recLabels});
+  if(H.st==='rec'){const o=s-H.start;H.rb[o]=ribFull(H,live);if(b%4===0)uiQ.push({t,f:recLabels});
     if((H.closeAt!=null&&s+1>=H.closeAt)||o+1>=128){const kept=H.rb.some(x=>x!=null);H.len=o+1;H.closeAt=null;H.early=false;H.st=kept?'play':'off';
       uiQ.push({t,f:()=>{paint();say(kept?name+' loop: '+Math.round(H.len/16)+' bar'+(H.len>16?'s':'')+'. Tap to overdub, hold for copy, double or delete.':'Nothing played, so no '+name.toLowerCase()+' loop was kept.')}})}}
   if((H.st==='play'||H.st==='dub')&&s>=H.start){const o=((s-H.start)%H.len+H.len)%H.len;
-    if(H.st==='dub'&&live!==null)H.rb[o]=live;const qz=H===hookB?P.bqz:P.lqz,oo=qz==='8'?o-(o%2):o,tt=qz==='sw'&&o%2===1?t+60/P.bpm/4*.36:t;
+    if(H.st==='dub'&&live!==null)H.rb[o]=ribFull(H,live);const qz=H===hookB?P.bqz:P.lqz,oo=qz==='8'?o-(o%2):o,tt=qz==='sw'&&o%2===1?t+60/P.bpm/4*.36:t;
     const rb=H.rb[oo];if(rb!=null&&live===null)play(rb,tt);else end(t)}}
 
 /* lead and bass each have their own loops A and B, separate from the chord loops */
@@ -339,7 +342,7 @@ function recMenu(H){const nm=H===hook?'Lead':'Bass',O=H===hook?hookB:hook,on=H.s
   $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
   $('#rlen').onclick=e=>{const b=e.target.closest('button');if(!b)return;P[rk]=b.dataset.v;save();document.querySelectorAll('#rlen button').forEach(x=>x.classList.toggle('on',x===b));recLabels()};
   $('#pbox .lmenu').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;snapAll((H===hook?'lead':'bass')+' loop change');
-    if(a==='copy'){Object.assign(O,{st:'play',start:H.start,len:H.len,rb:H.rb.slice(0,H.len),closeAt:null});say('Copied to the '+(H===hook?'bass':'lead')+'.')}
+    if(a==='copy'){Object.assign(O,{st:'play',start:H.start,len:H.len,rb:H.rb.slice(0,H.len),closeAt:null,full:!!H.full});say('Copied to the '+(H===hook?'bass':'lead')+'.')}
     else if(a==='dbl'){const r=H.rb.slice(0,H.len);H.rb=r.concat(r);H.len*=2;say('Now '+H.len/16+' bars.')}
     else if(a==='half'){H.len/=2;H.rb=H.rb.slice(0,H.len);say('Now '+H.len/16+' bars.')}
     else if(a==='del')hookDel(H);

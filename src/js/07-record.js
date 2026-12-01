@@ -27,7 +27,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   const emitL=(H,k,lo,hi,z,oc)=>{if(!hl(H))return;let cur2=null;
     for(let o=0;o<=lp.len;o++){const rb=o<lp.len?H.rb[o%H.len]:null;let m=null;if(rb!=null){const l=ladAt(o,lo,hi,z);m=l[Math.min(l.length-1,Math.floor(rb*l.length))]+oc}
       if(m!==cur2){if(cur2!==null)add(k,o*T,0,cur2,0);if(m!==null)add(k,o*T,1,m,100);cur2=m}}};
-  emitL(hook,3,60,93,P.lzoom,P.loct||0);emitL(hookB,4,31,55,P.bzoom,0);
+  emitL(hook,3,60,93,hook.full?0:P.lzoom,P.loct||0);emitL(hookB,4,31,55,hookB.full?0:P.bzoom,0);
   /* the Beat tab: bassline row and drums, part B where it plays */
   if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37,m:60};
     for(let o=0;o<lp.len;o++){const bar=Math.floor(o/16)+1,G=(P.bvar!=='0'&&P.gridB&&bar%(+P.bvar)===0)?P.gridB:P.grid,b=o%16;if(!G)continue;

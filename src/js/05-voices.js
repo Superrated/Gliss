@@ -83,11 +83,11 @@ function pullOf(from,to){if(from===to)return 0;const a=chordAt(from),b=chordAt(t
 const SC=(()=>{try{const a=JSON.parse(localStorage.getItem('gliss-scenes')||'null');if(Array.isArray(a)&&a.length===4)return a}catch(e){}return [null,null,null,null]})();let pendScene=-1,curScene=-1,scSaveMode=false,scCount=0;
 const scSave=()=>{try{localStorage.setItem('gliss-scenes',JSON.stringify(SC))}catch(e){}};
 const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
-function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice()}:null;
+function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice(),full:!!h.full}:null;
   const keep=SC[i]?{name:SC[i].name,morph:SC[i].morph}:{};SC[i]={...keep,loop:loop&&loopSt==='play'?cp(loop):null,hook:lp(hook),hookB:lp(hookB),lat:Object.keys(latched).filter(k=>latched[k]),blite:!!P.blite,filt:P.filt,res:P.res,set:P.set,mute:Object.assign({},MUTE),solo:SOLO};scSave();curScene=i;buzz(15);say('Part '+'ABCD'[i]+' saved.');paint()}
 function sceneApply(i,s,t){const X=SC[i];if(!X)return;curScene=i;
   if(X.loop){loop=cp(X.loop);loop.start=s;loopSt='play';lbank[lslot]=loop;undoSt=[];odub=false}else if(loopSt!=='off'){clearLoop();lbank[lslot]=null}
-  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
+  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null,full:!!v.full});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
   Object.keys(latched).forEach(k=>delete latched[k]);X.lat.forEach(k=>latched[k]=true);P.blite=X.blite;const f0=P.filt,r0=P.res;P.filt=X.filt;P.res=X.res;Object.assign(MUTE,X.mute);SOLO=X.solo;
   if(X.morph||P.smorph==='on'){const bar=60/P.bpm*4,T0=performance.now()+(t-ctx.currentTime)*1000,f1=X.filt,r1=X.res;P.filt=f0;P.res=r0;mT=1;const iv=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-T0)/(bar*1000)));P.filt=f0+(f1-f0)*k;P.res=r0+(r1-r0)*k;applyMacros();if(k>=1)clearInterval(iv)},40)}
   const setChg=X.set!==P.set;P.set=X.set;
