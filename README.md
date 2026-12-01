@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.960** — Fix: Gliss did not start (no vibes, no sound) when it was reopened with an LFO set to "In time", which four vibes do.
 - **0.959** — A song is its four **parts** A B C D (the scenes, renamed). **SONG ▾** on the Jam tab opens the song sheet: name the song, four save slots, and save or load the whole song as a file (with your sample). Recording a lead or bass loop is clearer: the strip counts down (REC IN 3, 2, 1, with ticks), turns red with the bar number while it records, and buzzes at the start. Removed the separate A / B loops for lead and bass.
 - **0.958** — Vibes use the LFO in time: Deep dub (bass, 4 bars), Trance lift (lead, 1/8), Eerie 84 (lead, 1 bar), Monolith (lead, 2 bars). Guide and both tours cover the latest additions: LFO in time, echo Off, strip height = brighter and longer, the analog leads, Timing › Steady, the bass variation and the loop A / B switch on Jam.
 - **0.957** — Lead and bass LFO can run **in time** with the music: the speed slider then picks a note length (4 bars … 1/16).

@@ -50,8 +50,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#oledseg button'
 /* LFOs on the bass and lead filters: speed from slow sweeps (0.05 Hz) to fast wobbles (8 Hz), depth from none to deep */
 function lfoHz(v){return .05*Math.pow(160,v??.3)}
 /* LFO in time with the music: the speed slider then picks a note length instead of a free speed */
-const LFO_DIV=[[16,'4 bars'],[8,'2 bars'],[4,'1 bar'],[2,'1/2 bar'],[1,'1 beat'],[.5,'1/8'],[1/3,'1/8 triplet'],[.25,'1/16']];
-function lfoDiv(v){return LFO_DIV[Math.max(0,Math.min(7,Math.floor((v??.3)*8)))]}
+/* the list lives inside the function on purpose: this is called while the page starts, before code down here has run */
+function lfoDiv(v){const D=[[16,'4 bars'],[8,'2 bars'],[4,'1 bar'],[2,'1/2 bar'],[1,'1 beat'],[.5,'1/8'],[1/3,'1/8 triplet'],[.25,'1/16']];return D[Math.max(0,Math.min(7,Math.floor((v??.3)*8)))]}
 function lfoRate(k){const sy=P[k==='blfs'?'blsy':'llsy']==='on',v=P[k]??(k==='llfs'?.5:.3);return sy?P.bpm/60/lfoDiv(v)[0]:lfoHz(v)}
 function lfoLabel(k){return P[k==='blfs'?'blsy':'llsy']==='on'?lfoDiv(P[k]??(k==='llfs'?.5:.3))[1]:lfoHz(P[k]).toFixed(2)+' Hz'}
 function lfoApply(){if(!ctx)return;const t=ctx.currentTime;
