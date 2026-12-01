@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.020** — **Sound and vibes**: a presence lift (around 2.8 kHz) in the master and less low boost, lighter glue compression, every vibe levelled to about −10 LUFS with everything on and volume at max. Every vibe now uses the newer features where they fit: Drum feel (human feel, ghost notes, snare layer, crunch, room), a master style, chord/arp brightness; Midnight jazz gets jazz ornaments, the jazz Answer voice and a lighter bass.
 - **1.019** — **Tidier screens**: on phones the page tabs sit at the bottom, in thumb reach. One Undo (↶) in the loop row instead of two. Key ↑, chord length and Stab are bigger. Taller tap targets, Stab always shows ▾, tidier Sound page, Glide's Arrive pictures in two rows so the page fits. Help shows a one-line performance summary; Details ▾ opens the numbers.
 - **1.018** — **Tablet and desktop**: on wide screens Jam always has a second page beside it (Play to start with). On tablets in portrait the picture gets the spare room and text and controls are larger.
 - **1.017** — **Loudness**: the master no longer squashes. With everything at maximum the vibes land at about −10 LUFS (−9 to −11.4) with the limiter at rest; normal playing is a little quieter than before. The chord set list fits without scrolling.
