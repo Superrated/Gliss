@@ -149,3 +149,8 @@ function songFileIn(done){const inp=document.createElement('input');inp.type='fi
       const m=JSON.parse(new TextDecoder().decode(b));if(!m||!m.P||!m.gliss){say('That is not a Gliss song file.');return}
       if(m.smp){try{localStorage.setItem('gliss-smp',m.smp);smpRestore()}catch(e){}}
       window.songLoad(m,'Song loaded'+(m.P.songName?': '+m.P.songName:'')+'.');if(done)done()}catch(e){say('Could not read that file.')}};inp.click()}
+
+/* KEYS under each strip: fewer keys are wider and easier to hit, more keys reach higher and lower (same setting as Range in Sound ▾, and as pinching the strip) */
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#lkeysb,#bkeysb');if(!x)return;const k=x.id==='lkeysb'?'lzoom':'bzoom';
+  P[k]=String(((+P[k]||0)+1)%3);document.querySelectorAll('[data-k='+k+'] button').forEach(b=>b.classList.toggle('on',b.dataset.v===P[k]));save();paint();
+  say((k==='lzoom'?'Lead':'Bass')+' strip: '+['many keys (the full range).','a medium number of keys.','few, wide keys (easiest to hit).'][+P[k]])});

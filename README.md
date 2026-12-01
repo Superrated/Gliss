@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.963** — A **Keys** button under the lead and bass strips: many, medium or few keys (few keys are wide and easy to hit).
 - **0.962** — Start on your first note, while the music is stopped: tap Rec (the strip shows PLAY TO START), and your first touch starts the music and the recording together on beat one.
 - **0.961** — Better count-in for lead and bass recording: a big number on the strip, a clear pitched tick on every beat (higher on the "one", never in a WAV recording), always at least three ticks (if the bar is nearly over, the whole next bar is counted), and a soft click on each beat while recording when no drums play.
 - **0.960** — Fix: Gliss did not start (no vibes, no sound) when it was reopened with an LFO set to "In time", which four vibes do.
