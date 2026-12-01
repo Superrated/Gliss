@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.024** — **Contemporary pass**: every vibe sets its stereo width and keeps the low end in mono; Night drive gets a clap, chord sidechain, plate and ping-pong; Lo-fi a gentle pump; Liquid rain more room. **Midnight jazz**: arps start on, a vibraphone-like bell in swung 8ths over two octaves with accents, a soft quarter-note second arp. New arp speed **1/8 swing** (also in Neo-soul).
 - **1.023** — **Edge**: an exciter in the master makes new upper harmonics from the mids, so mellow sounds cut through without getting louder (stronger in Neo-soul, Afro dusk, Deep dub, Midnight jazz, Lo-fi; off in Eco). Crisper Brush kit (brighter, louder hats and snare), more attack on Wurli and Rhodes.
 - **1.022** — Brighter FM piano (more bite on the attack) and Wurli; Deep dub's filter a little more open with less sub; Neo-soul's sub lighter and ducking more under the kick.
 - **1.021** — **Pro master**: a look-ahead true-peak limiter (catches peaks before they happen, also between samples). **Mix ▾ › Meter**: momentary, short-term and integrated loudness (LUFS), peak, stereo correlation and the balance of lows, low mids, presence and air against where commercial tracks sit. **Export › WAV loudness**: As played, Streaming −14 or Loud −9 LUFS, levelled after recording with peaks under −1 dB, and dithered. Vibes re-levelled to −10 LUFS with everything on.

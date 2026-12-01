@@ -18,6 +18,7 @@ const arpNote=(i,pat)=>pool[arpIdx(i,pat,pool.length)];
 function arpEvents(b,t,dur,rate){
   const sd=60/P.bpm/4,ev=[];
   if(rate==='8'){if(b%2===0)ev.push([t,sd*2])}
+  else if(rate==='8sw'){if(b%4===0)ev.push([t,sd*8/3]);else if(b%4===2)ev.push([t+sd*2/3,sd*4/3])}
   else if(rate==='16')ev.push([t,dur]);
   else if(rate==='32')ev.push([t,dur/2],[t+dur/2,dur/2]);
   else if(b%2===0)for(let k=0;k<3;k++)ev.push([t+k*sd*2/3,sd*2/3]);
