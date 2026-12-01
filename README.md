@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.016** — **Status line** on the Jam picture while playing: loop and bar (or recording), the part, the moves that are on and what is muted.
 - **1.015** — **Pickers**: buttons that used to cycle (Play: Notes, Repeat, Ornament, 2nd voice, Strum, Keys, Dive; Jam: chord length; Glide: Chord starts, Pad glow, Early chords) now open a list of every choice with a one-line explanation. **Plainer names**: Lift → Key ↑, Turn → Passing chord, Smear → Slow glide, Wash → Big reverb, Gravity → Pad glow, Push → Early chords, Hits → Repeat, Voice → 2nd voice.
 - **1.014** — Jazz reworked around your own playing. **Ornament › Jazz** (Play, under the lead): quick notes that circle the note you go to, little runs over big jumps, a turn on a held note. **Voice › Answer**: pause your lead and a soft piano answers with a lick that lands on the next chord. **Jazz style** (Smooth, Bebop, Blues) for both. The Jazz hands button is gone; Jam is back to five moves per row. Licks use 16th notes at slower tempos.
 - **1.013** — **Jazz hands**: a new move on Jam. Hold it and a soft piano plays jazz licks that fit each chord and land on a strong note (3rd or 7th) of the next one; every lick is built new. Options in Play › Lead Sound ▾ › Jazz: style (Smooth, Bebop, Blues), sound (soft piano, vibes, reed), range. Level in Mix ▾. Sound page: Volume moved to Mix ▾ › Levels, Space only in Mix ▾ › Space, Tremolo speed is now a slider next to Tremolo.

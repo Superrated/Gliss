@@ -27,3 +27,20 @@ function optPick(id){const sp=OPTS[id];if(!sp)return;const [k,title,o]=sp,el=doc
   $('#pick').classList.add('open')}
 document.addEventListener('click',e=>{if(optBusy||!e.isTrusted)return;const x=e.target.closest&&e.target.closest(Object.keys(OPTS).map(i=>'#'+i).join(','));if(!x)return;
   e.stopImmediatePropagation();e.preventDefault();optPick(x.id)},true);
+
+/* ---------- status line on the Jam picture: where you are and what is on, in one line ----------
+   Loop and bar, the part, the moves that are on, and what is muted. While stopped it shows the touch hint instead. */
+const STN={frz:'Freeze',oct:'Octave',smear:'Slow glide',build:'Build',stab:'Stab',soft:'Softer',nochd:'No chords',spark:'Spark',low:'Low only',vswell:'Swell',vpulse:'Pulse',stag:'One by one',shim:'Shimmer',pedal:'Pedal',turn:'Passing',bloomb:'Breathe',echo:'Echo',wash:'Big reverb'};
+function stLine(){const el=document.getElementById('stline'),sc=el&&el.parentElement;if(!el)return;
+  if(!playing){el.textContent='';sc.classList.remove('st');return}
+  const o=[];
+  if(loop&&loopSt==='play'){const n=loop.len/16,b=Math.floor((((visStep-loop.start)%loop.len)+loop.len)%loop.len/16)+1;o.push('Loop '+'AB'[lslot]+' · bar '+b+'/'+n)}
+  else if(loop&&loopSt==='rec'){const n=loop.len/16,b=Math.floor(Math.max(0,visStep-loop.start)/16)+1;o.push('● rec bar '+Math.min(b,n)+'/'+n)}
+  else if(loopSt==='arm')o.push('rec on next bar');
+  else o.push('bar '+(((Math.floor(visStep/16))%4)+1)+'/4');
+  if(typeof curScene!=='undefined'&&curScene>=0)o.push('part '+'ABCD'[curScene]);
+  const mv=Object.keys(STN).filter(k=>on(k)).map(k=>STN[k]);if(mv.length)o.push(mv.slice(0,3).join(', ')+(mv.length>3?' +'+(mv.length-3):''));
+  const MN={c:'chords',l:'lead',a:'arp',b:'bass',d:'drums'};
+  if(SOLO)o.push('solo '+MN[SOLO]);else{const m=Object.keys(MN).filter(k=>MUTE[k]).map(k=>MN[k]);if(m.length)o.push(m.join(', ')+' muted')}
+  const tx=o.join(' · ');if(el.textContent!==tx)el.textContent=tx;sc.classList.add('st')}
+{const sc=document.querySelector('#pg-jam .scope');if(sc){sc.insertAdjacentHTML('beforeend','<div class="stline" id="stline"></div>');setInterval(stLine,250)}}
