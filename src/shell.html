@@ -19,7 +19,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.014</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.015</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -30,7 +30,7 @@
       <div class="scnrow"><button class="scnl" id="scsave" aria-label="Save the jam into a scene: tap here, then a slot">＋ PART</button><div class="scn" id="scn"><button data-i="0">A</button><button data-i="1">B</button><button data-i="2">C</button><button data-i="3">D</button></div><button class="scnl" id="songb" aria-label="Song: save or load the whole song with its four parts">SONG ▾</button></div>
       <div class="row" id="looprow"><button class="chip" id="setbtn" style="height:32px" aria-label="Change chord set"></button><canvas id="tl"></canvas><button class="chip" id="lbars" style="height:32px" aria-label="Loop length"></button><button class="chip" id="lab" style="height:32px;padding:0 9px" aria-label="Switch between loop A and loop B; hold for a chain like A A B A" hidden></button><button class="chip" id="undo" style="height:32px;padding:0 10px" aria-label="Undo last loop change" hidden>↶</button><button class="chip" id="loop" style="height:32px">Loop</button></div>
       <div class="pads" id="pads"></div>
-      <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Lift ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="gundo" style="height:30px;flex:none;padding:0 10px" aria-label="Undo the last change">↶ Undo</button></div>
+      <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Key ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="gundo" style="height:30px;flex:none;padding:0 10px" aria-label="Undo the last change">↶ Undo</button></div>
       <div class="punch" id="punchJ"></div><div class="morep" id="morep" hidden></div>
       <div class="xyrow"><div class="xyt" id="xyt" aria-label="Switch this strip: filter pad, mutes or energy"><button data-v="filter" class="on">FILTER<small>tap: mute ›</small></button><button data-v="mute">MUTE<small>tap: energy ›</small></button><button data-v="energy">ENERGY<small>tap: filter ›</small></button></div><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas><div class="mgrid" id="mgrid" hidden></div><div class="egp" id="egp" hidden><input type="range" id="egr" min="0" max="100" step="1" aria-label="Energy: slide right to add beat, bass and arps"><div class="egl" id="egl"></div></div></div>
     </section>
@@ -47,7 +47,7 @@
       <div class="glab">LINES MOVE <small>which note each line goes to</small></div><div class="gthumbs g3" id="glm"></div>
       <div class="glab">BEFORE CHORD <small>what plays just before a chord lands</small></div><div class="gthumbs glinr" id="glinv"></div>
       <div class="gcard"><div class="glab">TIMING <small>how the lines glide and pulse</small></div><div class="faders" id="fadersG"></div></div>
-      <div class="gcyc"><button class="chip" id="gqc" aria-label="Chord starts: tap for the next option"></button><button class="chip" id="ggravc" aria-label="Gravity: chords that pull glow; lines lean to your choice"></button><button class="chip" id="gpush" aria-label="Push: chords land an 8th note before the bar"></button></div><div class="seg gseg" id="gq" hidden></div>
+      <div class="gcyc"><button class="chip" id="gqc" aria-label="Chord starts: tap for the next option"></button><button class="chip" id="ggravc" aria-label="Pad glow: pads that follow well light up"></button><button class="chip" id="gpush" aria-label="Early chords: chords land an 8th note before the bar"></button></div><div class="seg gseg" id="gq" hidden></div>
       <div class="seg gseg" id="glin" hidden></div>
       <div class="seg gseg" id="ggrav" hidden><button data-v="on">On</button><button data-v="off">Off</button></div>
     </section>

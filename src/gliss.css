@@ -474,3 +474,5 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .srow[data-k=resp]{display:grid;grid-template-columns:62px repeat(3,1fr);gap:4px}
 .srow[data-k=resp] span{grid-row:1/3}
 @media (max-height:700px){.spanel .srow button{height:25px}.spanel{gap:4px}}
+
+.optl{grid-template-columns:1fr}.optl button{padding:9px 12px}.optl button b{font-size:14px}.optl button small{font-size:11px}
