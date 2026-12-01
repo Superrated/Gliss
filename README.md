@@ -33,7 +33,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 **Play**
 - A **lead strip** and a **bass strip**: slide to play notes that always fit; higher on the strip is brighter. Notes play instantly (or snap to the beat).
 - Under each strip: follow the chords or stay in key, **Hits** (hold a note and it repeats in rhythm), Scoop, a second Voice, Strum, Dive.
-- **Rec** loops for lead and bass, each with its own **A / B** loop (separate from the chord loops), 16 bass presets, and full sound panels (22 lead sounds, glide on/off, range, sustain and more).
+- **Rec** loops for lead and bass, 16 bass presets, and full sound panels (22 lead sounds, glide on/off, range, sustain and more).
 - A live picture of what you play.
 
 **Glide** — the chord change as a picture: drag the start, pick how lines arrive and move, timing, chord starts, note runs, gravity and **Push** (chords land an 8th note early).
@@ -42,7 +42,7 @@ On iPhone, switch the silent switch off, or web audio may stay muted.
 
 **Beat** — 8 drum kits (including Punchy and Breaks), fills, a 16-step grid with kick, snare, hats, open hat, clap, perc, **your own sample** and a bass row; accent and soft steps; part B; tempo, swing and kick duck.
 
-**Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords with your swipes and Push, lead, lead and bass loops A and B, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
+**Keep your music** — four save slots, WAV recording, a MIDI file of every part (chords with your swipes and Push, lead, lead and bass loops, bassline, drums with accents, both arps), a song file, undo. Settings and scenes survive a reload.
 
 **Phone-friendly** — no scrolling pages, swipe between tabs, a tablet layout (Jam next to the other page), a true-black screen option, low latency, idle voices sleep to save battery, and an Eco mode for weaker phones.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.959** — A song is its four **parts** A B C D (the scenes, renamed). **SONG ▾** on the Jam tab opens the song sheet: name the song, four save slots, and save or load the whole song as a file (with your sample). Recording a lead or bass loop is clearer: the strip counts down (REC IN 3, 2, 1, with ticks), turns red with the bar number while it records, and buzzes at the start. Removed the separate A / B loops for lead and bass.
 - **0.958** — Vibes use the LFO in time: Deep dub (bass, 4 bars), Trance lift (lead, 1/8), Eerie 84 (lead, 1 bar), Monolith (lead, 2 bars). Guide and both tours cover the latest additions: LFO in time, echo Off, strip height = brighter and longer, the analog leads, Timing › Steady, the bass variation and the loop A / B switch on Jam.
 - **0.957** — Lead and bass LFO can run **in time** with the music: the speed slider then picks a note length (4 bars … 1/16).
 - **0.956** — Changing Timing (Fast / Steady) no longer loses your jam: chords, loops, scenes, mutes and settings come back on the first tap. On the lead strip, plucked notes ring longer the higher you play and stop shorter lower down.

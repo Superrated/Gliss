@@ -59,7 +59,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   const trk=(name,evs,chn)=>{evs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const d=[0,255,3,...vlq(name.length),...str(name)];let last=0;
     evs.forEach(([tk,on,n,v])=>{d.push(...vlq(tk-last),(on===2?176:on?144:128)|chn,n&127,v);last=tk});d.push(0,255,47,0);return chunk('MTrk',d)};
   const us=Math.round(60e6/P.bpm),tempo=chunk('MTrk',[0,255,81,3,(us>>16)&255,(us>>8)&255,us&255,0,255,88,4,4,2,24,8,0,255,47,0]);
-  const parts=[['Chords',0],['Low',1],['Lead',2],['Lead loop '+'AB'[hsL.slot],3],['Bass loop '+'AB'[hsB.slot],4],['Bassline',5],['Drums',9],['Arp 1',6],['Arp 2',7],['Lead loop '+'AB'[1-hsL.slot],10],['Bass loop '+'AB'[1-hsB.slot],11]].map(([n,ch],i)=>[n,tr[i],ch]).filter(([n,e])=>e.some(x=>x[1]===1));
+  const parts=[['Chords',0],['Low',1],['Lead',2],['Lead loop',3],['Bass loop',4],['Bassline',5],['Drums',9],['Arp 1',6],['Arp 2',7],['Lead loop '+'AB'[1-hsL.slot],10],['Bass loop '+'AB'[1-hsB.slot],11]].map(([n,ch],i)=>[n,tr[i],ch]).filter(([n,e])=>e.some(x=>x[1]===1));
   return new Uint8Array([...chunk('MThd',[0,1,0,parts.length+1,0,96]),...tempo,...parts.flatMap(([n,e,ch])=>[...trk(n,e,ch)])])}
 function saveMidi(){const d=loopMidi();if(!d){say('Record a loop or turn on the beat first.');return}if(!dl){say('Saving files is not available here.');return}
   if(dl.plain){dl.save({filename:'gliss-loop.mid',data:new Blob([d],{type:'audio/midi'})});say('Saved gliss-loop.mid.');return}

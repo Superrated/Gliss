@@ -60,7 +60,10 @@ function lfoApply(){if(!ctx)return;const t=ctx.currentTime;
 
 /* lead and bass loops: a set length (1, 2, 4 or 8 bars) so recording stops by itself; Free = tap to stop */
 function recLen(H){const v=(H===hookB?P.brl:P.lrl)||'2';return v==='free'?0:+v}
-function recLabels(){[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q,H,nm])=>{const hb=document.querySelector(q);if(!hb)return;const rl=recLen(H);
+/* a big sign on the strip you are recording: orange while it counts in, red while it records */
+function recOv(H,txt,cls){const el=document.getElementById(H===hookB?'bassr':'lead');if(!el)return;let o=el.querySelector('.recov');
+  if(!txt){if(o)o.remove();return}if(!o){o=document.createElement('div');el.appendChild(o)}o.className='recov '+cls;o.textContent=txt}
+function recLabels(){[hook,hookB].forEach(H=>{if(H.st==='rec'){const rl=recLen(H),bar=Math.floor((step-H.start)/16)+1;recOv(H,'● REC'+(rl?' · bar '+Math.min(bar,rl)+' of '+rl:' · bar '+bar),'rec')}else if(H.st!=='arm')recOv(H,null)});[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q,H,nm])=>{const hb=document.querySelector(q);if(!hb)return;const rl=recLen(H);
   let L;if(H.st==='rec'){const o=Math.max(0,step-H.start),bar=Math.min(Math.floor(o/16)+1,rl||99);L=H.early?['● Rec','closing on the bar…']:rl?['● Rec','bar '+bar+' of '+rl]:['● Rec','tap: stop']}
   else L={off:['Rec',rl?rl+' bar'+(rl>1?'s':''):'free'],arm:['Rec','starts on the bar'],play:['▶ Loop','tap: overdub'],dub:['● Dub','tap: stop']}[H.st]||['Rec',nm];
   hb.innerHTML='<b>'+L[0]+'</b><small>'+L[1]+'</small>';hb.classList.toggle('on',H.st==='play');hb.classList.toggle('arm',H.st==='arm');hb.classList.toggle('recl',H.st==='rec'||H.st==='dub')});
@@ -68,14 +71,14 @@ function recLabels(){[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q
     b.innerHTML='<b>'+'AB'[S.slot]+'</b><small>'+(S.pend>=0?'→ '+'AB'[S.pend]:S.bank[o]?'tap: '+'AB'[o]:'AB'[o]+' empty')+'</small>';b.classList.toggle('pend',S.pend>=0)});
   document.querySelectorAll('.mab').forEach(el=>{const S=el.dataset.h==='l'?hsL:hsB;el.textContent=S.pend>=0?'AB'[S.slot]+' → '+'AB'[S.pend]:'loop '+'AB'[S.slot];el.classList.toggle('pend',S.pend>=0)})}
 
-/* scenes: labels with names and a countdown, the Save button, and the menu you get by holding a scene */
+/* parts: labels with names and a countdown, the Save button, and the menu you get by holding a part */
 function scnLabels(){document.querySelectorAll('#scn button').forEach((x,i)=>{const X=SC[i],L='ABCD'[i];
   const nm=X&&X.name?X.name:X?'':'empty',cd=pendScene===i&&scCount>0?`<i class="scd">${scCount}</i>`:'';
   x.innerHTML=`<b>${L}</b>${nm?`<small>${nm}</small>`:''}${cd}`;x.classList.toggle('savep',scSaveMode)});
-  const sv=document.getElementById('scsave');if(sv){sv.textContent=scSaveMode?'TAP A SLOT':'＋ SAVE';sv.classList.toggle('on',scSaveMode)}}
-document.addEventListener('click',e=>{if(e.target.id!=='scsave')return;scSaveMode=!scSaveMode;scnLabels();if(scSaveMode)say('Tap A, B, C or D to store the jam there. Tap ＋ Save again to cancel.')});
+  const sv=document.getElementById('scsave');if(sv){sv.textContent=scSaveMode?'TAP A SLOT':'＋ PART';sv.classList.toggle('on',scSaveMode)}}
+document.addEventListener('click',e=>{if(e.target.id!=='scsave')return;scSaveMode=!scSaveMode;scnLabels();if(scSaveMode)say('Tap A, B, C or D to store the jam there. Tap ＋ Part again to cancel.')});
 function sceneMenu(i){const X=SC[i],L='ABCD'[i],NM=['Intro','Verse','Chorus','Break','Drop','Outro'];
-  $('#pbox').innerHTML=`<h2>Scene ${L}${X&&X.name?' · '+X.name:''}<button class="chip" id="pclose">Done</button></h2>
+  $('#pbox').innerHTML=`<h2>Part ${L}${X&&X.name?' · '+X.name:''}<button class="chip" id="pclose">Done</button></h2>
    <div class="opt"><div>Save</div><div class="seg"><button id="smSave">${X?'Save the jam over '+L:'Save the jam in '+L}</button></div></div>
    ${X?`<div class="opt"><div>Name</div><div class="seg" id="smName">${NM.map(n=>`<button data-n="${n}" class="${X.name===n?'on':''}">${n}</button>`).join('')}<button data-n="">No name</button></div></div>
    <div class="opt"><div>Change into ${L}</div><div class="seg" id="smMorph"><button data-v="0" class="${X.morph?'':'on'}">Jump on the bar</button><button data-v="1" class="${X.morph?'on':''}">Morph over a bar</button></div></div>
@@ -86,8 +89,8 @@ function sceneMenu(i){const X=SC[i],L='ABCD'[i],NM=['Intro','Verse','Chorus','Br
   if(!X)return;
   $('#smName').onclick=e=>{const b=e.target.closest('button');if(!b)return;X.name=b.dataset.n||undefined;scSave();scnLabels();sceneMenu(i)};
   $('#smMorph').onclick=e=>{const b=e.target.closest('button');if(!b)return;X.morph=b.dataset.v==='1';scSave();sceneMenu(i)};
-  $('#smCopy').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;snapAll('copying scene '+L);SC[j]=JSON.parse(JSON.stringify(X));scSave();scnLabels();say('Scene '+L+' copied to '+'ABCD'[j]+'.');close()};
-  $('#smClear').onclick=()=>{snapAll('clearing scene '+L);SC[i]=null;if(curScene===i)curScene=-1;if(pendScene===i)pendScene=-1;scSave();paint();say('Scene '+L+' cleared.');close()}}
+  $('#smCopy').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;snapAll('copying part '+L);SC[j]=JSON.parse(JSON.stringify(X));scSave();scnLabels();say('Part '+L+' copied to '+'ABCD'[j]+'.');close()};
+  $('#smClear').onclick=()=>{snapAll('clearing part '+L);SC[i]=null;if(curScene===i)curScene=-1;if(pendScene===i)pendScene=-1;scSave();paint();say('Part '+L+' cleared.');close()}}
 
 /* ---------- the Sample sheet: record or load, trim, tune ---------- */
 let smpBusy=false;
@@ -131,3 +134,17 @@ try{const c=sessionStorage.getItem('gliss-carry');if(c){sessionStorage.removeIte
   const go=()=>{document.removeEventListener('pointerdown',go,true);try{window.songLoad(m.d,'Timing is now '+(P.lat==='steady'?'Steady':'Fast')+'. Your jam is back.');if(!m.play)stop()}catch(e){}};
   document.addEventListener('pointerdown',go,true);
   setTimeout(()=>{const p=document.getElementById('pick');if(p)p.classList.remove('open');say('Timing changed. Tap anywhere to pick up your jam.')},300)}}catch(e){}
+
+/* ---------- a whole song as a file: everything the Song sheet saves, plus your sample ---------- */
+function songFileOut(){if(!dl){say('Saving files is not available here.');return}
+  const m=window.songData();try{m.smp=localStorage.getItem('gliss-smp')||null}catch(e){}m.gliss=1;
+  const nm=(P.songName||'gliss-song').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'gliss-song',bytes=new TextEncoder().encode(JSON.stringify(m));
+  if(dl.plain){dl.save({filename:nm+'.gliss',data:new Blob([bytes],{type:'application/json'})});say('Saved '+nm+'.gliss.');return}
+  dl.save({filename:nm+'.zip',data:zipStore(nm+'.gliss',bytes)}).then(()=>say('Saved '+nm+'.zip. The song file is inside it.')).catch(()=>say('Could not save the file.'))}
+function songFileIn(done){const inp=document.createElement('input');inp.type='file';inp.accept='.gliss,.json,.zip,application/json,application/zip';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{let b=new Uint8Array(await f.arrayBuffer());
+      /* a zip made by Gliss holds one stored (not compressed) file: read it straight out */
+      if(b[0]===80&&b[1]===75){const v=new DataView(b.buffer),n=v.getUint16(26,true),x=v.getUint16(28,true),sz=v.getUint32(18,true);b=b.slice(30+n+x,30+n+x+sz)}
+      const m=JSON.parse(new TextDecoder().decode(b));if(!m||!m.P||!m.gliss){say('That is not a Gliss song file.');return}
+      if(m.smp){try{localStorage.setItem('gliss-smp',m.smp);smpRestore()}catch(e){}}
+      window.songLoad(m,'Song loaded'+(m.P.songName?': '+m.P.songName:'')+'.');if(done)done()}catch(e){say('Could not read that file.')}};inp.click()}

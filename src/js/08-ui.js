@@ -336,11 +336,8 @@ function build(){
     $('#pbox .lmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
       if(a==='wav'){$('#pick').classList.remove('open');$('#rec').click()}
       else if(a==='midi'){saveMidi();$('#pick').classList.remove('open')}
-      else if(a==='open')$('#gfile').click();
-      else if(a==='save'){if(!dl){say('Saving files is not available here.');return}const d=new TextEncoder().encode(JSON.stringify(Object.assign({gliss:1},window.songData())));
-        const nm='gliss-song-'+new Date().toISOString().slice(0,10)+'.gliss';
-        if(dl.plain){dl.save({filename:nm,data:new Blob([d],{type:'application/json'})});say('Saved '+nm+'.')}
-        else dl.save({filename:nm.replace('.gliss','.zip'),data:zipStore(nm,d)}).then(()=>say('Saved a zip with '+nm+' inside.')).catch(()=>say('Could not save the file.'));
+      else if(a==='open'){$('#pick').classList.remove('open');songFileIn()}
+      else if(a==='save'){songFileOut();
         $('#pick').classList.remove('open')}})});
   $('#tune').addEventListener('click',()=>{document.querySelectorAll('#oledseg button').forEach(x=>x.classList.toggle('on',x.dataset.v===(P.oled||'off')));$('#sheet').classList.add('open')});$('#fguide').addEventListener('click',()=>{$('#sheet').classList.remove('open');guide()});
   /* tap tempo: tap in time, the last few taps set the tempo */
@@ -351,7 +348,7 @@ function build(){
   {const KEY='gliss-mem',rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}},wr=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
     const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
     const summary=m=>{const q=m.P,on=(m.lat||[]).map(k=>(PUNCH.find(p=>p[0]===k)||[,k])[1].toLowerCase()).slice(0,4).join(', ');
-      return (SETS[q.set]||SETS[0]).n+' · '+NOTE[q.key]+' · '+q.bpm+' bpm · '+(SOUNDS[q.snd]||SOUNDS.saw)[0]+(m.song?((m.song.bank[0]&&m.song.bank[1])?' · loops A+B':(m.song.bank[0]||m.song.bank[1])?' · loop':'')+(m.song.chain?' · '+m.song.chain:'')+(m.song.hook?' · lead loop':'')+(m.song.hookB?' · bass loop':'')+(m.song.hsl&&m.song.hsl.bank.filter(Boolean).length+(m.song.hsb?m.song.hsb.bank.filter(Boolean).length:0)?' · A/B':'')+(m.song.scenes&&m.song.scenes.some(Boolean)?' · scenes':''):m.loop?' · loop':'')+(on?' · '+on:'')};
+      return (SETS[q.set]||SETS[0]).n+' · '+NOTE[q.key]+' · '+q.bpm+' bpm · '+(SOUNDS[q.snd]||SOUNDS.saw)[0]+(m.song?((m.song.bank[0]&&m.song.bank[1])?' · loops A+B':(m.song.bank[0]||m.song.bank[1])?' · loop':'')+(m.song.chain?' · '+m.song.chain:'')+(m.song.hook?' · lead loop':'')+(m.song.hookB?' · bass loop':'')+(m.song.hsl&&m.song.hsl.bank.filter(Boolean).length+(m.song.hsb?m.song.hsb.bank.filter(Boolean).length:0)?' · A/B':'')+(m.song.scenes&&m.song.scenes.some(Boolean)?' · parts':''):m.loop?' · loop':'')+(on?' · '+on:'')};
     const songData=()=>({P:JSON.parse(JSON.stringify(P)),lat:Object.keys(latched).filter(k=>latched[k]),flv:JSON.parse(JSON.stringify(FLV)),cur,when:Date.now(),
       loop:null,song:(()=>{const pk=x=>x?{len:x.len,ev:x.ev,mv:x.mv,im:x.im,au:x.au||{},brk:x.brk||{},snd:x.snd||null,mev:x.mev||null,mu0:x.mu0||null}:null,bank=[lbank[0],lbank[1]];
         bank[lslot]=loop&&loopSt==='play'?loop:lbank[lslot];const hk=h=>h.st==='play'||h.st==='dub'?{len:h.len,rb:h.rb.slice(0,h.len)}:null;return{bank:bank.map(pk),lslot,chain,hook:hk(hook),hookB:hk(hookB),hsl:{slot:hsL.slot,bank:hsL.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},hsb:{slot:hsB.slot,bank:hsB.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},scenes:JSON.parse(JSON.stringify(SC)),mute:Object.assign({},MUTE),solo:SOLO}})()});
@@ -370,14 +367,15 @@ function build(){
       if(ctx){applyLeadFx();applyBass();applyMute()}if(window.redrawGrid)redrawGrid();UIR.forEach(f=>f());if(window.setHV)setHV();save();paint();say(msg);return true};
     window.songData=songData;window.songLoad=songLoad;
     const open=()=>{const a=rd();
-      $('#pbox').innerHTML='<h2>Save / load<button class="chip" id="pclose">Done</button></h2><div class="opt"><div>Save keeps the whole song: chord set, key, tempo, sounds, mixer, buttons that are on, the beat with part B, loops A and B, the chain, the lead and bass loops, the scenes and the mutes.</div></div><div class="slots">'+
-        [0,1,2,3].map(i=>{const m=a[i];return `<div class="slot ${m?'':'empty'}"><div><b>Slot ${i+1}${m?'':' · empty'}</b><small>${m?esc(summary(m))+' · '+new Date(m.when||Date.now()).toLocaleDateString():'Nothing saved yet'}</small></div>`+
-          `<button class="chip" data-act="save" data-i="${i}">${m?'Save over':'Save here'}</button><button class="chip ${m?'on':''}" data-act="load" data-i="${i}" ${m?'':'disabled style="opacity:.35"'}>Load</button></div>`}).join('')+'</div><div class="opt"><div>Take the playing loop into your music software</div><button class="chip" id="midibtn" style="height:40px">Save loop as MIDI file</button></div>';
+      $('#pbox').innerHTML='<h2>Song<button class="chip" id="pclose">Done</button></h2><div class="opt"><div>A song is everything at once: its four parts A B C D, chords, key, tempo, sounds, mixer, beat, loops and mutes.</div><input class="songnm" id="songnm" maxlength="28" placeholder="Song name" value="'+esc(P.songName||'')+'"></div><div class="slots">'+
+        [0,1,2,3].map(i=>{const m=a[i];return `<div class="slot ${m?'':'empty'}"><div><b>${m&&m.P.songName?esc(m.P.songName):'Slot '+(i+1)}${m?'':' · empty'}</b><small>${m?esc(summary(m))+' · '+new Date(m.when||Date.now()).toLocaleDateString():'Nothing saved yet'}</small></div>`+
+          `<button class="chip" data-act="save" data-i="${i}">${m?'Save over':'Save here'}</button><button class="chip ${m?'on':''}" data-act="load" data-i="${i}" ${m?'':'disabled style="opacity:.35"'}>Load</button></div>`}).join('')+'</div><div class="opt"><div>Keep a song outside Gliss, or move it to another phone</div><div class="seg"><button id="songout">Save song as file</button><button id="songin">Load song file</button></div></div><div class="opt"><button class="chip" id="midibtn" style="height:36px">Save loop as MIDI file</button></div>';
+      $('#songnm').addEventListener('input',e=>{P.songName=e.target.value.trim();save()});$('#songout').addEventListener('click',songFileOut);$('#songin').addEventListener('click',()=>songFileIn(()=>$('#pick').classList.remove('open')));
       $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
       $('#midibtn').addEventListener('click',saveMidi);$('#pbox .slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;
         if(b.dataset.act==='save'){if(a[i]&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to replace';return}store(i);open()}
         else{load(i);$('#pick').classList.remove('open')}})};
-    $('#savebtn').addEventListener('click',open)}
+    $('#savebtn').addEventListener('click',open);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#songb'))open()})}
   {const pb=$('#play');let ht=0,longDone=false;
     pb.addEventListener('pointerdown',()=>{longDone=false;ht=setTimeout(()=>{longDone=true;allOff()},650)});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>pb.addEventListener(ev,()=>clearTimeout(ht)));

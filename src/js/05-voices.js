@@ -79,20 +79,20 @@ function applyMute(){muteRec();if(!ctx||!A.muC)return;const t=ctx.currentTime,tc
 function pullOf(from,to){if(from===to)return 0;const a=chordAt(from),b=chordAt(to),ra=(P.key+a[0])%12,rb=(P.key+b[0])%12,pa=[0,...Q[a[1]][1]].map(x=>(ra+x)%12),pb=[0,...Q[b[1]][1]].map(x=>(rb+x)%12);
   const common=pb.filter(x=>pa.includes(x)).length,iv=(rb-ra+12)%12,move={5:1,7:.55,2:.5,10:.45,9:.4,3:.35,8:.35,4:.3,1:.45,11:.3,6:.15,0:0}[iv]||.2;
   return Math.max(0,Math.min(1,common*.12+move*.6+(a[1]==='alt'||a[1]==='b9'||a[1]==='d13'?(iv===5?.3:0):0)))}
-/* scenes: four snapshots of the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a new one starts at the next bar */
+/* parts: four snapshots of the whole jam (chord loop, lead and bass loops, locked moves, filter, mutes); a new one starts at the next bar */
 const SC=(()=>{try{const a=JSON.parse(localStorage.getItem('gliss-scenes')||'null');if(Array.isArray(a)&&a.length===4)return a}catch(e){}return [null,null,null,null]})();let pendScene=-1,curScene=-1,scSaveMode=false,scCount=0;
 const scSave=()=>{try{localStorage.setItem('gliss-scenes',JSON.stringify(SC))}catch(e){}};
 const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
-function sceneSave(i){if(SC[i])snapAll('saving over scene '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice()}:null;
-  const keep=SC[i]?{name:SC[i].name,morph:SC[i].morph}:{};SC[i]={...keep,loop:loop&&loopSt==='play'?cp(loop):null,hook:lp(hook),hookB:lp(hookB),lat:Object.keys(latched).filter(k=>latched[k]),blite:!!P.blite,filt:P.filt,res:P.res,set:P.set,mute:Object.assign({},MUTE),solo:SOLO};scSave();curScene=i;buzz(15);say('Scene '+'ABCD'[i]+' saved.');paint()}
+function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice()}:null;
+  const keep=SC[i]?{name:SC[i].name,morph:SC[i].morph}:{};SC[i]={...keep,loop:loop&&loopSt==='play'?cp(loop):null,hook:lp(hook),hookB:lp(hookB),lat:Object.keys(latched).filter(k=>latched[k]),blite:!!P.blite,filt:P.filt,res:P.res,set:P.set,mute:Object.assign({},MUTE),solo:SOLO};scSave();curScene=i;buzz(15);say('Part '+'ABCD'[i]+' saved.');paint()}
 function sceneApply(i,s,t){const X=SC[i];if(!X)return;curScene=i;
   if(X.loop){loop=cp(X.loop);loop.start=s;loopSt='play';lbank[lslot]=loop;undoSt=[];odub=false}else if(loopSt!=='off'){clearLoop();lbank[lslot]=null}
   [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
   Object.keys(latched).forEach(k=>delete latched[k]);X.lat.forEach(k=>latched[k]=true);P.blite=X.blite;const f0=P.filt,r0=P.res;P.filt=X.filt;P.res=X.res;Object.assign(MUTE,X.mute);SOLO=X.solo;
   if(X.morph||P.smorph==='on'){const bar=60/P.bpm*4,T0=performance.now()+(t-ctx.currentTime)*1000,f1=X.filt,r1=X.res;P.filt=f0;P.res=r0;mT=1;const iv=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-T0)/(bar*1000)));P.filt=f0+(f1-f0)*k;P.res=r0+(r1-r0)*k;applyMacros();if(k>=1)clearInterval(iv)},40)}
   const setChg=X.set!==P.set;P.set=X.set;
-  uiQ.push({t,f:()=>{applyMacros();applyMute();momentsApply();UIR.forEach(f=>f());paint();if(setChg)build&&0;say('Scene '+'ABCD'[i]+'.')}})}
-/* global undo: a snapshot before each bigger change (a vibe or preset, an option, the beat grid, a loop or scene action, loading) */
+  uiQ.push({t,f:()=>{applyMacros();applyMute();momentsApply();UIR.forEach(f=>f());paint();if(setChg)build&&0;say('Part '+'ABCD'[i]+'.')}})}
+/* global undo: a snapshot before each bigger change (a vibe or preset, an option, the beat grid, a loop or part action, loading) */
 const UNDO=[];let undoT=0,undoL='';
 function snapAll(label,soft){const now=Date.now();if(soft&&label===undoL&&now-undoT<3000)return;undoT=now;undoL=label;
   UNDO.push({label,P:JSON.parse(JSON.stringify(P)),lat:Object.keys(latched).filter(k=>latched[k]),hook:cp(hook),hookB:cp(hookB),hsL:cp(hsL),hsB:cp(hsB),lbank:cp([lbank[0],lbank[1]]),lslot,loop:loop&&loopSt==='play'?cp(loop):null,SC:cp(SC),MUTE:Object.assign({},MUTE),SOLO});
