@@ -495,12 +495,19 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .scope.st .vthint{display:none}
 .setl.cmp{grid-template-columns:repeat(3,1fr);gap:4px}.setl.cmp button{padding:5px 8px;gap:0}.setl.cmp button b{font-size:13px}.setl.cmp button small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:500px){.setl.cmp{grid-template-columns:repeat(4,1fr)}.setl.cmp button small{display:none}.setl.cmp button{padding:8px 6px;text-align:center}}
+/* tablet portrait: bigger text and controls, pads capped so the picture gets room */
+@media (min-width:700px) and (max-width:899px){
+  .chip{font-size:14px}.pb.big b{font-size:12px}.pb.big svg{width:22px;height:22px}
+  .srow button{font-size:12.5px;height:38px}.srow span{font-size:11px;width:84px}
+  .fd label,.fd output{font-size:12px}.stline,.vthint{font-size:12.5px}
+  .pads{flex:0 1 auto!important;max-height:380px}.scoperow{max-height:none!important;flex:1 1 0!important}
+  .pad b{font-size:30px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.017</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.018</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -3340,6 +3347,11 @@ function stLine(){const el=document.getElementById('stline'),sc=el&&el.parentEle
   if(SOLO)o.push('solo '+MN[SOLO]);else{const m=Object.keys(MN).filter(k=>MUTE[k]).map(k=>MN[k]);if(m.length)o.push(m.join(', ')+' muted')}
   const tx=o.join(' · ');if(el.textContent!==tx)el.textContent=tx;sc.classList.add('st')}
 {const sc=document.querySelector('#pg-jam .scope');if(sc){sc.insertAdjacentHTML('beforeend','<div class="stline" id="stline"></div>');setInterval(stLine,250)}}
+
+/* ---------- wide screens: Jam on the left, and always a second page on the right (Play by default) ---------- */
+function wideFix(){if(innerWidth<900)return;if(['play','glide','shape','drums'].every(n=>{const p=document.getElementById('pg-'+n);return !p||p.hidden})){const t=document.querySelector('.tabs [data-pg=play]');if(t)t.click()}}
+wideFix();addEventListener('resize',()=>{clearTimeout(wideFix.t);wideFix.t=setTimeout(wideFix,150)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tabs'))setTimeout(wideFix,0)});
 </script>
 </body>
 </html>

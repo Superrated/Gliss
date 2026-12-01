@@ -44,3 +44,8 @@ function stLine(){const el=document.getElementById('stline'),sc=el&&el.parentEle
   if(SOLO)o.push('solo '+MN[SOLO]);else{const m=Object.keys(MN).filter(k=>MUTE[k]).map(k=>MN[k]);if(m.length)o.push(m.join(', ')+' muted')}
   const tx=o.join(' · ');if(el.textContent!==tx)el.textContent=tx;sc.classList.add('st')}
 {const sc=document.querySelector('#pg-jam .scope');if(sc){sc.insertAdjacentHTML('beforeend','<div class="stline" id="stline"></div>');setInterval(stLine,250)}}
+
+/* ---------- wide screens: Jam on the left, and always a second page on the right (Play by default) ---------- */
+function wideFix(){if(innerWidth<900)return;if(['play','glide','shape','drums'].every(n=>{const p=document.getElementById('pg-'+n);return !p||p.hidden})){const t=document.querySelector('.tabs [data-pg=play]');if(t)t.click()}}
+wideFix();addEventListener('resize',()=>{clearTimeout(wideFix.t);wideFix.t=setTimeout(wideFix,150)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tabs'))setTimeout(wideFix,0)});

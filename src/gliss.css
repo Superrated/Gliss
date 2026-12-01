@@ -480,3 +480,10 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .scope.st .vthint{display:none}
 .setl.cmp{grid-template-columns:repeat(3,1fr);gap:4px}.setl.cmp button{padding:5px 8px;gap:0}.setl.cmp button b{font-size:13px}.setl.cmp button small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:500px){.setl.cmp{grid-template-columns:repeat(4,1fr)}.setl.cmp button small{display:none}.setl.cmp button{padding:8px 6px;text-align:center}}
+/* tablet portrait: bigger text and controls, pads capped so the picture gets room */
+@media (min-width:700px) and (max-width:899px){
+  .chip{font-size:14px}.pb.big b{font-size:12px}.pb.big svg{width:22px;height:22px}
+  .srow button{font-size:12.5px;height:38px}.srow span{font-size:11px;width:84px}
+  .fd label,.fd output{font-size:12px}.stline,.vthint{font-size:12.5px}
+  .pads{flex:0 1 auto!important;max-height:380px}.scoperow{max-height:none!important;flex:1 1 0!important}
+  .pad b{font-size:30px}}
