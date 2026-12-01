@@ -62,7 +62,8 @@ const leadLad=()=>zoomL(strumLad(),P.lzoom),bassLadZ=()=>zoomL(bassLad(),P.bzoom
 function bassLad(){const ch=chordAt(cur),root=(P.key+ch[0])%12,pcs=P.bfol==='key'?keyPcs():[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let m=31;m<=55;m++)if(pcs.includes(m%12))l.push(m);return l}
 function bassPlay(m,t,leg){if(!A.b1)return;pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();const f=mtof(m),tc=leg&&P.bglon!=='off'?Math.max(.03,bgl()):.004;bassEnv(t);[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,tc));A.b3.frequency.setTargetAtTime(f/2,t,tc);hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.006);trPush(TR.bass,t,m,tc)}
 function bassStop(t){if(!A.ba)return;pvN.push({t,m:null,k:'b'});hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(0,t,.05)}
-const bassOwned=()=>bassLive!==null||bassSeg>=0;
+/* one simple rule: when you play the bass strip, or have a bass loop recorded, the automatic bassline (bass row or pattern) stays silent */
+const bassOwned=()=>bassLive!==null||bassSeg>=0||['rec','play','dub'].includes(hookB.st);
 /* call and response: a second voice answers the lead loop */
 let respSeg=-1;
 function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||P.resp==='answer'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}

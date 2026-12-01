@@ -523,7 +523,7 @@ body.bt .scn button,body.bt .scnl{min-height:38px}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.024</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.025</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1404,7 +1404,8 @@ const leadLad=()=>zoomL(strumLad(),P.lzoom),bassLadZ=()=>zoomL(bassLad(),P.bzoom
 function bassLad(){const ch=chordAt(cur),root=(P.key+ch[0])%12,pcs=P.bfol==='key'?keyPcs():[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let m=31;m<=55;m++)if(pcs.includes(m%12))l.push(m);return l}
 function bassPlay(m,t,leg){if(!A.b1)return;pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();const f=mtof(m),tc=leg&&P.bglon!=='off'?Math.max(.03,bgl()):.004;bassEnv(t);[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,tc));A.b3.frequency.setTargetAtTime(f/2,t,tc);hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.006);trPush(TR.bass,t,m,tc)}
 function bassStop(t){if(!A.ba)return;pvN.push({t,m:null,k:'b'});hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(0,t,.05)}
-const bassOwned=()=>bassLive!==null||bassSeg>=0;
+/* one simple rule: when you play the bass strip, or have a bass loop recorded, the automatic bassline (bass row or pattern) stays silent */
+const bassOwned=()=>bassLive!==null||bassSeg>=0||['rec','play','dub'].includes(hookB.st);
 /* call and response: a second voice answers the lead loop */
 let respSeg=-1;
 function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||P.resp==='answer'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}
@@ -1713,7 +1714,7 @@ function schedStep(s,t,dur){
   else if(lineArpOn){lineArpOn=false;LN.forEach(L=>{if(L.nodes){hold(L.nodes.vg.gain,t);L.nodes.vg.gain.setTargetAtTime(1,t,.05)}})}
   /* reese bass */
   const bOn=on('bass')&&!bassOwned();
-  if(bassOwned()){}
+  if(bassOwned()){if(was.bass&&bassSeg<0&&bassLive===null){A.ba.gain.setTargetAtTime(0,t,.05);was.bass=false}}
   else if(bOn){
     const f=mtof(bassM);
     if(!was.bass){[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.004));A.b3.frequency.setTargetAtTime(f/2,t,.004);trPush(TR.bass,t,bassM,.004)}
@@ -2964,7 +2965,7 @@ const GUIDE=[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
   ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width. <b>Meter</b>: loudness (LUFS), peak, stereo and the balance of lows to highs next to commercial tracks.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
  ['Beat',[
-  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
+  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave. A bass loop you record replaces this row.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
   ['Your own sample','<ol><li>Stop the music (or use headphones). Tap <b>Sample ▾</b> on the Beat tab.</li><li><b>● Record</b>: make your sound; it records 1.5 seconds. Or <b>Load file</b>.</li><li>Drag <b>Start</b> and <b>End</b> to trim; the bright part of the picture is what plays.</li><li><b>Tune</b> it up or down, up to 12 semitones. <b>▶ Play</b> to check.</li><li>Tap steps on the <b>SMP</b> row.</li></ol><p>One sample, kept on this device: mono, low quality on purpose. It is in the WAV export.</p>']]],
  ['Keep your music',[
   ['Save, export, undo','<ul><li><b>SONG ▾</b> (Jam) or <b>Save</b> (Sound): the whole song with its four parts, in four slots or as a file.</li><li><b>Export ▾</b>: a WAV (as played, Streaming −14 or Loud −9 LUFS), a MIDI file of every part with Mutes and Energy, or a song file with everything.</li><li><b>↶</b> (loop row) undoes.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],

@@ -130,7 +130,7 @@ function schedStep(s,t,dur){
   else if(lineArpOn){lineArpOn=false;LN.forEach(L=>{if(L.nodes){hold(L.nodes.vg.gain,t);L.nodes.vg.gain.setTargetAtTime(1,t,.05)}})}
   /* reese bass */
   const bOn=on('bass')&&!bassOwned();
-  if(bassOwned()){}
+  if(bassOwned()){if(was.bass&&bassSeg<0&&bassLive===null){A.ba.gain.setTargetAtTime(0,t,.05);was.bass=false}}
   else if(bOn){
     const f=mtof(bassM);
     if(!was.bass){[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.004));A.b3.frequency.setTargetAtTime(f/2,t,.004);trPush(TR.bass,t,bassM,.004)}
