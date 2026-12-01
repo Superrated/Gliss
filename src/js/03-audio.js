@@ -247,7 +247,7 @@ function leadNote(m,t,legato){
 /* the lead snaps gently to the nearest 16th while the beat runs */
 function gridT(){const now=ctx.currentTime;if(!playing||P.lsnap!=='on')return now;const sd=60/P.bpm/4,back=Math.ceil((nextT-now)/sd),prev=nextT-back*sd;return now-prev<sd*.5?now:prev+sd}
 let pvN=[];
-function strumNote(m,t,legato){pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if(P.scoop&&P.scoop!=='off'&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp'){ribRelP=ribRel();pluck(m,t);ribRelP=1}else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
+function strumNote(m,t,legato){if(P.scoop==='jazz'&&!jzIn){const o=jzOrn(m,t,legato);if(o){t=o.t;legato=o.lg}}pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if((P.scoop==='lead'||P.scoop==='all')&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp'){ribRelP=ribRel();pluck(m,t);ribRelP=1}else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
 function strumEnd(t){ribYv=.5;pvN.push({t,m:null,k:'l'});if(ctx&&A.L.on){hold(A.L.a.gain,t);A.L.a.gain.setTargetAtTime(0,t,Math.max({short:.07,long:.45,endless:1.4}[P.lsus]||.07,{swell:.35,pad:1.1,pluck:.05}[P.lenv]||0));A.L.on=false}}
 /* a fast harp run over the chord pi, starting at time t */
 let strumDn=false;

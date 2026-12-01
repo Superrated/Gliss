@@ -64,7 +64,7 @@ function bassStop(t){if(!A.ba)return;pvN.push({t,m:null,k:'b'});hold(A.ba.gain,t
 const bassOwned=()=>bassLive!==null||bassSeg>=0;
 /* call and response: a second voice answers the lead loop */
 let respSeg=-1;
-function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}
+function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||P.resp==='answer'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}
   const sd=60/P.bpm/4,sh=P.resp==='harm'?0:16,o=((s-hook.start-sh)%hook.len+hook.len)%hook.len,rb=hook.rb[o];
   if(s-hook.start<sh){return}if(rb==null){respSeg=-1;return}const l=leadLad(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg===respSeg)return;respSeg=sg;
   const m=P.resp==='echo'?l[sg]+12:P.resp==='mirror'?l[l.length-1-sg]:l[Math.min(l.length-1,sg+2)];hopHit(t,m+(P.loct||0),sd*1.6,P.resp==='harm'?.4:-.4)}

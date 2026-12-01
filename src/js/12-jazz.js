@@ -1,10 +1,10 @@
 
-/* ---------- JAZZ HANDS: hold it and a soft piano plays jazz licks ----------
+/* ---------- JAZZ: an answer voice (VOICE › Answer) and ornaments on your lead (ORNAMENT › Jazz) ----------
    Nothing is recorded or copied: every lick is built on the spot from a few shapes jazz players use
    (chord-tone runs, notes that circle a target from above and below, chromatic steps, quick scale runs, triplet turns).
    Each lick is built backwards from its last note, a strong note (3rd or 7th) of the NEXT chord, and lands on the chord change.
-   Style (Smooth, Bebop, Blues), sound and range: Play › Lead › Sound ▾ › Jazz. */
-var JZ={ph:null,until:-1,last:-1,from:-1,nx:-1,prev:''};
+   Style (Smooth, Bebop, Blues): Play › Lead Sound ▾ › Play › Jazz style. */
+var JZ={ph:null,until:-1,last:-1,from:-1,nx:-1,armed:false,rel:-1};
 
 /* the notes that fit a chord: a scale picked from the chord type */
 function jzScale(q,blues){
@@ -32,15 +32,16 @@ function jzCell(x,C,N,dir,st){const up=dir>0;
 
 /* plan one lick: from now (step s) to the next chord change */
 function jzPlan(s){
-  const st=P.jzs||'smooth',ctr={low:62,mid:69,high:76}[P.jzr]||69;let T=-1,nx=cur;
+  const st=P.jzs||'smooth',ctr=Math.max(62,Math.min(78,lastLeadM||69));let T=-1,nx=cur;
   if(queued>=0){nx=queued;if(qAt>=0)T=qAt;else{const q={bar:16,'2bar':32,beat:4,now:1}[P.quant]||16;T=s+(((q-(s%q))%q)||q)}}
   else if(loop&&loopSt==='play'&&loop.ev.length){const rel=((s-loop.start)%loop.len+loop.len)%loop.len;
     for(let d=1;d<=32&&T<0;d++){const e=loop.ev.find(x=>x.o===(rel+d)%loop.len);if(e){T=s+d;nx=e.pad}}}
   if(T<0||T-s>20){T=s+(16-s%16);nx=cur}
   if(T-s<5){JZ.until=T;return}
   /* how long the lick is: Smooth and Blues leave room, Bebop runs */
-  const room=T-s,len=st==='bebop'?Math.min(room,12+(Math.random()*5|0)):Math.min(room,st==='blues'?6+(Math.random()*5|0):5+(Math.random()*6|0));
-  let start=T-len;if(start%2)start++;const n=(T-start)/2;if(n<2){JZ.until=T;return}
+  /* slow songs get double time: 16th notes instead of 8ths, like a jazz player would */
+  const u=P.bpm<112?1:2,room=T-s,len=st==='bebop'?Math.min(room,14+(Math.random()*4|0)):Math.min(room,st==='blues'?9+(Math.random()*6|0):8+(Math.random()*6|0));
+  let start=T-len;if(start%u)start++;const n=(T-start)/u;if(n<2){JZ.until=T;return}
   const C=jzChord(cur>=0&&cur<=6?cur:0),Nc=jzChord(nx>=0&&nx<=6?nx:cur);
   /* the landing note: a 3rd or 7th of the next chord, near where the last lick ended */
   const aim=JZ.last>0?JZ.last+(Math.random()*8-4):ctr+(Math.random()*6-3);let x=-1,bd=99;
@@ -51,24 +52,26 @@ function jzPlan(s){
     if(y>ctr+14||y<ctr-12){notes=notes.map(m=>m+(y>ctr?-12:12));y+=y>ctr?-12:12}}
   notes=notes.slice(notes.length-n);
   /* rhythm: swung 8ths; Smooth and Blues leave gaps and hold some notes, Bebop adds triplets */
-  const sw=st==='smooth'?.45:.67,ev=[];
-  for(let k=0;k<n;k++){const pos=start+2*k,off=(pos%4)===2;let p=pos+(off?sw:0),v=.62+Math.random()*.22+(off&&st==='bebop'?.1:0);
-    if(k<n-2&&st!=='bebop'&&Math.random()<(st==='smooth'?.3:.22))continue;
+  const sw=(st==='smooth'?.22:.33)*u,ev=[];
+  for(let k=0;k<n;k++){const pos=start+u*k,off=(pos%(2*u))===u;let p=pos+(off?sw:0),v=.62+Math.random()*.22+(off&&st==='bebop'?.1:0);
+    if(k<n-2&&st!=='bebop'&&Math.random()<(st==='smooth'?.16:.18))continue;
     if(k===0&&st==='bebop'&&!off&&Math.random()<.5)continue;
     if(Math.random()<.13)v*=.55;
     ev.push({p,m:notes[k],v,grace:st==='blues'&&Math.random()<.3})}
-  if(st==='bebop')for(let k=ev.length-3;k>=0;k--){const a=ev[k],b=ev[k+1];if(b&&b.p-a.p<2.9&&Math.floor(a.p)%4===0&&Math.random()<.22){const mid=(a.m+b.m)/2|0;
-    a.p0=a.p;ev.splice(k+1,0,{p:a.p+4/3,m:mid===a.m?a.m+1:mid,v:a.v*.85});b.p=a.p+8/3;k--}}
+  if(st==='bebop')for(let k=ev.length-3;k>=0;k--){const a=ev[k],b=ev[k+1];if(b&&b.p-a.p<u*1.45&&Math.floor(a.p)%(2*u)===0&&Math.random()<.22){const mid=(a.m+b.m)/2|0;
+    ev.splice(k+1,0,{p:a.p+2*u/3,m:mid===a.m?a.m+1:mid,v:a.v*.85});b.p=a.p+4*u/3;k--}}
   ev.push({p:T+(Math.random()<.3?-.25:0),m:x,v:.86,land:true});
-  for(let i=0;i<ev.length;i++){const nxp=i+1<ev.length?ev[i+1].p:ev[i].p+(st==='bebop'?4:6);ev[i].len=Math.max(.6,Math.min(ev[i].land?8:3,(nxp-ev[i].p)*(st==='smooth'?.98:.85)))}
+  for(let i=0;i<ev.length;i++){const nxp=i+1<ev.length?ev[i+1].p:ev[i].p+4;ev[i].len=Math.max(.4,Math.min(ev[i].land?6:2*u,(nxp-ev[i].p)*(st==='smooth'?.95:.8)))}
   JZ.ph=ev;JZ.from=cur;JZ.nx=nx;JZ.last=x;
-  JZ.until=T+(st==='bebop'?2+(Math.random()*3|0):st==='blues'?4+(Math.random()*5|0):6+(Math.random()*5|0))}
+  JZ.until=T+(st==='bebop'?1+(Math.random()*3|0):st==='blues'?2+(Math.random()*4|0):2+(Math.random()*4|0))}
 
-/* each step: play what is due, plan the next lick when the last one is done */
+/* the answer: when you stop playing the lead for a moment, a soft piano answers with a lick that lands on the next chord.
+   One answer per phrase: play again and it waits for your next pause. */
 function jzStep(s,t,sd){
-  if(!on('jazz')){JZ.ph=null;JZ.until=-1;return}
+  if(P.resp!=='answer'){JZ.ph=null;JZ.armed=false;return}
+  if(ribLive!==null){JZ.ph=null;JZ.armed=true;JZ.rel=-1;JZ.until=-1;return}
   if(JZ.ph&&cur!==JZ.from&&cur!==JZ.nx)JZ.ph=null;
-  if(!JZ.ph&&s>=JZ.until)jzPlan(s);
+  if(!JZ.ph&&JZ.armed){if(JZ.rel<0)JZ.rel=s;if(s-JZ.rel>=2&&s>=JZ.until){jzPlan(s);if(JZ.ph)JZ.armed=false}}
   if(!JZ.ph)return;
   JZ.ph.forEach(e=>{if(e.p>=s&&e.p<s+1){const tt=t+(e.p-s)*sd+(Math.random()-.5)*.008;
     if(e.grace)jzNote(Math.max(t,tt-.045),e.m-1,.05,e.v*.6);jzNote(tt,e.m,e.len*sd,e.v)}});
@@ -94,3 +97,31 @@ function jzNote(t,m,dur,v){if(!ctx)return;const out=jzBus(),f=mtof(m),snd=P.jzv|
     if(vib){const tr=ctx.createOscillator(),tg=ctx.createGain(),tg2=ctx.createGain();tr.frequency.value=5.5;tg.gain.value=.25;tg2.gain.value=.75;tr.connect(tg);g.disconnect();g.connect(tg2);tg.connect(tg2.gain);tg2.connect(out);tr.start(t);tr.stop(stopAt)}
     [o,o2,md].forEach(x=>{x.start(t);x.stop(stopAt)})}
   setTimeout(()=>{try{g.disconnect()}catch(e){}},(stopAt-ctx.currentTime)*1000+200)}
+
+/* ---------- jazz on your own lead: you play the strip, Gliss adds the ornaments ----------
+   A new note gets a few quick notes in front of it (they start when you touch, the note itself follows right after):
+   Light adds one or two now and then, Full nearly always, with little runs over big jumps and a turn on notes you hold. */
+var jzIn=false,jzHoldM=null,jzHoldT=0,jzTurned=0;
+function jzOrn(m,t,legato){
+  const sd=60/P.bpm/4,full=true,st=P.jzs||'smooth',prev=lastLeadM,gap=t-(leadT||0);
+  jzHoldM=m;jzHoldT=t;
+  if(gap<.13)return null;                          /* fast slides stay clean */
+  if(legato&&prev!=null&&Math.abs(m-prev)<3)return null;
+  if(Math.random()>.7)return null;
+  const C=jzChord(cur>=0&&cur<=6?cur:0),d=prev!=null&&gap<2?m-prev:0;let o;
+  if(Math.abs(d)>=5&&(full||Math.random()<.5)){    /* a jump: a quick run through the scale toward the new note */
+    const dir=d>0?1:-1,run=[];let x=m;for(let i=0;i<(full?3:2);i++){x=jzNear(x,C.scale,-dir);if((x-prev)*dir<=0)break;run.unshift(x)}o=run}
+  else if(st==='bebop')o=Math.random()<.6?[jzNear(m,C.scale,1),m-1]:d<0?[m+2,m+1]:[m-2,m-1];
+  else if(st==='blues')o=Math.random()<.65?[m-1]:[m-2,m-1];
+  else o=Math.random()<.6?[jzNear(m,C.scale,-1)]:[jzNear(m,C.tones,1)];
+  if(!full)o=o.slice(-1-(st==='bebop'?1:0));
+  if(!o||!o.length)return null;
+  const dt=Math.max(.035,Math.min(.075,sd*.5)),glide=P.lmode==='glide';
+  jzIn=true;o.forEach((n,i)=>strumNote(n,t+i*dt,i>0&&glide));jzIn=false;
+  return {t:t+o.length*dt,lg:glide}}
+/* Full: hold a note for a beat and it gets a quick turn (above, back, below, back) */
+function jzTurn(s,t,sd){
+  if(P.scoop!=='jazz'||ribLive===null||jzHoldM==null||s%4!==0)return;
+  if(t-jzHoldT<sd*4||jzTurned===jzHoldT||lastLeadM!==jzHoldM)return;
+  jzTurned=jzHoldT;const C=jzChord(cur>=0&&cur<=6?cur:0),m=jzHoldM,a=jzNear(m,C.scale,1),b=jzNear(m,C.scale,-1),dt=sd*2/3,glide=P.lmode==='glide';
+  jzIn=true;[a,m,b,m].forEach((n,i)=>strumNote(n,t+i*dt,glide));jzIn=false;jzHoldM=m;jzHoldT=jzTurned}

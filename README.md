@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.014** — Jazz reworked around your own playing. **Ornament › Jazz** (Play, under the lead): quick notes that circle the note you go to, little runs over big jumps, a turn on a held note. **Voice › Answer**: pause your lead and a soft piano answers with a lick that lands on the next chord. **Jazz style** (Smooth, Bebop, Blues) for both. The Jazz hands button is gone; Jam is back to five moves per row. Licks use 16th notes at slower tempos.
 - **1.013** — **Jazz hands**: a new move on Jam. Hold it and a soft piano plays jazz licks that fit each chord and land on a strong note (3rd or 7th) of the next one; every lick is built new. Options in Play › Lead Sound ▾ › Jazz: style (Smooth, Bebop, Blues), sound (soft piano, vibes, reed), range. Level in Mix ▾. Sound page: Volume moved to Mix ▾ › Levels, Space only in Mix ▾ › Space, Tremolo speed is now a slider next to Tremolo.
 - **1.012** — **Bloom** moved to the Glide page next to Motion (it only works on Motion's pulse). It now reads Off / Subtle / Wide / Huge, and is dimmed with "needs Motion" while Motion is Still. Motion's middle setting is called Gentle (no longer Breathe, which is a move on Jam).
 - **1.011** — **Drum feel ▾** on the Beat tab: Human feel (looser timing and loudness), Ghost notes, Kick tune and length, Snare layer (clap or rim, chosen per kit), Crunch and Room (a short room on snare and clap). Hats vary in brightness and length on every hit.
