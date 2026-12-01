@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.010** — The loop editor opens without a loop (tap the loop bar): it starts an empty loop on the current chord, to write block by block. **▶ Listen** in the editor plays and stops the loop.
 - **1.009** — **Loop editor**: the second tab is now Layers and moves. Every move (Stab, Turn, Pedal, Swell, Shimmer, Echo, Wash, Build…) can be switched per half bar, and each half bar can have its own stab style.
 - **1.008** — **Mastering**: four master styles (Clean, Warm, Punchy, Loud), Tone low and high, and a live meter (output, glue, limiter) in Mix ▾ › Master. Reverb, delay and texture have their own **Space** tab; every mixer tab fits without scrolling. **Overload guard**: once a second Gliss checks how the phone copes and takes weight off in three steps (lighter picture and a wider margin, Eco sound, maximum saving), then steps back after 20 calm seconds.
 - **1.007** — Stabs send a little of themselves into the reverb (tight, not dry). With Turn on, the passing chord always gets its own stab, whatever the rhythm style.

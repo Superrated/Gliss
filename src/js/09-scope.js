@@ -6,7 +6,10 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const tl=$('#tl'),tx=tl.getContext('2d');tl.addEventListener('click',loopEditor);let tw=0,th=0;
 /* loop editor: every block is half a bar; tap one, then tap a chord (or Keep) */
 function loopEditor(){
-  if(!loop||loopSt!=='play'){say(loopSt==='off'?'Record a loop first, then tap here to edit it.':'Wait until the loop has recorded.');return}
+  if(loopSt==='arm'||loopSt==='rec'){say('Wait until the loop has recorded.');return}
+  /* no loop yet: start an empty one on the current chord, to write block by block */
+  if(!loop||loopSt!=='play'){if(!ctx)init();const p=curPad>=0&&curPad<6?curPad:(cur>=0&&cur<6?cur:0);loop={start:playing?step-(step%16):0,len:P.lbars*16,ev:[{o:0,pad:p}],mv:[],im:[],au:{},brk:{},sr:{}};
+    try{loop.snd=snapSnd()}catch(e){}lbank[lslot]=loop;loopSt='play';undoSt=[];odub=false;paint();say('New '+P.lbars+'-bar loop. Tap a block, then a chord.')}
   let sel=-1;const nC=loop.len/8,SRL=[['','as the song'],['8','8ths'],['off','offbeat'],['dot','dotted'],['16','16ths'],['4','quarters'],['skank','skank'],['clave','clave'],['gallop','gallop']];
   const draw=()=>{const ev=loop.ev.slice().sort((a,b)=>a.o-b.o);let last=ev.length?ev[ev.length-1].pad:cur;
     const cells=[];for(let c=0;c<nC;c++){const inC=ev.filter(e=>e.o>=c*8&&e.o<c*8+8);const fe=inC.length?inC[inC.length-1].f:undefined;if(inC.length)last=inC[inC.length-1].pad;cells.push({f:fe,set:inC.length>0,pad:last,odd:inC.some(e=>e.o%8),brk:!!(loop.brk&&loop.brk[c])})}
@@ -23,11 +26,12 @@ function loopEditor(){
         `<button data-l="sr" class="wide ${loop.sr&&loop.sr[sel]?'on':''}">STAB STYLE HERE: ${(SRL.find(x=>x[0]===((loop.sr&&loop.sr[sel])||''))||SRL[0])[1].toUpperCase()} ▸</button>`}
     const hasLead=loop.im.some(x=>x&&x.rb!=null),hasAu=loop.au&&Object.keys(loop.au).length;
     $('#ltools').innerHTML=`<button class="chip" data-t="lead" ${hasLead?'':'disabled'}>Clear lead</button><button class="chip" data-t="moves" ${hasAu?'':'disabled'}>Clear moves</button><button class="chip" data-t="dbl" ${loop.len>=256?'disabled':''}>Double loop</button>`};
-  $('#pbox').innerHTML='<h2>Edit loop<button class="chip" id="pclose">Done</button></h2><div class="opt"><div>Each block is half a bar. Tap a block, then the chord it should change to; ▼ Darker and ▲ Brighter pick the variation of that chord. "Keep last" lets the chord before it ring on. Break makes the last beat of a block go quiet. Layers and moves: switch any layer or move (Stab, Turn, Pedal, Swell…) on or off in the chosen block, and give it its own stab style. Undo is in the loop menu.</div></div><div class="ledg" id="ledg"></div><div class="shsec" id="etabs"><button class="chip on" data-e="c">Chords</button><button class="chip" data-e="l">Layers and moves</button></div><div class="lpads" id="lpads"></div><div class="llay" id="llay" hidden></div><div class="ltools" id="ltools"></div>';
+  $('#pbox').innerHTML='<h2>Edit loop<button class="chip" id="lplay" style="margin-left:auto;margin-right:6px">▶ Listen</button><button class="chip" id="pclose">Done</button></h2><div class="opt"><div>▶ Listen plays the loop from the start. Each block is half a bar. Tap a block, then the chord it should change to; ▼ Darker and ▲ Brighter pick the variation of that chord. "Keep last" lets the chord before it ring on. Break makes the last beat of a block go quiet. Layers and moves: switch any layer or move (Stab, Turn, Pedal, Swell…) on or off in the chosen block, and give it its own stab style. Undo is in the loop menu.</div></div><div class="ledg" id="ledg"></div><div class="shsec" id="etabs"><button class="chip on" data-e="c">Chords</button><button class="chip" data-e="l">Layers and moves</button></div><div class="lpads" id="lpads"></div><div class="llay" id="llay" hidden></div><div class="ltools" id="ltools"></div>';
   $('#etabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.e==='c';$('#lpads').hidden=!c;$('#llay').hidden=c;document.querySelectorAll('#etabs button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#pick').classList.add('open');draw();
   const tm=setInterval(()=>{if(!$('#pick').classList.contains('open')||!loop){clearInterval(tm);return}const o=((visStep-loop.start)%loop.len+loop.len)%loop.len,c=Math.floor(o/8);
-    document.querySelectorAll('#ledg .lc').forEach((b,i)=>b.classList.toggle('lnow',i===c&&playing))},90);
+    document.querySelectorAll('#ledg .lc').forEach((b,i)=>b.classList.toggle('lnow',i===c&&playing));const lp=$('#lplay');if(lp){const tx=playing?'■ Stop':'▶ Listen';if(lp.textContent!==tx){lp.textContent=tx;lp.classList.toggle('on',playing)}}},90);
+  $('#lplay').addEventListener('click',()=>{if(playing)stop();else start()});
   $('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
   $('#ledg').addEventListener('click',e=>{const b=e.target.closest('.lc');if(!b)return;sel=+b.dataset.c;draw()});
   $('#llay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||sel<0||!loop)return;const k=b.dataset.l;snapLoop();
