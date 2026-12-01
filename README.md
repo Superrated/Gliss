@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.958** — Vibes use the LFO in time: Deep dub (bass, 4 bars), Trance lift (lead, 1/8), Eerie 84 (lead, 1 bar), Monolith (lead, 2 bars). Guide and both tours cover the latest additions: LFO in time, echo Off, strip height = brighter and longer, the analog leads, Timing › Steady, the bass variation and the loop A / B switch on Jam.
 - **0.957** — Lead and bass LFO can run **in time** with the music: the speed slider then picks a note length (4 bars … 1/16).
 - **0.956** — Changing Timing (Fast / Steady) no longer loses your jam: chords, loops, scenes, mutes and settings come back on the first tap. On the lead strip, plucked notes ring longer the higher you play and stop shorter lower down.
 - **0.955** — The rain texture is soft now: a steady wash with small muffled drops instead of loud, sharp crackles.
