@@ -154,3 +154,30 @@ function songFileIn(done){const inp=document.createElement('input');inp.type='fi
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#lkeysb,#bkeysb');if(!x)return;const k=x.id==='lkeysb'?'lzoom':'bzoom';
   P[k]=String(((+P[k]||0)+1)%3);document.querySelectorAll('[data-k='+k+'] button').forEach(b=>b.classList.toggle('on',b.dataset.v===P[k]));save();paint();
   say((k==='lzoom'?'Lead':'Bass')+' strip: '+['many keys (the full range).','a medium number of keys.','few, wide keys (easiest to hit).'][+P[k]])});
+
+/* ---------- follow MIDI clock and transport ----------
+   Another device sends 24 clock ticks per beat, plus Start, Continue and Stop. Gliss takes its tempo from the ticks,
+   starts and stops with the transport, and keeps nudging its own beat until it sits on the incoming one. */
+function midiSync(quiet){MS.on=P.msync==='follow';if(!MS.on){if(MS.lock)say('MIDI clock: off. Gliss keeps its own tempo.');MS.lock=false;MS.has0=false;return}
+  if(!navigator.requestMIDIAccess){if(!quiet)say('This browser has no MIDI (iPhone and iPad do not). Use Chrome on Android or a computer.');P.msync='off';MS.on=false;save();UIR.forEach(f=>f());return}
+  const hook1=acc=>{MS.acc=acc;const att=()=>{let n=0;acc.inputs.forEach(inp=>{inp.onmidimessage=midiIn;n++;MS.name=inp.name||'MIDI device'});return n};const n=att();acc.onstatechange=()=>att();
+    if(!quiet)say(n?'Following MIDI clock from '+MS.name+'. Start the other device.':'MIDI clock is on, but no MIDI device is connected yet.')};
+  if(MS.acc){hook1(MS.acc);return}
+  navigator.requestMIDIAccess().then(hook1,()=>{if(!quiet)say('MIDI was not allowed here. On the app page (not inside Claude) it can be.');P.msync='off';MS.on=false;save();UIR.forEach(f=>f())})}
+function midiIn(e){if(!MS.on)return;const st=e.data[0];
+  if(st===0xF8){const w=e.timeStamp||performance.now();MS.last=w;MS.ts.push(w);if(MS.ts.length>49)MS.ts.shift();
+    /* tempo from the last two beats of ticks */
+    if(MS.ts.length>=25&&MS.ticks%12===0){const n=MS.ts.length-1,bpm=60000/((MS.ts[n]-MS.ts[0])/n*24);
+      if(bpm>=40&&bpm<=260&&Math.abs(bpm-P.bpm)>.25){P.bpm=Math.round(bpm*10)/10;if(ctx)applyLeadFx();if(MS.ticks%96===0)UIR.forEach(f=>f())}
+      if(!MS.lock){MS.lock=true;say('Locked to MIDI clock: '+Math.round(bpm)+' bpm.')}}
+    /* every sixth tick is a 16th note: pull our own beat towards it, gently */
+    if(MS.ticks%6===0){if(playing&&ctx){const sd=60/P.bpm/4,tc=ctx.currentTime+(w-performance.now())/1000;let err;
+        if(MS.has0){err=(nextT-(step-MS.step)*sd)-tc}else{err=((nextT-tc)%sd+sd)%sd;if(err>sd/2)err-=sd}
+        if(MS.step%2===0&&Math.abs(err)<sd*6)nextT-=Math.max(-sd*.12,Math.min(sd*.12,err*.25))}
+      MS.step++}
+    MS.ticks++;return}
+  if(st===0xFA||st===0xFB){MS.ticks=0;MS.step=0;MS.has0=true;
+    if(!ctx||ctx.state!=='running'){if(!ctx)init();try{ctx.resume()}catch(x){}}
+    if(playing)stop();start();say(st===0xFA?'Started by MIDI.':'Continued by MIDI (from the top).');return}
+  if(st===0xFC){MS.has0=false;if(playing){stop();say('Stopped by MIDI.')}}}
+setTimeout(()=>{try{if(P.msync==='follow')midiSync(true)}catch(e){}},900);

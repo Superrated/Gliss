@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.001** — **Follow MIDI clock**: Sound › Advanced › MIDI clock › Follow. Gliss takes its tempo from another device's clock, locks its beat to it, and starts and stops with the transport (Start, Continue, Stop). Needs a browser with MIDI (Chrome on Android or a computer; not iPhone or iPad), on the app page.
 - **1.000** — Version 1. The same app as 0.965, no longer marked experimental.
 - **0.965** — Guide and both tours cover the latest additions: parts and SONG ▾, the record count-in, start on your first note, the Keys button and loops that keep their notes.
 - **0.964** — Lead and bass loops keep their notes when you change Keys (or Range) after recording. Loops recorded before this update still follow the setting.
