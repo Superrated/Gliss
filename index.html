@@ -523,7 +523,7 @@ body.bt .scn button,body.bt .scnl{min-height:38px}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.021</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.022</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -620,11 +620,11 @@ const SOUNDS={saw:['Supersaw',{wave:'sawtooth',uni:5,det:.45,bright:1,lq:.8}],ra
   warm:['Warm pad',{lv:1.15,wave:'sawtooth',uni:3,det:.22,bright:.3,lq:.5}],glass:['Glass',{wave:'triangle',pw:'glass',uni:3,det:.18,bright:1,lq:.8}],
   hollow:['Hollow',{wave:'square',uni:3,det:.3,bright:.55,lq:1.6}],strings:['Strings',{lv:1.35,wave:'sawtooth',uni:7,det:.6,bright:.6,lq:.6}],growl:['Growl',{wave:'sawtooth',uni:3,det:.95,bright:.28,lq:3}],
   rhodes:['Rhodes',{wave:'triangle',pw:'ep',uni:2,det:.09,bright:.62,lq:.7,strike:1.6,dec:1.1,trem:.55}],
-  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.3,lq:.9,strike:1.3,dec:.8,trem:.35}],
+  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.45,lq:.9,strike:1.3,dec:.8,trem:.35}],
   mellow:['Mellow analog',{lv:1.5,wave:'sawtooth',uni:2,det:.12,bright:.18,lq:.9,soft:1}],
   dusk:['Dusk pad',{wave:'triangle',uni:4,det:.3,bright:.5,lq:.5,soft:1}],
   deep:['Deep stab',{wave:'sawtooth',uni:3,det:.2,bright:.22,lq:2.2}],
-  dx7:['FM piano',{wave:'sine',pw:'dx',uni:2,det:.05,bright:.8,lq:.6,strike:1.9,dec:.85,trem:.08}],
+  dx7:['FM piano',{wave:'sine',pw:'dx',uni:2,det:.05,bright:1,lq:.6,strike:2.4,dec:.85,trem:.08}],
   choir:['Choir aah',{lv:1.2,wave:'sawtooth',pw:'choir',uni:6,det:.32,bright:.42,lq:.5,soft:1}]};
 const LEADS={gsaw:['Glide saw',{w1:'sawtooth',w2:'sawtooth',d2:14,g2:1,fb:900,fe:5000,fd:.25,q:3,gl:.09,vib:6,vd:.25,sw:0,st:.05,at:.004}],
   whistle:['Whistle',{w1:'sine',w2:'triangle',d2:1200,g2:.15,fb:6000,fe:0,fd:.2,q:.7,gl:.12,vib:14,vd:.3,sw:0,st:.05,at:.04,nz:.1}],
@@ -2840,7 +2840,7 @@ const VIBES=[
     {vtrim:-1.1,dhum:.08,dcr:.5,dsl:'clap',mst:'punchy',eqLb:.2,push:'on',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'normal',achance:'100',bpre:'pump',bpat:'off',asnd:'saw',apat:'spiral',arate:'16',aoct:2,aacc:'both',lead:'brass',luni:.8,llay:'oct',ldt:'4',ldly:.35,lglide:.2,scoop:'lead',bdrv:.3,srhy:'fsweep',lin:'run',fill:'4',bvar:'4',pump:.7,arr:'fan',pre:8,rvb:'hall',dlyt:'ping',
      grid:GD({k:[0,10],s:[8],c:[8],h:H8,o:[6,14]}),gridB:GD({k:[0,3,10],s:[8,13,14,15],c:[8],h:H8,o:[6,14]})}],
   ['Neo-soul','FM keys lean in early, a sliding whine lead, walking sub',{set:6,key:3,bpm:88,kit:'brush',swing:.3},'fmkeys',true,['bass'],
-    {vtrim:-1.0,dhum:.5,dghost:'on',dsl:'rim',mpr:.6,jzs:'smooth',eqCb:.35,eqAb:.3,push:'on',a2snd:'soft',a2pat:'incl',a2rate:'8t',a2oct:'low',agate:'legato',achance:'85',bpre:'walk',asnd:'gpluck',lead:'whine',apat:'updn',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',creg:'low',vib:.12,vdel:.5,lenv:'swell',ldt:'4',ldly:.2,bsnd:'sub',bpat:'grid',bsub:.7,bglide:.45,bsc:.3,arr:'late',bvar:'4',
+    {vtrim:-1.0,dhum:.5,dghost:'on',dsl:'rim',mpr:.6,jzs:'smooth',eqCb:.35,eqAb:.3,push:'on',a2snd:'soft',a2pat:'incl',a2rate:'8t',a2oct:'low',agate:'legato',achance:'85',bpre:'walk',asnd:'gpluck',lead:'whine',apat:'updn',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',creg:'low',vib:.12,vdel:.5,lenv:'swell',ldt:'4',ldly:.2,bsnd:'sub',bpat:'grid',bsub:.55,bglide:.45,bsc:.5,arr:'late',bvar:'4',
      grid:GD({k:[0,10,11],s:[4,12],h:H8,p:[2,7,13],b:{0:1,3:1,6:2,10:3,12:1}}),gridB:GD({k:[0,10],s:[4,12,15],h:H8,p:[2,7,13],b:{0:1,3:2,6:3,10:2,12:1,14:3}})}],
   ['Monolith','Maximum-impact cinema: a wall of saws that slides and swirls into every chord, shimmer, bells and air on top, earth-shaking sub',{set:1,key:2,bpm:70,kit:'808',swing:0,space:1},'full',true,['bass','shim','spark','smear','arp2'],
     {vtrim:-0.9,dcr:.4,drm:.3,mst:'punchy',quant:'2bar',glide:1,spread:.9,stag:.5,lmove:'wide',arr:'mix',pre:16,lin:'casc',scoop:'all',drift:.85,det:.8,bloom:.8,mot:.7,trem:.2,tremr:'8t',vce:'open',ens:'deep',drv:.4,chd:.95,filt:1,
@@ -2852,7 +2852,7 @@ const VIBES=[
     {vtrim:2.3,dhum:.45,dghost:'on',dsl:'rim',mpr:.6,eqCb:.35,eqAb:.3,a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'normal',achance:'85',bpre:'sub',bpat:'grid',asnd:'kalimba',apat:'conv',arate:'16',aoct:1,aacc:'acc',lead:'softp',lenv:'own',ldt:'8d',ldly:.45,ltone:.85,vib:.1,vdel:.4,srhy:'tres',arr:'curve',lin:'swell',pre:8,fill:'off',bvar:'4',pump:.45,rvb:'plate',dlyt:'ping',tex:'off',
      grid:GD({k:[0,4,8,12],c:[4,12],h:OFF,o:[6,14],p:[3,6,10,13],b:{2:1,6:1,10:1,14:1}}),gridB:GD({k:[0,4,8,12],c:[4,12],s:[15],h:OFF,o:[6,14],p:[1,3,6,9,10,13],b:{2:1,6:1,10:1,13:1,14:1}})}],
   ['Deep dub','Offbeat stabs, dub echoes, a driven Reese you hear on any speaker',{set:SETS.length-1,key:1,bpm:123,kit:'classic',swing:.05},'deep',true,['bass'],
-    {vtrim:2.1,dhum:.3,drm:.5,dsl:'rim',mpr:.6,eqCb:.3,eqAb:.25,a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',blsy:'on',asnd:'wobble',lead:'softp',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.8,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
+    {filt:.62,vtrim:2.1,dhum:.3,drm:.5,dsl:'rim',mpr:.6,eqCb:.3,eqAb:.25,a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',blsy:'on',asnd:'wobble',lead:'softp',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.65,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
      grid:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,15]}),gridB:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,13,15]})}],
   ['Trance lift','Euphoric 4/4, gated chords, rolling arps, sync lead',{set:8,key:4,bpm:136,kit:'punch',swing:0,space:.7},'lift',true,['bass','arp'],
     {vtrim:-0.4,dhum:.05,dsl:'clap',dcr:.35,mst:'punchy',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'short',achance:'100',bpre:'pump',asnd:'ssaw',apat:'pat',arate:'16',aoct:2,aacc:'acc',lead:'sync',llsy:'on',llfs:.65,llfd:.3,lenv:'own',ldt:'8d',ldly:.35,ltone:.85,srhy:'fgate',vib:.1,arr:'rise',lin:'run',pre:8,fill:'8',bvar:'4',pump:.6,rvb:'hall',dlyt:'ping',tex:'off',

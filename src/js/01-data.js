@@ -43,11 +43,11 @@ const SOUNDS={saw:['Supersaw',{wave:'sawtooth',uni:5,det:.45,bright:1,lq:.8}],ra
   warm:['Warm pad',{lv:1.15,wave:'sawtooth',uni:3,det:.22,bright:.3,lq:.5}],glass:['Glass',{wave:'triangle',pw:'glass',uni:3,det:.18,bright:1,lq:.8}],
   hollow:['Hollow',{wave:'square',uni:3,det:.3,bright:.55,lq:1.6}],strings:['Strings',{lv:1.35,wave:'sawtooth',uni:7,det:.6,bright:.6,lq:.6}],growl:['Growl',{wave:'sawtooth',uni:3,det:.95,bright:.28,lq:3}],
   rhodes:['Rhodes',{wave:'triangle',pw:'ep',uni:2,det:.09,bright:.62,lq:.7,strike:1.6,dec:1.1,trem:.55}],
-  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.3,lq:.9,strike:1.3,dec:.8,trem:.35}],
+  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.45,lq:.9,strike:1.3,dec:.8,trem:.35}],
   mellow:['Mellow analog',{lv:1.5,wave:'sawtooth',uni:2,det:.12,bright:.18,lq:.9,soft:1}],
   dusk:['Dusk pad',{wave:'triangle',uni:4,det:.3,bright:.5,lq:.5,soft:1}],
   deep:['Deep stab',{wave:'sawtooth',uni:3,det:.2,bright:.22,lq:2.2}],
-  dx7:['FM piano',{wave:'sine',pw:'dx',uni:2,det:.05,bright:.8,lq:.6,strike:1.9,dec:.85,trem:.08}],
+  dx7:['FM piano',{wave:'sine',pw:'dx',uni:2,det:.05,bright:1,lq:.6,strike:2.4,dec:.85,trem:.08}],
   choir:['Choir aah',{lv:1.2,wave:'sawtooth',pw:'choir',uni:6,det:.32,bright:.42,lq:.5,soft:1}]};
 const LEADS={gsaw:['Glide saw',{w1:'sawtooth',w2:'sawtooth',d2:14,g2:1,fb:900,fe:5000,fd:.25,q:3,gl:.09,vib:6,vd:.25,sw:0,st:.05,at:.004}],
   whistle:['Whistle',{w1:'sine',w2:'triangle',d2:1200,g2:.15,fb:6000,fe:0,fd:.2,q:.7,gl:.12,vib:14,vd:.3,sw:0,st:.05,at:.04,nz:.1}],
