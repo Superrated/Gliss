@@ -120,3 +120,9 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vi
 /* the performance meter refreshes while Help is open */
 setInterval(()=>{const el=document.getElementById('perf');if(el&&el.offsetParent)el.innerHTML=perfText()},1000);
 document.addEventListener('click',e=>{if(e.target.id==='perfr'){perfReset();PERF.peak=-1;const el=document.getElementById('perf');if(el)el.innerHTML=perfText()}});
+
+/* after a Timing change the page reloads (the sound engine can only be set up once): bring the whole jam back on the first tap */
+try{const c=sessionStorage.getItem('gliss-carry');if(c){sessionStorage.removeItem('gliss-carry');const m=JSON.parse(c);
+  const go=()=>{document.removeEventListener('pointerdown',go,true);try{window.songLoad(m.d,'Timing is now '+(P.lat==='steady'?'Steady':'Fast')+'. Your jam is back.');if(!m.play)stop()}catch(e){}};
+  document.addEventListener('pointerdown',go,true);
+  setTimeout(()=>{const p=document.getElementById('pick');if(p)p.classList.remove('open');say('Timing changed. Tap anywhere to pick up your jam.')},300)}}catch(e){}

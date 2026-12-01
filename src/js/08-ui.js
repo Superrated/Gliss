@@ -167,7 +167,7 @@ function build(){
       else latched[k]=!latched[k]}punchChange(k);paint()};
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   });
-  $('#bends').innerHTML='<div style="display:flex;gap:6px"><div class="bs" id="lead" style="--c:var(--text);flex:1;min-width:0"><div class="glow" id="lglow"></div><span>LEAD: slide to play · up = brighter</span></div></div>';
+  $('#bends').innerHTML='<div style="display:flex;gap:6px"><div class="bs" id="lead" style="--c:var(--text);flex:1;min-width:0"><div class="glow" id="lglow"></div><span>LEAD: slide to play · up = brighter, longer</span></div></div>';
   [['#hook',()=>hook],['#hookb',()=>hookB]].forEach(([q,gH])=>{const hb=$(q);let ht=0,lg=false;
     hb.addEventListener('pointerdown',()=>{lg=false;ht=setTimeout(()=>{lg=true;buzz(20);recMenu(gH())},500)});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,()=>clearTimeout(ht)));
@@ -193,14 +193,14 @@ function build(){
       $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
       $('#pbox .seg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;snapAll(lab.toLowerCase());P[k]=typeof P[k]==='number'?+x.dataset.v:x.dataset.v==='true'?true:x.dataset.v==='false'?false:x.dataset.v;show();if(k==='bpre'){applyBpre(P.bpre);UIR.forEach(f=>f());paint()}
         if(k==='preset'){const pr=PRESETS[P.preset];if(pr){applySnd(pr[1]);P.mxL=PLV[P.preset]??.5;applyMacros();if(pr[2]){Object.assign(P,pr[2]);if(pr[3]){Object.keys(latched).forEach(x=>delete latched[x]);pr[3].forEach(x=>latched[x]=true);if(latched.counter){delete latched.counter;P.resp='counter'}}applyMotion();applyMacros();applyDetune();momentsApply()}setTimeout(()=>UIR.forEach(f=>f()),0);if(loop&&loopSt==='play')loop.snd=snapSnd()}}else if(SK.includes(k)){P.preset='custom';UIR.forEach(f=>f())}
-        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='lat'){save();say('Restarting the sound engine…');setTimeout(()=>location.reload(),350)}if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='tremr')applyVT();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
+        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='lat'){save();try{sessionStorage.setItem('gliss-carry',JSON.stringify({play:playing,d:window.songData()}))}catch(e){}say('Switching timing… your jam comes back.');setTimeout(()=>location.reload(),350)}if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='tremr')applyVT();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
         save();paint();$('#pick').classList.remove('open')});
     });show();UIR.push(show)});
   $('#pick').addEventListener('click',e=>{if(e.target.id==='pick')$('#pick').classList.remove('open')});
   {const el=$('#lead');let last=-1;
     let rc=null,y0=0;const bassM_=()=>false;const go=e=>{const r=rc;if(!r||r.width<4)return;const x=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width)),bm=bassM_(),l=bm?bassLad():leadLad(),sg=Math.floor(x*l.length);
       if(bm){bassLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);bassPlay(l[sg],gridT(),last>=0);last=sg}return}
-      ribLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);repLN=l[sg];ribDownT=gridT();strumNote(l[sg],ribDownT,last>=0);last=sg;holdVib()}
+      ribYv=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));ribLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);repLN=l[sg];ribDownT=gridT();strumNote(l[sg],ribDownT,last>=0);last=sg;holdVib()}
       /* up and down = tone: top is the full sound, lower down gets darker */
       if(ctx&&A.ltone){const y=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height)),base=500*Math.pow(32,P.ltone??1);A.ltone.frequency.setTargetAtTime(Math.max(250,base*Math.pow(40,Math.min(0,y-.8)/.8)),ctx.currentTime,.02);el.style.setProperty('--y',y.toFixed(3));el.style.setProperty('--yo',.35)}};
     /* keep your finger still on a note and a gentle vibrato fades in, like a singer */

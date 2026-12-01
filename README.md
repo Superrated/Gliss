@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **0.956** — Changing Timing (Fast / Steady) no longer loses your jam: chords, loops, scenes, mutes and settings come back on the first tap. On the lead strip, plucked notes ring longer the higher you play and stop shorter lower down.
 - **0.955** — The rain texture is soft now: a steady wash with small muffled drops instead of loud, sharp crackles.
 - **0.954** — Basslines have an A and a B pattern in every vibe: on the bars where the beat plays part B, the ready-made bass rhythms (hold, pulse, offbeat, 16ths, gallop) climb through the fifth to the octave. The lead and bass loop A / B switch on Jam is now the whole lower half of the Lead and Bass mute buttons.
 - **0.953** — Switch the lead and bass loops (A / B) from the Jam tab: in the Mute view, Lead and Bass each have a small loop A / B button.

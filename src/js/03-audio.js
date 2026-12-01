@@ -237,15 +237,15 @@ function leadNote(m,t,legato){
   else{L.o1.frequency.setValueAtTime(f,t);L.o2.frequency.setValueAtTime(f,t);L.o3.frequency.setValueAtTime(f*(lr||2),t)}
   hold(L.pb.offset,t);L.pb.offset.setValueAtTime(d.sw,t);L.pb.offset.setTargetAtTime(0,t,d.st/3);
   hold(L.f.frequency,t);const cp=leadCap();L.f.frequency.setTargetAtTime(Math.min(d.fb+d.fe,cp),t,.004);L.f.frequency.setTargetAtTime(Math.min(d.fb,cp),t+.02,d.fd);
-  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,P.lenv==='pad'?.9:P.lenv==='pluck'?.12:d.dk||.24);
+  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,(P.lenv==='pad'?.9:P.lenv==='pluck'?.12:d.dk||.24)*ribRel());
   hold(L.vg.gain,t);L.vg.gain.setTargetAtTime(0,t,.01);L.vg.gain.setTargetAtTime(d.vib,t+d.vd,.2);
   L.on=glide;arpV.push({t,m});
 }
 /* the lead snaps gently to the nearest 16th while the beat runs */
 function gridT(){const now=ctx.currentTime;if(!playing||P.lsnap!=='on')return now;const sd=60/P.bpm/4,back=Math.ceil((nextT-now)/sd),prev=nextT-back*sd;return now-prev<sd*.5?now:prev+sd}
 let pvN=[];
-function strumNote(m,t,legato){pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if(P.scoop&&P.scoop!=='off'&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp')pluck(m,t);else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
-function strumEnd(t){pvN.push({t,m:null,k:'l'});if(ctx&&A.L.on){hold(A.L.a.gain,t);A.L.a.gain.setTargetAtTime(0,t,Math.max({short:.07,long:.45,endless:1.4}[P.lsus]||.07,{swell:.35,pad:1.1,pluck:.05}[P.lenv]||0));A.L.on=false}}
+function strumNote(m,t,legato){pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if(P.scoop&&P.scoop!=='off'&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp'){ribRelP=ribRel();pluck(m,t);ribRelP=1}else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
+function strumEnd(t){ribYv=.5;pvN.push({t,m:null,k:'l'});if(ctx&&A.L.on){hold(A.L.a.gain,t);A.L.a.gain.setTargetAtTime(0,t,Math.max({short:.07,long:.45,endless:1.4}[P.lsus]||.07,{swell:.35,pad:1.1,pluck:.05}[P.lenv]||0));A.L.on=false}}
 /* a fast harp run over the chord pi, starting at time t */
 let strumDn=false;
 
@@ -262,12 +262,13 @@ function smartStrum(t,pi){const ch=chordAt(pi),root=(P.key+ch[0])%12;let down;
   else{let c=0;l.forEach((m,i)=>{if(Math.abs(m-72-(P.loct||0))<Math.abs(l[c]-72-(P.loct||0)))c=i});const lo=Math.max(0,Math.min(l.length-n,c-(n>>1)));run=l.slice(lo,lo+n)}
   n=run.length;if(!n)return;const sp=Math.max(.026,Math.min(.06,(60/P.bpm/2)/n)),v0=busy?.5:.85;
   for(let i=0;i<n;i++){const m=run[down?n-1-i:i];pluck(m,t+i*sp*(1+(Math.random()-.5)*.16),v0*(.62+.38*i/Math.max(1,n-1)))}}
+var ribRelP=1;
 function pluck(m,t,v=1,force){
   if(!force){if(t-lastPluck<.022)return;lastPluck=t}
   const V=A.sv[svI++%A.sv.length],t2=t+.007;
   hold(V.g.gain,t);V.g.gain.linearRampToValueAtTime(0,t2);V.o.frequency.setValueAtTime(mtof(m),t2);
   const hp=P.lead==='harp',sus={short:.32,long:1.1,endless:3.2}[P.lsus]||.32;if(A.svVib)A.svVib.gain.setTargetAtTime(hp?9:0,t,.05);
-  const at={swell:.07,pad:.16}[P.lenv]||(hp?.008:.004),sus2=P.lenv==='pad'?sus*2.2+.6:P.lenv==='pluck'?sus*.5:sus;V.o.detune.setValueAtTime((svI%2?1:-1)*(P.luni||0)*16,t2);V.g.gain.setTargetAtTime(.24*v*llv(),t2,at);V.g.gain.setTargetAtTime(0,t2+.016+at*2,hp?Math.max(sus2,.9):sus2);arpV.push({t,m});
+  const at={swell:.07,pad:.16}[P.lenv]||(hp?.008:.004),sus2=P.lenv==='pad'?sus*2.2+.6:P.lenv==='pluck'?sus*.5:sus;V.o.detune.setValueAtTime((svI%2?1:-1)*(P.luni||0)*16,t2);V.g.gain.setTargetAtTime(.24*v*llv(),t2,at);V.g.gain.setTargetAtTime(0,t2+.016+at*2,(hp?Math.max(sus2,.9):sus2)*(force?1:ribRelP));arpV.push({t,m});
 }
 let drvNow=-1;
 /* the ladder filter: four warm, slightly saturating stages with feedback, like the classic analog filter */

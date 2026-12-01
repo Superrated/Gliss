@@ -476,7 +476,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.955</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.956</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -803,7 +803,9 @@ function setPitch(i,t,c,tc){LN[i].nodes&&LN[i].nodes.pitch.offset.setTargetAtTim
 
 
 /* ---------- performance meter (Help): how hard the sound engine works and how often it fell behind ---------- */
-var bassBup=false;
+var bassBup=false,ribYv=.5;
+/* plucked lead notes ring longer the higher you play on the strip, and stop shorter lower down (x0.5 at the bottom, x2 at the top) */
+function ribRel(){return Math.pow(4,ribYv-.5)}
 var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0};
 function perfReset(){PERF.late=0;PERF.gap=0;PERF.drop=0;PERF.under=0;PERF.w0=0;PERF.lastW=0}
 function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio)});rc.start({updateInterval:1})}}catch(e){}}
@@ -1056,15 +1058,15 @@ function leadNote(m,t,legato){
   else{L.o1.frequency.setValueAtTime(f,t);L.o2.frequency.setValueAtTime(f,t);L.o3.frequency.setValueAtTime(f*(lr||2),t)}
   hold(L.pb.offset,t);L.pb.offset.setValueAtTime(d.sw,t);L.pb.offset.setTargetAtTime(0,t,d.st/3);
   hold(L.f.frequency,t);const cp=leadCap();L.f.frequency.setTargetAtTime(Math.min(d.fb+d.fe,cp),t,.004);L.f.frequency.setTargetAtTime(Math.min(d.fb,cp),t+.02,d.fd);
-  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,P.lenv==='pad'?.9:P.lenv==='pluck'?.12:d.dk||.24);
+  const at={swell:.16,pad:.4,pluck:.003}[P.lenv]??d.at;L.a.gain.setTargetAtTime(llv(),t,Math.max(.004,at));if(!glide)L.a.gain.setTargetAtTime(0,t+.04+at*2,(P.lenv==='pad'?.9:P.lenv==='pluck'?.12:d.dk||.24)*ribRel());
   hold(L.vg.gain,t);L.vg.gain.setTargetAtTime(0,t,.01);L.vg.gain.setTargetAtTime(d.vib,t+d.vd,.2);
   L.on=glide;arpV.push({t,m});
 }
 /* the lead snaps gently to the nearest 16th while the beat runs */
 function gridT(){const now=ctx.currentTime;if(!playing||P.lsnap!=='on')return now;const sd=60/P.bpm/4,back=Math.ceil((nextT-now)/sd),prev=nextT-back*sd;return now-prev<sd*.5?now:prev+sd}
 let pvN=[];
-function strumNote(m,t,legato){pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if(P.scoop&&P.scoop!=='off'&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp')pluck(m,t);else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
-function strumEnd(t){pvN.push({t,m:null,k:'l'});if(ctx&&A.L.on){hold(A.L.a.gain,t);A.L.a.gain.setTargetAtTime(0,t,Math.max({short:.07,long:.45,endless:1.4}[P.lsus]||.07,{swell:.35,pad:1.1,pluck:.05}[P.lenv]||0));A.L.on=false}}
+function strumNote(m,t,legato){pvN.push({t,m,k:'l'});if(pvN.length>80)pvN.shift();if(P.llay&&P.llay!=='off'&&(P.lead==='bell'||P.lead==='harp')&&!legato)pluck(m+(P.llay==='oct'?12:7),t+.004,.45,true);if(P.scoop&&P.scoop!=='off'&&A.scL&&!legato){hold(A.scL.offset,t);A.scL.offset.setValueAtTime(-190,t);A.scL.offset.setTargetAtTime(0,t+.004,.04)}if(P.lead==='bell'||P.lead==='harp'){ribRelP=ribRel();pluck(m,t);ribRelP=1}else leadNote(m,t,legato);leadM=m;leadT=t;lastLeadM=m;leadRoom(m,t)}
+function strumEnd(t){ribYv=.5;pvN.push({t,m:null,k:'l'});if(ctx&&A.L.on){hold(A.L.a.gain,t);A.L.a.gain.setTargetAtTime(0,t,Math.max({short:.07,long:.45,endless:1.4}[P.lsus]||.07,{swell:.35,pad:1.1,pluck:.05}[P.lenv]||0));A.L.on=false}}
 /* a fast harp run over the chord pi, starting at time t */
 let strumDn=false;
 
@@ -1081,12 +1083,13 @@ function smartStrum(t,pi){const ch=chordAt(pi),root=(P.key+ch[0])%12;let down;
   else{let c=0;l.forEach((m,i)=>{if(Math.abs(m-72-(P.loct||0))<Math.abs(l[c]-72-(P.loct||0)))c=i});const lo=Math.max(0,Math.min(l.length-n,c-(n>>1)));run=l.slice(lo,lo+n)}
   n=run.length;if(!n)return;const sp=Math.max(.026,Math.min(.06,(60/P.bpm/2)/n)),v0=busy?.5:.85;
   for(let i=0;i<n;i++){const m=run[down?n-1-i:i];pluck(m,t+i*sp*(1+(Math.random()-.5)*.16),v0*(.62+.38*i/Math.max(1,n-1)))}}
+var ribRelP=1;
 function pluck(m,t,v=1,force){
   if(!force){if(t-lastPluck<.022)return;lastPluck=t}
   const V=A.sv[svI++%A.sv.length],t2=t+.007;
   hold(V.g.gain,t);V.g.gain.linearRampToValueAtTime(0,t2);V.o.frequency.setValueAtTime(mtof(m),t2);
   const hp=P.lead==='harp',sus={short:.32,long:1.1,endless:3.2}[P.lsus]||.32;if(A.svVib)A.svVib.gain.setTargetAtTime(hp?9:0,t,.05);
-  const at={swell:.07,pad:.16}[P.lenv]||(hp?.008:.004),sus2=P.lenv==='pad'?sus*2.2+.6:P.lenv==='pluck'?sus*.5:sus;V.o.detune.setValueAtTime((svI%2?1:-1)*(P.luni||0)*16,t2);V.g.gain.setTargetAtTime(.24*v*llv(),t2,at);V.g.gain.setTargetAtTime(0,t2+.016+at*2,hp?Math.max(sus2,.9):sus2);arpV.push({t,m});
+  const at={swell:.07,pad:.16}[P.lenv]||(hp?.008:.004),sus2=P.lenv==='pad'?sus*2.2+.6:P.lenv==='pluck'?sus*.5:sus;V.o.detune.setValueAtTime((svI%2?1:-1)*(P.luni||0)*16,t2);V.g.gain.setTargetAtTime(.24*v*llv(),t2,at);V.g.gain.setTargetAtTime(0,t2+.016+at*2,(hp?Math.max(sus2,.9):sus2)*(force?1:ribRelP));arpV.push({t,m});
 }
 let drvNow=-1;
 /* the ladder filter: four warm, slightly saturating stages with feedback, like the classic analog filter */
@@ -1710,7 +1713,7 @@ const TIPS={arp:'Arp: tap the left half for Arp 1, the right half for Arp 2 (the
 Object.keys(CYC).forEach(k=>{if(!TIPS['cy-'+k])TIPS['cy-'+k]=CYC[k][0].charAt(0)+CYC[k][0].slice(1).toLowerCase()+': tap to choose.'});
 Object.assign(TIPS,{'cy-preset':'Sets the chord sound, arp sound, lead, ensemble, voicing, tape and drive in one go.','cy-quant':'When a tapped chord lands: next bar, every 2 bars, next beat or right away. The button under the pads switches between 1 and 2 bars.','cy-pre':'When the notes start gliding to the next chord.',
   'cy-lmove':'How the chord notes move: to the closest note, all together, or in big leaps.','cy-lin':'A little extra just before each chord change.','cy-lvar':'Small changes on repeats of the loop: a brighter chord now and then, a different ending for the hook, and a chord in the last half bar that pulls back to the start.','cy-uni':'How many detuned voices each chord note has.',
-  'cy-vce':'Close keeps the chord notes together; Open spreads them wide.','cy-ens':'A warm stereo chorus on the chords.','cy-lat':'Fast gives the quickest response to your fingers. Steady lets the phone work in bigger steps: notes come a touch later, but busy moments no longer stutter. Changing it restarts Gliss.','cy-eco':'Auto turns on Eco mode on weaker phones. Eco uses up to 3 voices per note, the Clean filter, lighter distortion and a shorter reverb, so it does not crackle. Full quality always uses everything.','cy-ftype':'Clean is precise and light on the phone; Ladder is warmer and its resonance sings when you sweep the filter pad.','cy-tape':'Worn cassette: slow wobble, hiss and dull highs.','cy-alen':'Short patterns of 3, 5 or 7 notes drift across the beat.','cy-frhy':'Opens and closes the filter in rhythm.'});
+  'cy-vce':'Close keeps the chord notes together; Open spreads them wide.','cy-ens':'A warm stereo chorus on the chords.','cy-lat':'Fast gives the quickest response to your fingers. Steady lets the phone work in bigger steps: notes come a touch later, but busy moments no longer stutter. Changing it restarts the sound for a moment; your chords, loops and scenes come back on the first tap.','cy-eco':'Auto turns on Eco mode on weaker phones. Eco uses up to 3 voices per note, the Clean filter, lighter distortion and a shorter reverb, so it does not crackle. Full quality always uses everything.','cy-ftype':'Clean is precise and light on the phone; Ladder is warmer and its resonance sings when you sweep the filter pad.','cy-tape':'Worn cassette: slow wobble, hiss and dull highs.','cy-alen':'Short patterns of 3, 5 or 7 notes drift across the beat.','cy-frhy':'Opens and closes the filter in rhythm.'});
 let tipT=0,tipShown=false;
 document.addEventListener('pointerdown',e=>{const tp0=$('#tip');if(tp0&&!tp0.hidden)tp0.hidden=true;tipShown=false;const el=e.target.closest('.pb,#cyc button,#cycD button,#loct,#qbtn,#srbtn,#strumb,#setbtn,#loop,#lbars,#rec,#mixbtn,#savebtn,#expbtn');if(!el)return;
   const key=el.classList.contains('pb')?el.dataset.k:el.id,txt=TIPS[key];if(!txt)return;if(playing&&el.classList.contains('pb'))return;tipShown=false;clearTimeout(tipT);
@@ -2143,7 +2146,7 @@ function build(){
       else latched[k]=!latched[k]}punchChange(k);paint()};
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   });
-  $('#bends').innerHTML='<div style="display:flex;gap:6px"><div class="bs" id="lead" style="--c:var(--text);flex:1;min-width:0"><div class="glow" id="lglow"></div><span>LEAD: slide to play · up = brighter</span></div></div>';
+  $('#bends').innerHTML='<div style="display:flex;gap:6px"><div class="bs" id="lead" style="--c:var(--text);flex:1;min-width:0"><div class="glow" id="lglow"></div><span>LEAD: slide to play · up = brighter, longer</span></div></div>';
   [['#hook',()=>hook],['#hookb',()=>hookB]].forEach(([q,gH])=>{const hb=$(q);let ht=0,lg=false;
     hb.addEventListener('pointerdown',()=>{lg=false;ht=setTimeout(()=>{lg=true;buzz(20);recMenu(gH())},500)});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,()=>clearTimeout(ht)));
@@ -2169,14 +2172,14 @@ function build(){
       $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
       $('#pbox .seg').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;snapAll(lab.toLowerCase());P[k]=typeof P[k]==='number'?+x.dataset.v:x.dataset.v==='true'?true:x.dataset.v==='false'?false:x.dataset.v;show();if(k==='bpre'){applyBpre(P.bpre);UIR.forEach(f=>f());paint()}
         if(k==='preset'){const pr=PRESETS[P.preset];if(pr){applySnd(pr[1]);P.mxL=PLV[P.preset]??.5;applyMacros();if(pr[2]){Object.assign(P,pr[2]);if(pr[3]){Object.keys(latched).forEach(x=>delete latched[x]);pr[3].forEach(x=>latched[x]=true);if(latched.counter){delete latched.counter;P.resp='counter'}}applyMotion();applyMacros();applyDetune();momentsApply()}setTimeout(()=>UIR.forEach(f=>f()),0);if(loop&&loopSt==='play')loop.snd=snapSnd()}}else if(SK.includes(k)){P.preset='custom';UIR.forEach(f=>f())}
-        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='lat'){save();say('Restarting the sound engine…');setTimeout(()=>location.reload(),350)}if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='tremr')applyVT();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
+        if(k==='gridp')P.grid=mkGrid(P.gridp);if(k==='ens'||k==='tape'||k==='ftype')applyFx();if(k==='lat'){save();try{sessionStorage.setItem('gliss-carry',JSON.stringify({play:playing,d:window.songData()}))}catch(e){}say('Switching timing… your jam comes back.');setTimeout(()=>location.reload(),350)}if(k==='eco'){applyFx();buildLines();say(ecoOn()?'Eco mode is on: lighter on the phone.':'Full quality.')}if(loop&&loopSt==='play'&&SK.includes(k))loop.snd=snapSnd();if(k==='asnd')applyArpSnd();if(k==='vce'&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}if(k==='uni')buildLines();if(k==='snd')applySound();if(k==='lead')applyLead();if(k==='tremr')applyVT();if(k==='lcol'&&ctx){setChord(cur);paint()}if(['key','aoct','creg','lmove'].includes(k)&&playing){queued=cur;qAuto=false;qAt=-1;preStarted=false}
         save();paint();$('#pick').classList.remove('open')});
     });show();UIR.push(show)});
   $('#pick').addEventListener('click',e=>{if(e.target.id==='pick')$('#pick').classList.remove('open')});
   {const el=$('#lead');let last=-1;
     let rc=null,y0=0;const bassM_=()=>false;const go=e=>{const r=rc;if(!r||r.width<4)return;const x=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width)),bm=bassM_(),l=bm?bassLad():leadLad(),sg=Math.floor(x*l.length);
       if(bm){bassLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);bassPlay(l[sg],gridT(),last>=0);last=sg}return}
-      ribLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);repLN=l[sg];ribDownT=gridT();strumNote(l[sg],ribDownT,last>=0);last=sg;holdVib()}
+      ribYv=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));ribLive=x;if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);repLN=l[sg];ribDownT=gridT();strumNote(l[sg],ribDownT,last>=0);last=sg;holdVib()}
       /* up and down = tone: top is the full sound, lower down gets darker */
       if(ctx&&A.ltone){const y=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height)),base=500*Math.pow(32,P.ltone??1);A.ltone.frequency.setTargetAtTime(Math.max(250,base*Math.pow(40,Math.min(0,y-.8)/.8)),ctx.currentTime,.02);el.style.setProperty('--y',y.toFixed(3));el.style.setProperty('--yo',.35)}};
     /* keep your finger still on a note and a gentle vibrato fades in, like a singer */
@@ -2971,6 +2974,12 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vi
 /* the performance meter refreshes while Help is open */
 setInterval(()=>{const el=document.getElementById('perf');if(el&&el.offsetParent)el.innerHTML=perfText()},1000);
 document.addEventListener('click',e=>{if(e.target.id==='perfr'){perfReset();PERF.peak=-1;const el=document.getElementById('perf');if(el)el.innerHTML=perfText()}});
+
+/* after a Timing change the page reloads (the sound engine can only be set up once): bring the whole jam back on the first tap */
+try{const c=sessionStorage.getItem('gliss-carry');if(c){sessionStorage.removeItem('gliss-carry');const m=JSON.parse(c);
+  const go=()=>{document.removeEventListener('pointerdown',go,true);try{window.songLoad(m.d,'Timing is now '+(P.lat==='steady'?'Steady':'Fast')+'. Your jam is back.');if(!m.play)stop()}catch(e){}};
+  document.addEventListener('pointerdown',go,true);
+  setTimeout(()=>{const p=document.getElementById('pick');if(p)p.classList.remove('open');say('Timing changed. Tap anywhere to pick up your jam.')},300)}}catch(e){}
 </script>
 </body>
 </html>
