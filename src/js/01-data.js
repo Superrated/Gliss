@@ -42,8 +42,8 @@ const SOUNDS={saw:['Supersaw',{wave:'sawtooth',uni:5,det:.45,bright:1,lq:.8}],ra
   pwm:['PWM',{lv:0.75,wave:'square',uni:2,det:.22,bright:.7,lq:1.2}],rsq:['Raw square',{lv:0.5,wave:'square',uni:1,det:0,bright:.8,lq:1.4}],brass:['Brass',{lv:1.5,wave:'sawtooth',uni:2,det:.08,bright:.38,lq:5}],
   warm:['Warm pad',{lv:1.15,wave:'sawtooth',uni:3,det:.22,bright:.3,lq:.5}],glass:['Glass',{wave:'triangle',pw:'glass',uni:3,det:.18,bright:1,lq:.8}],
   hollow:['Hollow',{wave:'square',uni:3,det:.3,bright:.55,lq:1.6}],strings:['Strings',{lv:1.35,wave:'sawtooth',uni:7,det:.6,bright:.6,lq:.6}],growl:['Growl',{wave:'sawtooth',uni:3,det:.95,bright:.28,lq:3}],
-  rhodes:['Rhodes',{wave:'triangle',pw:'ep',uni:2,det:.09,bright:.62,lq:.7,strike:1.6,dec:1.1,trem:.55}],
-  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.45,lq:.9,strike:1.3,dec:.8,trem:.35}],
+  rhodes:['Rhodes',{wave:'triangle',pw:'ep',uni:2,det:.09,bright:.62,lq:.7,strike:2,dec:1.1,trem:.55}],
+  wurli:['Wurli',{wave:'square',pw:'reed',uni:2,det:.05,bright:.45,lq:.9,strike:1.8,dec:.8,trem:.35}],
   mellow:['Mellow analog',{lv:1.5,wave:'sawtooth',uni:2,det:.12,bright:.18,lq:.9,soft:1}],
   dusk:['Dusk pad',{wave:'triangle',uni:4,det:.3,bright:.5,lq:.5,soft:1}],
   deep:['Deep stab',{wave:'sawtooth',uni:3,det:.2,bright:.22,lq:2.2}],
@@ -79,7 +79,7 @@ const KITS={classic:['Classic',{k0:165,k1:42,kd:.12,kl:.32,kv:1,kc:0,sf:1900,sl:
   '909':['909',{k0:210,k1:50,kd:.06,kl:.42,kv:1,kc:.35,sf:3200,sl:.24,st:200,sv:1.1,hf:9500,hl:.06,hv:1.1,mh:1}],
   house:['House',{k0:185,k1:47,kd:.05,kl:.36,kv:1.05,kc:.28,sf:2500,sl:.15,st:215,sv:.95,ly:'clap',hf:9800,hl:.045,hv:1,mh:1}],
   lofi:['Lo-fi',{k0:115,k1:48,kd:.1,kl:.3,kv:.85,kc:0,sf:1200,sl:.2,st:160,sv:.75,ly:'rim',hf:4800,hl:.05,hv:.6,ftype:'ladder'}],
-  brush:['Brush',{k0:95,k1:50,kd:.08,kl:.28,kv:.6,kc:0,sf:3800,sl:.34,st:0,sv:.55,hf:6000,hl:.09,hv:.5}],
+  brush:['Brush',{k0:95,k1:50,kd:.08,kl:.28,kv:.6,kc:0,sf:4600,sl:.3,st:0,sv:.68,hf:8200,hl:.08,hv:.72}],
   /* Punchy: a heavier kick with a beater click on top and a fat snare with a second body tone */
   punch:['Punchy',{k0:215,k1:47,kd:.045,kl:.5,kv:1.08,kc:.42,kp:3400,sf:2300,sl:.2,st:195,sv:1.2,ly:'clap',sb:1,hf:9800,hl:.05,hv:1.05,mh:1}],
   /* Breaks: a short boxy kick, a cracking snare with room around it, dusty noise hats */
