@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.004** — The playing chord pad stays yellow in two cases where it lost its colour: when you tap or swipe the pad that is already playing, and during the passing chord that Turn plays.
 - **1.003** — Coming back from another app: after more than a second away, Gliss builds a fresh sound engine and carries on with the whole jam (from the top of the loop), instead of resuming one that crackles. New rain texture: a gentle bright hiss with slow gusts and a few tiny drips, no rumble.
 - **1.002** — **Clock offset** for MIDI clock (Sound › Advanced): move Gliss up to 80 ms earlier or 40 ms later against the other device.
 - **1.001** — **Follow MIDI clock**: Sound › Advanced › MIDI clock › Follow. Gliss takes its tempo from another device's clock, locks its beat to it, and starts and stops with the transport (Start, Continue, Stop). Needs a browser with MIDI (Chrome on Android or a computer; not iPhone or iPad), on the app page.

@@ -474,12 +474,14 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 #songb{border:1px solid var(--hot);color:var(--hot);border-radius:10px;height:100%;padding:0 9px;flex:none;letter-spacing:.06em}.songnm{width:100%;height:40px;border-radius:10px;border:1px solid #333a6b;background:var(--ink);color:#fff;font:inherit;font-size:15px;padding:0 12px}
 .recov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font-weight:800;font-size:19px;letter-spacing:.06em;pointer-events:none;border-radius:inherit;z-index:3}.recov.arm{color:#ffd28a;box-shadow:inset 0 0 0 3px #ffb347}.recov.rec{color:#ff8a97;box-shadow:inset 0 0 0 3px #ff5b6e;background:rgba(255,60,80,.09)}
 .recov{flex-direction:column;align-items:center!important;justify-content:flex-start}.recov small{font-size:11px;letter-spacing:.14em;opacity:.85}.recov b{font-size:54px;line-height:1;font-weight:800}.recov.pop b{animation:recpop .28s ease-out}@keyframes recpop{from{transform:scale(1.7);opacity:.4}to{transform:scale(1);opacity:1}}
+/* the playing pad stays yellow, also while it is queued again (tapped or swiped) or while a passing chord plays */
+.pad.cur.queued{background:linear-gradient(165deg,#ffcf7d,#ff9f2e)!important;border-color:#fff!important;border-style:dashed;color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.003</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.004</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -809,6 +811,7 @@ function setPitch(i,t,c,tc){LN[i].nodes&&LN[i].nodes.pitch.offset.setTargetAtTim
 var MS={acc:null,on:false,ticks:0,step:0,has0:false,ts:[],last:0,name:'',lock:false,warned:false},bassBup=false,ribYv=.5;
 /* plucked lead notes ring longer the higher you play on the strip, and stop shorter lower down (x0.5 at the bottom, x2 at the top) */
 function ribRel(){return Math.pow(4,ribYv-.5)}
+var curPad=0;
 var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0};
 function perfReset(){PERF.late=0;PERF.gap=0;PERF.drop=0;PERF.under=0;PERF.w0=0;PERF.lastW=0}
 function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio)});rc.start({updateInterval:1})}}catch(e){}}
@@ -1242,7 +1245,7 @@ function setChord(pi){
 
 function commit(t,pi,b){
   {const mine=qUser;uiQ.push({t,f:()=>{const pd=document.querySelector(`.pad[data-i="${pi}"]`);if(pd){pd.classList.remove('land');void pd.offsetWidth;pd.classList.add('land')}if(mine)buzz(12)}})}
-  soundStrike(t);curF=qF;qF=null;cur=pi;queued=-1;qUser=false;qAuto=false;qAt=-1;linDone=false;A.lin.gain.setTargetAtTime(1,t,.012);
+  soundStrike(t);curF=qF;qF=null;cur=pi;if(pi<6)curPad=pi;queued=-1;qUser=false;qAuto=false;qAt=-1;linDone=false;A.lin.gain.setTargetAtTime(1,t,.012);
   if(loopSt==='rec'&&loop&&!noRec){let o=step-loop.start;if(P.push==='on'&&(step%16)===14)o=(o+2)%loop.len;loop.ev=loop.ev.filter(e=>e.o!==o);loop.ev.push({o,pad:pi})}
   if(!preStarted)glideLines(t,pi,0);preStarted=false;if(leadM!=null)leadRoom(leadM,t);
   const pBM=bassM;setChord(pi);arpI=0;arp2I=0;spI=0;if(A.grv){hold(A.grv.offset,t);A.grv.offset.setTargetAtTime(0,t,.03)}breathT=t;if(P.scoop==='all'&&!first&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-160,t);A.scC.offset.setTargetAtTime(0,t+.005,.05)}
@@ -2007,7 +2010,7 @@ function suggest(){if(cur>5)return [];const c=SETS[P.set].c,r0=c[cur][0],sc=[];
   sc.sort((a,b)=>b[0]-a[0]);return [sc[0][1],sc[1][1]]}
 let lastGlow='',lastBGlow='',echoT=0;
 function paint(){const sgs=playing?suggest():[];
-  document.querySelectorAll('.pad').forEach((p,i)=>{p.classList.toggle('cur',i===cur);p.classList.toggle('queued',i===queued);p.classList.toggle('queued2',i===queue2);p.classList.toggle('sug',sgs.includes(i));p.querySelector('b').textContent=chordName(i);{const x=pdx(i);p.classList.toggle('brw',!!(x&&x.b));p.classList.toggle('sls',!!(x&&x.s))}p.classList.toggle('fup',flav(i)>0);p.classList.toggle('fdn',flav(i)<0)});
+  document.querySelectorAll('.pad').forEach((p,i)=>{p.classList.toggle('cur',i===(cur<6?cur:curPad));p.classList.toggle('queued',i===queued);p.classList.toggle('queued2',i===queue2);p.classList.toggle('sug',sgs.includes(i));p.querySelector('b').textContent=chordName(i);{const x=pdx(i);p.classList.toggle('brw',!!(x&&x.b));p.classList.toggle('sls',!!(x&&x.s))}p.classList.toggle('fup',flav(i)>0);p.classList.toggle('fdn',flav(i)<0)});
   $('#now').textContent=chordName(cur);$('#next').textContent=queued>=0?'next: '+chordName(queued):'';
   $('#setbtn').textContent=SETS[P.set].n+' ▾';{const nar=innerWidth<440;$('#lbars').textContent=loop&&loopSt!=='off'?(odub?'● '+(nar?'Dub':'Overdub'):(nar?'Dub':'Overdub')):P.lbars+' bars'}$('#lbars').classList.toggle('on',!!(loop&&odub));$('#loop').textContent=loopSt==='off'?'Loop':loopSt==='play'?(odub?'● ':'')+(chain?chain:'Loop '+'AB'[lslot])+(pendSlot>=0?' → '+'AB'[pendSlot]:'')+' ▾':(clearArm?'Sure?':'Cancel');$('#loop').classList.toggle('odub',!!(odub&&loopSt==='play'));$('#loop').classList.toggle('arm',!!clearArm);{const lab=$('#lab');lab.hidden=true;lab.innerHTML=chain?chain.split('').map((n,i)=>`<span class="${i===ci?'cur':''} ${pendSlot>=0&&i===(ci+1)%chain.length?'pend':''}">${n}</span>`).join(''):['A','B'].map((n,i)=>`<span class="${i===lslot?'cur':''} ${i===pendSlot?'pend':''}">${n}</span>`).join('')}$('#undo').hidden=true;$('#lbars').hidden=!!(loop&&loopSt!=='off');$('#loop').classList.toggle('on',loopSt!=='off');
   {const l=leadLad(),root=poolRoot,tri=poolTri,

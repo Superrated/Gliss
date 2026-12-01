@@ -60,7 +60,7 @@ function setChord(pi){
 
 function commit(t,pi,b){
   {const mine=qUser;uiQ.push({t,f:()=>{const pd=document.querySelector(`.pad[data-i="${pi}"]`);if(pd){pd.classList.remove('land');void pd.offsetWidth;pd.classList.add('land')}if(mine)buzz(12)}})}
-  soundStrike(t);curF=qF;qF=null;cur=pi;queued=-1;qUser=false;qAuto=false;qAt=-1;linDone=false;A.lin.gain.setTargetAtTime(1,t,.012);
+  soundStrike(t);curF=qF;qF=null;cur=pi;if(pi<6)curPad=pi;queued=-1;qUser=false;qAuto=false;qAt=-1;linDone=false;A.lin.gain.setTargetAtTime(1,t,.012);
   if(loopSt==='rec'&&loop&&!noRec){let o=step-loop.start;if(P.push==='on'&&(step%16)===14)o=(o+2)%loop.len;loop.ev=loop.ev.filter(e=>e.o!==o);loop.ev.push({o,pad:pi})}
   if(!preStarted)glideLines(t,pi,0);preStarted=false;if(leadM!=null)leadRoom(leadM,t);
   const pBM=bassM;setChord(pi);arpI=0;arp2I=0;spI=0;if(A.grv){hold(A.grv.offset,t);A.grv.offset.setTargetAtTime(0,t,.03)}breathT=t;if(P.scoop==='all'&&!first&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-160,t);A.scC.offset.setTargetAtTime(0,t+.005,.05)}
