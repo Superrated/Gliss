@@ -493,12 +493,14 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .optl{grid-template-columns:1fr}.optl button{padding:9px 12px}.optl button b{font-size:14px}.optl button small{font-size:11px}
 .stline{position:absolute;left:12px;right:110px;bottom:6px;font-size:10.5px;font-weight:600;color:rgba(232,235,255,.78);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px var(--ink)}
 .scope.st .vthint{display:none}
+.setl.cmp{grid-template-columns:repeat(3,1fr);gap:4px}.setl.cmp button{padding:5px 8px;gap:0}.setl.cmp button b{font-size:13px}.setl.cmp button small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:500px){.setl.cmp{grid-template-columns:repeat(4,1fr)}.setl.cmp button small{display:none}.setl.cmp button{padding:8px 6px;text-align:center}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.016</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.017</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -854,7 +856,7 @@ function perfText(){if(!ctx)return 'Press Play first, play for a while, then loo
 /* stab style: a loop block can carry its own, otherwise the song's */
 var srOv='';function srK(){return (srOv&&typeof loopSt!=='undefined'&&loopSt==='play'&&loop?srOv:P.srhy)||'8'}
 /* master calibration: with every layer on, Energy and volume at maximum, the Warm master lands at about -10 LUFS */
-var MKF=1;
+var MKF=.37;
 var GUARD={pl:0,pd:0,bad:0,calm:0};
 function guardSet(n){n=Math.max(0,Math.min(3,n));if(n===QOS)return;const up=n>QOS;QOS=n;const e=QOS>=2;
   if(autoEco!==e){autoEco=e;try{if(ctx)applyFx()}catch(x){}}
@@ -2182,7 +2184,7 @@ function build(){
   /* chord set picker: one tap on the set name above the pads */
   const setName=c=>c.map(([r,q])=>NOTE[(P.key+r)%12]+Q[q][0]).join(' · ');
   const openSets=()=>{
-    $('#pbox').innerHTML='<h2>Chord set<button class="chip" id="pclose">Done</button></h2><div class="setl">'+SETS.map((st,i)=>`<button data-i="${i}" class="${i===P.set?'on':''}"><b>${st.n}</b><small>${setName(st.c)}</small></button>`).join('')+
+    $('#pbox').innerHTML='<h2>Chord set<button class="chip" id="pclose">Done</button></h2><div class="setl cmp">'+SETS.map((st,i)=>`<button data-i="${i}" class="${i===P.set?'on':''}"><b>${st.n}</b><small>${setName(st.c)}</small></button>`).join('')+
       '</div><div class="opt"><div>Edit your own sets</div><div class="seg" id="myed">'+[0,1,2,3].map(k=>`<button data-k="${k}">✎ My set ${k+1}</button>`).join('')+'</div></div><div class="opt"><div>Key</div><div class="seg" id="pkey">'+NOTE.map((n,i)=>`<button data-v="${i}" class="${i===P.key?'on':''}">${n}</button>`).join('')+'</div></div>';
     $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
     $('#pbox .setl').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;useSet(+x.dataset.i);$('#pick').classList.remove('open')});

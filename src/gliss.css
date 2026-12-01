@@ -478,3 +478,5 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .optl{grid-template-columns:1fr}.optl button{padding:9px 12px}.optl button b{font-size:14px}.optl button small{font-size:11px}
 .stline{position:absolute;left:12px;right:110px;bottom:6px;font-size:10.5px;font-weight:600;color:rgba(232,235,255,.78);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px var(--ink)}
 .scope.st .vthint{display:none}
+.setl.cmp{grid-template-columns:repeat(3,1fr);gap:4px}.setl.cmp button{padding:5px 8px;gap:0}.setl.cmp button b{font-size:13px}.setl.cmp button small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:500px){.setl.cmp{grid-template-columns:repeat(4,1fr)}.setl.cmp button small{display:none}.setl.cmp button{padding:8px 6px;text-align:center}}

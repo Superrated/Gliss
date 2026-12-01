@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.017** — **Loudness**: the master no longer squashes. With everything at maximum the vibes land at about −10 LUFS (−9 to −11.4) with the limiter at rest; normal playing is a little quieter than before. The chord set list fits without scrolling.
 - **1.016** — **Status line** on the Jam picture while playing: loop and bar (or recording), the part, the moves that are on and what is muted.
 - **1.015** — **Pickers**: buttons that used to cycle (Play: Notes, Repeat, Ornament, 2nd voice, Strum, Keys, Dive; Jam: chord length; Glide: Chord starts, Pad glow, Early chords) now open a list of every choice with a one-line explanation. **Plainer names**: Lift → Key ↑, Turn → Passing chord, Smear → Slow glide, Wash → Big reverb, Gravity → Pad glow, Push → Early chords, Hits → Repeat, Voice → 2nd voice.
 - **1.014** — Jazz reworked around your own playing. **Ornament › Jazz** (Play, under the lead): quick notes that circle the note you go to, little runs over big jumps, a turn on a held note. **Voice › Answer**: pause your lead and a soft piano answers with a lick that lands on the next chord. **Jazz style** (Smooth, Bebop, Blues) for both. The Jazz hands button is gone; Jam is back to five moves per row. Licks use 16th notes at slower tempos.

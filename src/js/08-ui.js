@@ -109,7 +109,7 @@ function build(){
   /* chord set picker: one tap on the set name above the pads */
   const setName=c=>c.map(([r,q])=>NOTE[(P.key+r)%12]+Q[q][0]).join(' · ');
   const openSets=()=>{
-    $('#pbox').innerHTML='<h2>Chord set<button class="chip" id="pclose">Done</button></h2><div class="setl">'+SETS.map((st,i)=>`<button data-i="${i}" class="${i===P.set?'on':''}"><b>${st.n}</b><small>${setName(st.c)}</small></button>`).join('')+
+    $('#pbox').innerHTML='<h2>Chord set<button class="chip" id="pclose">Done</button></h2><div class="setl cmp">'+SETS.map((st,i)=>`<button data-i="${i}" class="${i===P.set?'on':''}"><b>${st.n}</b><small>${setName(st.c)}</small></button>`).join('')+
       '</div><div class="opt"><div>Edit your own sets</div><div class="seg" id="myed">'+[0,1,2,3].map(k=>`<button data-k="${k}">✎ My set ${k+1}</button>`).join('')+'</div></div><div class="opt"><div>Key</div><div class="seg" id="pkey">'+NOTE.map((n,i)=>`<button data-v="${i}" class="${i===P.key?'on':''}">${n}</button>`).join('')+'</div></div>';
     $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
     $('#pbox .setl').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;useSet(+x.dataset.i);$('#pick').classList.remove('open')});
