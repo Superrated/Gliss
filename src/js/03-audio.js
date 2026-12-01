@@ -312,17 +312,20 @@ function applyVT(tc=.08){if(!ctx||!A.trg)return;const t=ctx.currentTime,v=vibC()
   A.lvg.forEach(g=>{hold(g.gain,t);g.gain.setTargetAtTime(v,t,tc)});A.lvo.forEach((o,i)=>o.frequency.setTargetAtTime((P.vibr||5)*(1+(i-2.5)*.035),t,.05));
   A.trl.frequency.setTargetAtTime(P.bpm/60*({4:1,8:2,'8t':3,16:4}[P.tremr]||2),t,.05);hold(A.trg.gain,t);A.trg.gain.setTargetAtTime(1-tr/2,t,tc);hold(A.trd.gain,t);A.trd.gain.setTargetAtTime(tr/2,t,tc)}
 /* texture: a quiet bed of vinyl crackle, tape hiss, rain or air under everything */
-function texBuf(kind){const sr=ctx.sampleRate,n=sr*4,b=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lo=0,lo2=0,sw=0;
+function texBuf(kind){const sr=ctx.sampleRate,n=sr*4,b=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lo=0,lo2=0,sw=0,hs=0,dp=0,de=0,df=0;
   for(let i=0;i<n;i++){const w=Math.random()*2-1;lo+=(w-lo)*.08;lo2+=(lo-lo2)*.02;
     if(kind==='vinyl'){d[i]=w*.035+lo2*.25;if(Math.random()<8/sr)d[i]+=(Math.random()<.5?-1:1)*(.3+Math.random()*.6);if(Math.random()<70/sr)d[i]+=(Math.random()-.5)*.25}
     else if(kind==='tape'){d[i]=(w-lo)*.09*(1+.15*Math.sin(i/sr*6.28*.7))}
-    else if(kind==='rain'){/* a soft, steady wash with small muffled drops (no sharp clicks) */d[i]=lo2*.55+(lo-lo2)*.3+(w-lo)*.012;if(Math.random()<45/sr){sw=.3+Math.random()*.7}d[i]+=(lo-lo2)*sw;sw*=.9975}
+    else if(kind==='rain'){/* rain: a gentle bright hiss that swells a little like gusts, with a few tiny pitched drips. No low rumble, no clicks. */
+      const h=w-lo;hs+=(h-hs)*.35;d[i]=hs*.1*(.82+.18*Math.sin(6.2832*i/n)*Math.sin(18.85*i/n+c*1.7));
+      if(Math.random()<14/sr){df=1700+Math.random()*2600;de=.03+Math.random()*.06;dp=0}
+      if(de>.0004){dp+=6.2832*df/sr;df*=.99988;d[i]+=Math.sin(dp)*de;de*=.9982}}
     else{const env=.55+.45*Math.sin(i/n*6.283*2+c);d[i]=(w-lo)*.12*env}}}return b}
 function applyTex(){if(!ctx)return;const k=P.tex||'off',t=ctx.currentTime;
   if(k!==A.texK){A.texK=k;if(A.texS){try{A.texS.stop()}catch(e){}A.texS=null}
     if(k!=='off'){if(!A.texG){A.texG=ctx.createGain();A.texF=ctx.createBiquadFilter();A.texF.type='highpass';A.texF.frequency.value=90;A.texF.connect(A.texG);A.texG.connect(A.comp)}
       const s=ctx.createBufferSource();s.buffer=texBuf(k);s.loop=true;s.connect(A.texF);s.start();A.texS=s}}
-  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.5,air:.8}[k]||.7),t,.1)}
+  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.8,air:.8}[k]||.7),t,.1)}
 /* risers and impacts: a reverse cymbal into the drop, and a sub drop on it */
 function revCym(t,dur){if(!ctx)return;const s=ctx.createBufferSource();s.buffer=A.noise;s.loop=true;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(3000,t);hp.frequency.exponentialRampToValueAtTime(7500,t+dur);
   const g=ctx.createGain();g.gain.setValueAtTime(.0008,t);g.gain.exponentialRampToValueAtTime(.38,t+dur);g.gain.setTargetAtTime(0,t+dur,.012);s.connect(hp);hp.connect(g);g.connect(A.drum);if(A.rIn){const sd=ctx.createGain();sd.gain.value=.25;g.connect(sd);sd.connect(A.rIn)}s.start(t);s.stop(t+dur+.1)}

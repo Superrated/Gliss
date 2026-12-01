@@ -191,7 +191,7 @@ const VIBES=[
     {a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'short',achance:'100',bpre:'pump',asnd:'ssaw',apat:'pat',arate:'16',aoct:2,aacc:'acc',lead:'sync',llsy:'on',llfs:.65,llfd:.3,lenv:'own',ldt:'8d',ldly:.35,ltone:.85,srhy:'fgate',vib:.1,arr:'rise',lin:'run',pre:8,fill:'8',bvar:'4',pump:.6,rvb:'hall',dlyt:'ping',tex:'off',
      grid:GD({k:[0,4,8,12],s:[4,12],h:OFF,o:[2,6,10,14],c:[4,12],p:[15]}),gridB:GD({k:[0,4,8,12],s:[4,12],h:[1,2,3,5,6,7,9,10,11,13,14,15],o:[2,6,10,14],c:[4,12],p:[7,15]})}],
   ['Liquid rain','Fast breaks in the rain, slow Reese, flute lead',{set:5,key:7,bpm:172,kit:'breaks',swing:0,space:.75},'dusk',true,['bass'],
-    {a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'85',bpre:'slowr',asnd:'gpluck',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'flute',lenv:'swell',ldt:'4',ldly:.3,ltone:.8,vib:.15,vdel:.4,trem:.15,tremr:'8t',srhy:'fswell',arr:'sfan',lin:'casc',pre:8,fill:'var',bvar:'4',pump:.4,rvb:'plate',dlyt:'tape',tex:'rain',texv:.35,
+    {a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'85',bpre:'slowr',asnd:'gpluck',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'flute',lenv:'swell',ldt:'4',ldly:.3,ltone:.8,vib:.15,vdel:.4,trem:.15,tremr:'8t',srhy:'fswell',arr:'sfan',lin:'casc',pre:8,fill:'var',bvar:'4',pump:.4,rvb:'plate',dlyt:'tape',tex:'rain',texv:.28,
      grid:GD({k:[0,10],s:[4,12],h:H8,p:[7,15]}),gridB:GD({k:[0,6,10],s:[4,12,14],h:[0,2,3,4,6,8,10,11,12,14],p:[7,9,15]})}],
   ['Midnight jazz','Brushes, jazz turns, walking bass, singing lead',{set:11,key:5,bpm:78,kit:'brush',swing:.38,space:.6},'wurli',true,['bass','turn'],
     {a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'legato',achance:'65',bpre:'walk',asnd:'harp',apat:'conv',arate:'16t',aoct:1,aacc:'off',lead:'voice',lenv:'swell',ldt:'4',ldly:.25,scoop:'all',resp:'harm',vib:.14,vdel:.5,trem:.2,tremr:'8t',srhy:'skank',arr:'late',lin:'dip',pre:4,fill:'off',bvar:'4',pump:.15,rvb:'room',dlyt:'tape',tex:'vinyl',texv:.3,
@@ -230,12 +230,19 @@ try{if(!localStorage.getItem('gliss-tour'))setTimeout(()=>tour(0),400);else setT
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* switching apps: Gliss fades out and pauses its sound engine while you are away (a phone throttles apps in the background,
    which makes the sound crunchy and warbly), then picks up exactly where it was and fades back in */
-let awayT=0,awayPaused=false;
+let awayT=0,awayPaused=false,awayAt=0,rebuilding=false;
+/* after a real stay in another app, a phone can hand back a sound engine that crackles and warbles. The cure is a fresh one:
+   Gliss keeps the whole jam, builds a new sound engine and carries on (from the top of the loop). */
+async function audioRebuild(){if(!ctx||rebuilding)return;rebuilding=true;try{const m=window.songData(),old=ctx;
+    stop();ctx=null;try{await old.close()}catch(e){}for(const k in A)delete A[k];SMP.buf=null;
+    window.songLoad(m,'');
+    setTimeout(()=>{if(ctx&&ctx.state!=='running'){say('Tap anywhere to continue.')}},400)}catch(e){}rebuilding=false}
 function recOn(){try{return !!rec}catch(e){return false}}
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;const t=ctx.currentTime;
-  if(document.hidden){if(!playing||recOn())return;hold(A.vol.gain,t);A.vol.gain.setTargetAtTime(0,t,.04);clearTimeout(awayT);
+  if(document.hidden){awayAt=performance.now();if(!playing||recOn())return;hold(A.vol.gain,t);A.vol.gain.setTargetAtTime(0,t,.04);clearTimeout(awayT);
     awayT=setTimeout(()=>{if(document.hidden&&playing){awayPaused=true;try{ctx.suspend()}catch(e){}}},220)}
-  else{clearTimeout(awayT);const back=()=>{const n=ctx.currentTime;if(playing){nextT=Math.max(nextT,n+.06);while(uiQ.length&&uiQ[0].t<=n)uiQ.shift().f()}
+  else{clearTimeout(awayT);if(playing&&!recOn()&&awayAt&&performance.now()-awayAt>1200){awayPaused=false;audioRebuild();return}
+    const back=()=>{const n=ctx.currentTime;if(playing){nextT=Math.max(nextT,n+.06);while(uiQ.length&&uiQ[0].t<=n)uiQ.shift().f()}
       if(!fading){hold(A.vol.gain,n);A.vol.gain.setValueAtTime(0,n);A.vol.gain.setTargetAtTime(P.vol,n+.03,.12)}awayPaused=false};
     if(ctx.state!=='running')ctx.resume().then(back,back);else back()}});
 window.addEventListener('pagehide',()=>{if(ctx&&playing&&!recOn()){try{ctx.suspend()}catch(e){}awayPaused=true}});
