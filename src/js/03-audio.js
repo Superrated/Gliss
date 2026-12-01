@@ -209,7 +209,7 @@ function applyLead(){if(!ctx)return;const d=LEADS[P.lead][1];if(!d)return;const 
 /* the breath follows the note, and the Voice vowel opens a little as the note goes up */
 function lVow(m,t,tc){const L=A.L;if(!L.ng)return;const f=mtof(m);L.nf.frequency.setTargetAtTime(Math.min(9000,f*2.2),t,tc);const u=Math.max(-12,Math.min(24,m-60));L.fm1.frequency.setTargetAtTime(650+u*14,t,tc);L.fm2.frequency.setTargetAtTime(1080+u*22,t,tc)}
 /* lead tone, lead echo */
-function applyLeadFx(){if(!ctx||!A.ltone)return;const t=ctx.currentTime;A.ltone.frequency.setTargetAtTime(500*Math.pow(32,P.ltone??1),t,.03);
+function applyLeadFx(){if(!ctx||!A.ltone)return;lfoApply();const t=ctx.currentTime;A.ltone.frequency.setTargetAtTime(500*Math.pow(32,P.ltone??1),t,.03);
   const dt=60/P.bpm*({'8d':.75,'4':1,'8':.5}[P.ldt]||.75);A.ldD.delayTime.setTargetAtTime(dt,t,.05);A.ldS.gain.setTargetAtTime(P.ldt==='off'?0:(P.ldly||0)*.55,t,.03);A.ldFb.gain.setTargetAtTime(.3+(P.ldly||0)*.25,t,.03)}
 /* the bass sound: Reese (wide, detuned), Sub (clean and deep), Acid (squelchy), Pluck (short and punchy), Wobble (moving filter) */
 const BSND={reese:{w1:'sawtooth',w2:'sawtooth',lfo:.19,ld:180,env:0},sub:{w1:'triangle',w2:'sine',lfo:.1,ld:0,env:0},acid:{w1:'sawtooth',w2:'square',lfo:.1,ld:0,env:1},pluck:{w1:'sawtooth',w2:'sawtooth',lfo:.1,ld:0,env:2},wobble:{w1:'sawtooth',w2:'square',lfo:-2,ld:1,env:0},

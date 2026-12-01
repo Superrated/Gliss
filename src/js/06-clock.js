@@ -14,7 +14,7 @@ function schedStep(s,t,dur){
   /* hits: hold a note on the lead or bass strip and it plays again on every beat of the chosen rhythm */
   if(ribLive!==null&&repLN!=null&&repHit('lrep',s)&&t-ribDownT>.07){strumNote(repLN,t,false);strumEnd(t+sd*.55)}
   if(bassLive!==null&&bassNote!=null&&repHit('brep',s)&&t-bassDownT>.07){bassPlay(bassNote,t,false);bassStop(t+sd*.6)}
-  if(b===0){hatIdle(t);barV.push(t);if(barV.length>12)barV.shift()}
+  if(b===0){hatIdle(t);if(P.llsy==='on'||P.blsy==='on')lfoApply();barV.push(t);if(barV.length>12)barV.shift()}
   uiQ.push({t,f:()=>{visStep=s;gPh(s);if(b===0){const el=$('#tl');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}});
   /* chord queue: tapped pads wait for the next bar or beat, and the lines may start gliding early so they land on it */
   let did=false;const LA=Math.min(Math.max(4,P.pre),Math.max(4,L/2));
