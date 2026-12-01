@@ -481,7 +481,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.006</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.007</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -880,7 +880,7 @@ function init(){
   for(let i=0;i<NL;i++){A.lfk.push((()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c})());A.lbl.push((()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c})());
     const cs=()=>{const c=ctx.createConstantSource();c.offset.value=0;c.start();return c};
     A.lb.push(cs());A.ld.push(cs());const v=osc('sine',4.6+.55*i),vg2=g(0);v.connect(vg2);A.lvg.push(vg2);A.lvo.push(v)}
-  A.lin=g(1);A.cm=g(1);A.sf=lp(18000,.6);A.gate.connect(A.sf);A.sf.connect(A.pumpG);A.pumpG.connect(A.cm);A.stk=g(1);A.stkF=lp(18000,.5);A.trem=pan(0);A.cm.connect(A.stk);A.stk.connect(A.stkF);A.stkF.connect(A.trem);A.trg=g(1);A.trem.connect(A.trg);A.trg.connect(A.lin);{A.trl=osc('sine',4);A.trd=g(0);A.trl.connect(A.trd);A.trd.connect(A.trg.gain)}A.muC=g(1);A.lin.connect(A.muC);A.eqCh=bq('highpass',20,undefined,.7);A.eqCs=bq('highshelf',3000,0);A.muC.connect(A.eqCh);A.eqCh.connect(A.eqCs);A.dis=g(1);A.brDk=g(1);A.eqCs.connect(A.dis);A.dis.connect(A.brDk);A.brDk.connect(A.synth);
+  A.lin=g(1);A.cm=g(1);A.sf=lp(18000,.6);A.gate.connect(A.sf);/* stabs send a little of themselves into the reverb, so they are tight but not dry */A.stabS=g(0);A.sf.connect(A.stabS);A.stabS.connect(A.conv);A.sf.connect(A.pumpG);A.pumpG.connect(A.cm);A.stk=g(1);A.stkF=lp(18000,.5);A.trem=pan(0);A.cm.connect(A.stk);A.stk.connect(A.stkF);A.stkF.connect(A.trem);A.trg=g(1);A.trem.connect(A.trg);A.trg.connect(A.lin);{A.trl=osc('sine',4);A.trd=g(0);A.trl.connect(A.trd);A.trd.connect(A.trg.gain)}A.muC=g(1);A.lin.connect(A.muC);A.eqCh=bq('highpass',20,undefined,.7);A.eqCs=bq('highshelf',3000,0);A.muC.connect(A.eqCh);A.eqCh.connect(A.eqCs);A.dis=g(1);A.brDk=g(1);A.eqCs.connect(A.dis);A.dis.connect(A.brDk);A.brDk.connect(A.synth);
   {const lf=osc('sine',4.6);A.tremD=g(0);lf.connect(A.tremD);A.tremD.connect(A.trem.pan)}
   /* throws: the chords (only while you hold the button) go into a long dub echo or a big reverb wash */
   {/* the throws take the synth after the filter pad, so they match what you hear */
@@ -1603,13 +1603,15 @@ function schedStep(s,t,dur){
   const fStab=(P.srhy||'')[0]==='f',lArp=on('stab')&&(P.srhy==='larp'||P.srhy==='lrnd'),gOn=on('stab')&&!fStab&&!lArp,SR={'8':[0,2,4,6,8,10,12,14],off:[2,6,10,14],dot:[0,3,6,8,11,14],'16':[...Array(16).keys()],'4':[0,4,8,12],tres:[0,6,12],clave:[0,3,6,10,12],garage:[0,3,6,10,13],skank:[4,12],gallop:[0,3,4,7,8,11,12,15],dbl:[0,1,4,5,8,9,12,13]}[P.srhy||'8']||[0,2,4,6,8,10,12,14];
   /* Stab fades in over one bar and back out over half a bar: between hits the chord sinks a little more each step */
   const G=A.gate.gain,F=A.sf.frequency,sl=P.slen??.35;
-  stabAmt=gOn?Math.min(1,stabAmt+1/3):Math.max(0,stabAmt-1/4);
+  stabAmt=gOn?Math.min(1,stabAmt+1/3):Math.max(0,stabAmt-1/4);if(A.stabS)A.stabS.gain.setTargetAtTime(gOn?.3*stabAmt:0,t,.06);
+  /* with Turn on, the passing chord always gets its own stab, whatever the rhythm style */
+  const tHit=gOn&&turnHold===s+2;
   if(stabAmt>0){const flG=1-stabAmt,flF=1300*Math.pow(18000/1300,1-stabAmt);
-    if(gOn&&SR.includes(b)){const acc=b%4===0||!SR.some(x=>x%4===0)?1:.7;hold(G,t);hold(F,t);if(P.scoop==='all'&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-140,t);A.scC.offset.setTargetAtTime(0,t+.004,.03)}
+    if(gOn&&(SR.includes(b)||tHit)){const acc=tHit||b%4===0||!SR.some(x=>x%4===0)?1:.7;hold(G,t);hold(F,t);if(P.scoop==='all'&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-140,t);A.scC.offset.setTargetAtTime(0,t+.004,.03)}
       /* a real stab: full level with a hard front, held for part of the gap to the next hit, then cut clean.
          The filter has its own envelope: a bright peak (attack), a fall to a held level (decay, sustain), and it shuts with the cut (release).
          Each style has its own length, brightness and ring; the Stab length slider scales the length. */
-      const ix=SR.indexOf(b),gap=((SR[(ix+1)%SR.length]-b+16)%16||16)*sd,
+      const gap=Math.min(...SR.map(x=>((x-b+16)%16)||16))*sd,
         ST={'16':[.45,9500,.008,.2],dbl:[.45,9500,.008,.2],gallop:[.5,9500,.009,.22],'8':[.5,10500,.012,.3],off:[.42,13500,.01,.25],skank:[.3,14500,.012,.25],
             dot:[.5,10500,.03,.4],tres:[.5,10500,.035,.4],clave:[.5,10500,.03,.4],garage:[.5,11000,.028,.38],'4':[.62,8500,.045,.45]}[P.srhy||'8']||[.5,10500,.012,.3],
         len=Math.max(.03,Math.min(gap*.92,gap*ST[0]*(.5+sl*1.4))),pk=Math.max(flF,Math.min(16000,ST[1]*(.75+.25*acc))),fs=flF+(pk-flF)*ST[3];

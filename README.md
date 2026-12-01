@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.007** — Stabs send a little of themselves into the reverb (tight, not dry). With Turn on, the passing chord always gets its own stab, whatever the rhythm style.
 - **1.006** — Stabs are real stabs: a hard front, full level held for part of the gap to the next hit, then a clean cut to silence. The filter has its own envelope (bright attack, decay to a held level, release with the cut). Each rhythm style has its own length, brightness and ring, and the Stab length slider scales it.
 - **1.005** — Fix: the count-in for lead and bass recording played two ticks at once (the old click and the new one). Only the new one is left.
 - **1.004** — The playing chord pad stays yellow in two cases where it lost its colour: when you tap or swipe the pad that is already playing, and during the passing chord that Turn plays.
