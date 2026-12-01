@@ -523,7 +523,7 @@ body.bt .scn button,body.bt .scnl{min-height:38px}
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.025</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.026</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1404,8 +1404,7 @@ const leadLad=()=>zoomL(strumLad(),P.lzoom),bassLadZ=()=>zoomL(bassLad(),P.bzoom
 function bassLad(){const ch=chordAt(cur),root=(P.key+ch[0])%12,pcs=P.bfol==='key'?keyPcs():[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let m=31;m<=55;m++)if(pcs.includes(m%12))l.push(m);return l}
 function bassPlay(m,t,leg){if(!A.b1)return;pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();const f=mtof(m),tc=leg&&P.bglon!=='off'?Math.max(.03,bgl()):.004;bassEnv(t);[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,tc));A.b3.frequency.setTargetAtTime(f/2,t,tc);hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.006);trPush(TR.bass,t,m,tc)}
 function bassStop(t){if(!A.ba)return;pvN.push({t,m:null,k:'b'});hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(0,t,.05)}
-/* one simple rule: when you play the bass strip, or have a bass loop recorded, the automatic bassline (bass row or pattern) stays silent */
-const bassOwned=()=>bassLive!==null||bassSeg>=0||['rec','play','dub'].includes(hookB.st);
+const bassOwned=()=>bassLive!==null||bassSeg>=0;
 /* call and response: a second voice answers the lead loop */
 let respSeg=-1;
 function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||P.resp==='answer'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}
@@ -1427,11 +1426,11 @@ function pullOf(from,to){if(from===to)return 0;const a=chordAt(from),b=chordAt(t
 const SC=(()=>{try{const a=JSON.parse(localStorage.getItem('gliss-scenes')||'null');if(Array.isArray(a)&&a.length===4)return a}catch(e){}return [null,null,null,null]})();let pendScene=-1,curScene=-1,scSaveMode=false,scCount=0;
 const scSave=()=>{try{localStorage.setItem('gliss-scenes',JSON.stringify(SC))}catch(e){}};
 const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
-function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice(),full:!!h.full}:null;
+function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice(),full:!!h.full,auto:!!h.auto}:null;
   const keep=SC[i]?{name:SC[i].name,morph:SC[i].morph}:{};SC[i]={...keep,loop:loop&&loopSt==='play'?cp(loop):null,hook:lp(hook),hookB:lp(hookB),lat:Object.keys(latched).filter(k=>latched[k]),blite:!!P.blite,filt:P.filt,res:P.res,set:P.set,mute:Object.assign({},MUTE),solo:SOLO};scSave();curScene=i;buzz(15);say('Part '+'ABCD'[i]+' saved.');paint()}
 function sceneApply(i,s,t){const X=SC[i];if(!X)return;curScene=i;
   if(X.loop){loop=cp(X.loop);loop.start=s;loopSt='play';lbank[lslot]=loop;undoSt=[];odub=false}else if(loopSt!=='off'){clearLoop();lbank[lslot]=null}
-  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null,full:!!v.full});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
+  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null,full:!!v.full,auto:!!v.auto});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
   Object.keys(latched).forEach(k=>delete latched[k]);X.lat.forEach(k=>latched[k]=true);P.blite=X.blite;const f0=P.filt,r0=P.res;P.filt=X.filt;P.res=X.res;Object.assign(MUTE,X.mute);SOLO=X.solo;
   if(X.morph||P.smorph==='on'){const bar=60/P.bpm*4,T0=performance.now()+(t-ctx.currentTime)*1000,f1=X.filt,r1=X.res;P.filt=f0;P.res=r0;mT=1;const iv=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-T0)/(bar*1000)));P.filt=f0+(f1-f0)*k;P.res=r0+(r1-r0)*k;applyMacros();if(k>=1)clearInterval(iv)},40)}
   const setChg=X.set!==P.set;P.set=X.set;
@@ -1582,6 +1581,29 @@ function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a
 /* the count-in click: a clear, pitched tick that goes straight to your ears (never into a WAV recording), higher on the "one" */
 function recClick(t,hi,v){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(hi?1760:1175,t);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+(hi?.11:.07));o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.14)}
+
+/* ---------- one bassline: the bass loop ----------
+   The bassline is always the bass loop on the Play page. A vibe (or the bass row on the Beat tab, or a ready-made pattern)
+   fills it automatically, as if someone had played it in; record on the bass strip and your take replaces it;
+   delete your loop and the automatic one comes back. Automatic notes are stored as "root / fifth / octave + length",
+   so they follow every chord exactly. */
+function bassGen(){const N=P.bvar&&P.bvar!=='0'?Math.min(8,+P.bvar):1,len=16*N,rb=new Array(len).fill(null),pat=P.bpat||'grid';
+  for(let k=0;k<N;k++){const pB=N>1&&k===N-1,o=k*16,put=(b,iv,l)=>{rb[o+b]={iv,len:l}};
+    if(pat==='grid'){const G=pB&&P.gridB?P.gridB:P.grid,row=(G&&G.b)||[];if(!row.some(x=>x))put(0,0,16);
+      else for(let b=0;b<16;b++){const v=row[b];if(!v)continue;let n=1;while(n<4&&!row[(b+n)%16])n++;put(b,[0,0,7,12][v],n*.9)}}
+    else if(pat==='gate'){for(let b=0;b<16;b++)if(b%4!==0)put(b,pB&&b>=13?12:pB&&b>=9?7:b===14?12:0,.55)}
+    else if(pat==='gal'){for(let b=0;b<16;b++)if(b%4!==1)put(b,pB&&b>=14?12:pB&&b>=10?7:b===15?12:0,b%4===0?.8:.5)}
+    else if(pat==='pulse'){for(let b=0;b<16;b+=2)put(b,pB&&b===14?12:pB&&b===12?7:0,1.1);if(pB)put(15,12,.6)}
+    else if(pat==='off'){for(let b=2;b<16;b+=4)put(b,pB&&b===14?12:pB&&b===10?7:0,1.4);if(pB)put(12,7,.9)}
+    else{put(0,0,pB?8:16);if(pB){put(8,7,4);put(12,12,4)}}}
+  return {len,rb}}
+function bassHit(t,e){const sd=60/P.bpm/4,m=bassM+e.iv,ff=mtof(m),bt=bgl();[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,bt));A.b3.frequency.setTargetAtTime(ff/2,t,bt);bassEnv(t);trPush(TR.bass,t,m,.006);
+  pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.004);A.ba.gain.setTargetAtTime(0,t+e.len*sd,.012)}
+/* keep the automatic loop in step with the settings; only touches the loop while it is automatic or empty */
+var bassSig='';
+function bassAutoSync(){if(hookB.st==='arm'||hookB.st==='rec'||hookB.wait||hookB.first)return;if(hookB.st!=='off'&&!hookB.auto)return;
+  const sig=[P.bpat,P.bvar,P.grid&&P.grid.b&&P.grid.b.join(''),P.gridB&&P.gridB.b&&P.gridB.b.join('')].join('|');
+  if(hookB.st==='off'||sig!==bassSig){bassSig=sig;const g=bassGen(),keep=hookB.st==='play'&&hookB.auto;Object.assign(hookB,{st:'play',auto:true,start:keep?hookB.start:0,len:g.len,rb:g.rb,full:false,closeAt:null})}}
 /* ---------- the clock ---------- */
 const REP={'8':[1,0],'16':[1],gal:[1,0,1,1],off8:[0,0,1,0]};let repLN=null,bassNote=null,ribDownT=0,bassDownT=0;
 function repHit(k,s){const p=REP[P[k]];return !!p&&!!p[s%p.length]}
@@ -1640,7 +1662,8 @@ function schedStep(s,t,dur){
   capRing[s%64]={s,rb:ribLive};if(ribLive!==null)lastPlay=s;
   looperStep(hook,ribLive,s,b,t,'Lead',(rb,t)=>{if(loopSeg>=0)return;const l=hook.full?strumLad():leadLad(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==hookSeg){strumNote(l[sg],t,hookSeg>=0);hookSeg=sg}},
     t=>{if(hookSeg>=0){if(ribLive===null&&loopSeg<0)strumEnd(t);hookSeg=-1}});
-  looperStep(hookB,bassLive,s,b,t,'Bass',(rb,t)=>{const l=hookB.full?bassLad():bassLadZ(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==bassSeg){bassPlay(l[sg],t,bassSeg>=0);bassSeg=sg}},
+  bassAutoSync();
+  looperStep(hookB,bassLive,s,b,t,'Bass',(rb,t)=>{if(typeof rb==='object'){if(on('bass'))bassHit(t,rb);return}const l=hookB.full?bassLad():bassLadZ(),sg=Math.min(l.length-1,Math.floor(rb*l.length));if(sg!==bassSeg){bassPlay(l[sg],t,bassSeg>=0);bassSeg=sg}},
     t=>{if(bassSeg>=0){if(bassLive===null)bassStop(t);bassSeg=-1}});
   respStep(s,b,t);
   if(leadM!=null&&ribLive===null&&!A.L.on&&t-leadT>.6){leadM=null;leadRoom(null,t)}
@@ -1714,23 +1737,11 @@ function schedStep(s,t,dur){
   else if(lineArpOn){lineArpOn=false;LN.forEach(L=>{if(L.nodes){hold(L.nodes.vg.gain,t);L.nodes.vg.gain.setTargetAtTime(1,t,.05)}})}
   /* reese bass */
   const bOn=on('bass')&&!bassOwned();
-  if(bassOwned()){if(was.bass&&bassSeg<0&&bassLive===null){A.ba.gain.setTargetAtTime(0,t,.05);was.bass=false}}
+  if(bassOwned()){}
   else if(bOn){
     const f=mtof(bassM);
     if(!was.bass){[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.004));A.b3.frequency.setTargetAtTime(f/2,t,.004);trPush(TR.bass,t,bassM,.004)}
-    const hit=(len,up)=>{const ff=mtof(bassM+up),bt=bgl();[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,bt));A.b3.frequency.setTargetAtTime(ff/2,t,bt);bassEnv(t);trPush(TR.bass,t,bassM+up,.006);
-      A.ba.gain.setTargetAtTime(1,t,.004);A.ba.gain.setTargetAtTime(0,t+len*sd,.012)};
-    /* part B: on the bars where the beat plays its part B (Beat tab: "B: every 4 bars"), the ready-made bass rhythms play a variation too:
-       a climb through the fifth to the octave at the end of the bar, leading into the next one */
-    const pB=P.bvar!=='0'&&barN%(+P.bvar)===0&&barN>1;
-    if(bassBup&&b===0){bassBup=false;[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,.03));A.b3.frequency.setTargetAtTime(f/2,t,.03);trPush(TR.bass,t,bassM,.03)}
-    if(P.bpat==='gate'){if(b%4!==0)hit(.55,pB&&b>=13?12:pB&&b>=9?7:b===14?12:0)}
-    else if(P.bpat==='gal'){if(b%4!==1)hit(b%4===0?.8:.5,pB&&b>=14?12:pB&&b>=10?7:b===15?12:0)}
-    else if(P.bpat==='pulse'){if(b%2===0)hit(1.1,pB&&b===14?12:pB&&b===12?7:0);else if(pB&&b===15)hit(.6,12)}
-    else if(P.bpat==='off'){if(b%4===2)hit(1.4,pB&&b===14?12:pB&&b===10?7:0);else if(pB&&b===12)hit(.9,7)}
-    else if(P.bpat==='hold'&&pB&&(b===8||b===12)){const ff=mtof(bassM+(b===8?7:12));[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,.09));A.b3.frequency.setTargetAtTime(ff/2,t,.09);trPush(TR.bass,t,bassM+(b===8?7:12),.09);bassBup=true}
-    else if(P.bpat==='grid'){const G=curGrid(),v=G.b[b];if(v){let n=1;while(n<4&&!G.b[(b+n)%16])n++;hit(n*.9,[0,0,7,12][v])}else if(b===0&&!G.b.some(x=>x))A.ba.gain.setTargetAtTime(1,t,.02)}
-    else if(b%4===0||!was.bass)A.ba.gain.setTargetAtTime(1,t,.02);
+    /* the notes come from the bass loop (bassAutoSync / bassHit) */
   }else if(was.bass&&!bassOwned())A.ba.gain.setTargetAtTime(0,t,.05);
   was.bass=bOn;
   /* counter line */
@@ -1841,7 +1852,7 @@ function start(){
   if(fading){clearTimeout(fading);fading=0;hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.05);paint();return}
   if(!ctx)init();ctx.resume();wake(true);
   [hook,hookB].forEach(H=>{if(H.wait){H.wait=false;recOv(H,null)}});
-  [hook,hookB].forEach(H=>{if(H.first){H.first=false;const rl=recLen(H);Object.assign(H,{st:'rec',full:true,start:0,len:0,rb:[],closeAt:rl?rl*16:null,early:false})}else if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
+  [hook,hookB].forEach(H=>{if(H.first){H.first=false;const rl=recLen(H);Object.assign(H,{st:'rec',full:true,auto:false,start:0,len:0,rb:[],closeAt:rl?rl*16:null,early:false})}else if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
   /* a chord loop that was playing survives Stop and Play, like the lead and bass loops */
   const keepLoop=loop&&loopSt==='play'?loop:null;
   playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();if(keepLoop){loop=keepLoop;loop.start=0;loopSt='play'}ribSound=false;
@@ -1896,21 +1907,22 @@ function looperStep(H,live,s,b,t,name,play,end){
   /* armed: count the beats down on the strip itself, with a soft tick, so the start is never a surprise */
   if(H.st==='arm'){const left=(H.armAt??(s-b+16))-s;
     if(left>0&&left<=16&&left%4===0){const n=left/4;recClick(t,false,.3);uiQ.push({t,f:()=>{buzz(12);recOv(H,n,'arm')}})}
-    if(left<=0){H.st='rec';H.full=true;H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
+    if(left<=0){H.st='rec';H.full=true;H.auto=false;H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
   /* while recording without drums you still hear a soft click on every beat */
   if(H.st==='rec'&&b%4===0&&s>H.start&&(!on('beat')||MUTE.d||(SOLO&&SOLO!=='d')))recClick(t,b===0,.14);
   if(H.st==='rec'){const o=s-H.start;H.rb[o]=ribFull(H,live);if(b%4===0)uiQ.push({t,f:recLabels});
     if((H.closeAt!=null&&s+1>=H.closeAt)||o+1>=128){const kept=H.rb.some(x=>x!=null);H.len=o+1;H.closeAt=null;H.early=false;H.st=kept?'play':'off';
       uiQ.push({t,f:()=>{paint();say(kept?name+' loop: '+Math.round(H.len/16)+' bar'+(H.len>16?'s':'')+'. Tap to overdub, hold for copy, double or delete.':'Nothing played, so no '+name.toLowerCase()+' loop was kept.')}})}}
   if((H.st==='play'||H.st==='dub')&&s>=H.start){const o=((s-H.start)%H.len+H.len)%H.len;
-    if(H.st==='dub'&&live!==null)H.rb[o]=ribFull(H,live);const qz=H===hookB?P.bqz:P.lqz,oo=qz==='8'?o-(o%2):o,tt=qz==='sw'&&o%2===1?t+60/P.bpm/4*.36:t;
+    if(H.st==='dub'&&live!==null){H.rb[o]=ribFull(H,live);H.auto=false}
+    {const raw=H.rb[o];if(raw&&typeof raw==='object'){if(live===null)play(raw,t);return}}const qz=H===hookB?P.bqz:P.lqz,oo=qz==='8'?o-(o%2):o,tt=qz==='sw'&&o%2===1?t+60/P.bpm/4*.36:t;
     const rb=H.rb[oo];if(rb!=null&&live===null)play(rb,tt);else end(t)}}
 
 /* lead and bass each have their own loops A and B, separate from the chord loops */
 function hsOf(H){return H===hookB?hsB:hsL}
 function hSwap(H,s){const S=hsOf(H),n=S.pend;S.pend=-1;if(n<0||n===S.slot||H.st==='rec'||H.st==='arm')return;
-  S.bank[S.slot]=(H.st==='play'||H.st==='dub')?{len:H.len,rb:H.rb}:null;S.slot=n;const x=S.bank[n];
-  if(x)Object.assign(H,{st:'play',start:s,len:x.len,rb:x.rb,closeAt:null,early:false});else Object.assign(H,{st:'off',start:0,len:32,rb:[],closeAt:null,early:false})}
+  S.bank[S.slot]=(H.st==='play'||H.st==='dub')?{len:H.len,rb:H.rb,auto:!!H.auto}:null;S.slot=n;const x=S.bank[n];
+  if(x)Object.assign(H,{st:'play',start:s,len:x.len,rb:x.rb,auto:!!x.auto,closeAt:null,early:false});else Object.assign(H,{st:'off',start:0,len:32,rb:[],closeAt:null,early:false})}
 function hSlotTap(H){const S=hsOf(H),nm=H===hookB?'Bass':'Lead',n=1-S.slot,N='AB'[n];
   if(H.st==='rec'||H.st==='arm'){say('Finish the recording first.');return}
   if(S.pend>=0){S.pend=-1;say(nm+' stays on '+'AB'[S.slot]+'.');paint();return}
@@ -1921,8 +1933,9 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 function recFirstGo(H){H.wait=false;H.first=true;recOv(H,null);start();buzz(45);paint()}
 function hookTap(H=hook){const nm=H===hookB?'bass':'lead';
   if(!playing){if(H.wait){H.wait=false;recOv(H,null);say('Cancelled.')}else{H.wait=true;const rl=recLen(H);recOv(H,'PLAY TO START','arm');say('Play your first '+nm+' note: the music starts with it and '+(rl?'records '+rl+' bar'+(rl>1?'s':'')+'.':'records until you tap Rec again.'))}paint();return}
+  if(H===hookB&&H.auto&&H.st==='play')H.st='off';
   if(H.st==='off'){/* always at least three clear ticks: if the bar is nearly over, count the whole next bar instead */const nb=step-(step%16)+16;Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null,armAt:nb-step>=12?nb:nb+16});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Count-in, then '+rl+' bar'+(rl>1?'s':'')+' of recording; it stops by itself. Hold Rec to change the length.':'Count-in, then play; tap again to close the loop.')}
-  else if(H.st==='arm'){Object.assign(H,{st:'off',len:32,rb:[]});say('Cancelled.')}
+  else if(H.st==='arm'){Object.assign(H,{st:'off',len:32,rb:[],auto:false});say('Cancelled.')}
   else if(H.st==='rec'){H.closeAt=Math.ceil((step+1)/16)*16;H.early=true;say('Stopping at the end of this bar.')}
   else if(H.st==='play'){H.st='dub';say('Overdub: what you play replaces that part. Tap again to stop.')}
   else if(H.st==='dub'){H.st='play';say('Overdub off.')}
@@ -1938,7 +1951,7 @@ function recMenu(H){const nm=H===hook?'Lead':'Bass',O=H===hook?hookB:hook,on=H.s
   $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
   $('#rlen').onclick=e=>{const b=e.target.closest('button');if(!b)return;P[rk]=b.dataset.v;save();document.querySelectorAll('#rlen button').forEach(x=>x.classList.toggle('on',x===b));recLabels()};
   $('#pbox .lmenu').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;snapAll((H===hook?'lead':'bass')+' loop change');
-    if(a==='copy'){Object.assign(O,{st:'play',start:H.start,len:H.len,rb:H.rb.slice(0,H.len),closeAt:null,full:!!H.full});say('Copied to the '+(H===hook?'bass':'lead')+'.')}
+    if(a==='copy'){Object.assign(O,{st:'play',start:H.start,len:H.len,rb:H.rb.slice(0,H.len),closeAt:null,full:!!H.full,auto:false});say('Copied to the '+(H===hook?'bass':'lead')+'.')}
     else if(a==='dbl'){const r=H.rb.slice(0,H.len);H.rb=r.concat(r);H.len*=2;say('Now '+H.len/16+' bars.')}
     else if(a==='half'){H.len/=2;H.rb=H.rb.slice(0,H.len);say('Now '+H.len/16+' bars.')}
     else if(a==='del')hookDel(H);
@@ -2036,7 +2049,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
     if(m!==ln){if(ln!==null)add(2,o*T,0,ln,0);if(m!==null)add(2,o*T,1,m,100);ln=m}}
   /* lead and bass loops from the Play page, repeated over the length */
   const ladAt=(o,lo,hi,z)=>{const ch=chordAtStep(o),root=(P.key+ch[0])%12,pcs=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let n=lo;n<=hi;n++)if(pcs.includes(n%12))l.push(n);return zoomL(l,z)};
-  const emitL=(H,k,lo,hi,z,oc)=>{if(!hl(H))return;let cur2=null;
+  const emitL=(H,k,lo,hi,z,oc)=>{if(!hl(H)||H.auto)return;let cur2=null;
     for(let o=0;o<=lp.len;o++){const rb=o<lp.len?H.rb[o%H.len]:null;let m=null;if(rb!=null){const l=ladAt(o,lo,hi,z);m=l[Math.min(l.length-1,Math.floor(rb*l.length))]+oc}
       if(m!==cur2){if(cur2!==null)add(k,o*T,0,cur2,0);if(m!==null)add(k,o*T,1,m,100);cur2=m}}};
   emitL(hook,3,60,93,hook.full?0:P.lzoom,P.loct||0);emitL(hookB,4,31,55,hookB.full?0:P.bzoom,0);
@@ -2044,9 +2057,9 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37,m:60};
     for(let o=0;o<lp.len;o++){const bar=Math.floor(o/16)+1,G=(P.bvar!=='0'&&P.gridB&&bar%(+P.bvar)===0)?P.gridB:P.grid,b=o%16;if(!G)continue;
       if(on('beat'))for(const r in DN)if(G[r]&&G[r][b]){const lv=G[r][b],vel=lv===2?127:lv===3?(r==='h'?40:55):(r==='h'?80:105);add(6,o*T,1,DN[r],vel);add(6,o*T+12,0,DN[r],0)}
-      const v=G.b&&G.b[b];if(v&&on('bass')){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}
+      const v=G.b&&G.b[b];if(v&&on('bass')&&hookB.auto&&P.bpat==='grid'){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}
   /* the bassline when it plays a preset pattern (not your own bass row) */
-  if(on('bass')&&P.bpat!=='grid'){const PT={hold:[0],pulse:[0,2,4,6,8,10,12,14],off:[2,6,10,14],gate:[...Array(16).keys()],gal:[0,2,3,4,6,7,8,10,11,12,14,15]}[P.bpat]||[0];
+  if(on('bass')&&hookB.auto&&P.bpat!=='grid'){const PT={hold:[0],pulse:[0,2,4,6,8,10,12,14],off:[2,6,10,14],gate:[...Array(16).keys()],gal:[0,2,3,4,6,7,8,10,11,12,14,15]}[P.bpat]||[0];
     for(let o=0;o<lp.len;o++){const b=o%16;let isNew=segs.some(x=>x.o===o);if(!PT.includes(b)&&!(P.bpat==='hold'&&isNew))continue;
       const ch=chordAtStep(o),m=36+((P.key+ch[0]+(ch[2]||0))%12);let n=1;while(n<16&&o+n<lp.len&&!PT.includes((o+n)%16)&&!segs.some(x=>x.o===o+n))n++;
       const len=P.bpat==='hold'?n:Math.min(n,P.bpat==='gate'?1:2);tr[5].push([o*T,1,m,100]);tr[5].push([(o+len)*T-2,0,m,0])}}
@@ -2472,7 +2485,7 @@ function build(){
       return (SETS[q.set]||SETS[0]).n+' · '+NOTE[q.key]+' · '+q.bpm+' bpm · '+(SOUNDS[q.snd]||SOUNDS.saw)[0]+(m.song?((m.song.bank[0]&&m.song.bank[1])?' · loops A+B':(m.song.bank[0]||m.song.bank[1])?' · loop':'')+(m.song.chain?' · '+m.song.chain:'')+(m.song.hook?' · lead loop':'')+(m.song.hookB?' · bass loop':'')+(m.song.hsl&&m.song.hsl.bank.filter(Boolean).length+(m.song.hsb?m.song.hsb.bank.filter(Boolean).length:0)?' · A/B':'')+(m.song.scenes&&m.song.scenes.some(Boolean)?' · parts':''):m.loop?' · loop':'')+(on?' · '+on:'')};
     const songData=()=>({P:JSON.parse(JSON.stringify(P)),lat:Object.keys(latched).filter(k=>latched[k]),flv:JSON.parse(JSON.stringify(FLV)),cur,when:Date.now(),
       loop:null,song:(()=>{const pk=x=>x?{len:x.len,ev:x.ev,mv:x.mv,im:x.im,au:x.au||{},brk:x.brk||{},snd:x.snd||null,mev:x.mev||null,mu0:x.mu0||null}:null,bank=[lbank[0],lbank[1]];
-        bank[lslot]=loop&&loopSt==='play'?loop:lbank[lslot];const hk=h=>h.st==='play'||h.st==='dub'?{len:h.len,rb:h.rb.slice(0,h.len),full:!!h.full}:null;return{bank:bank.map(pk),lslot,chain,hook:hk(hook),hookB:hk(hookB),hsl:{slot:hsL.slot,bank:hsL.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},hsb:{slot:hsB.slot,bank:hsB.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},scenes:JSON.parse(JSON.stringify(SC)),mute:Object.assign({},MUTE),solo:SOLO}})()});
+        bank[lslot]=loop&&loopSt==='play'?loop:lbank[lslot];const hk=h=>h.st==='play'||h.st==='dub'?{len:h.len,rb:h.rb.slice(0,h.len),full:!!h.full,auto:!!h.auto}:null;return{bank:bank.map(pk),lslot,chain,hook:hk(hook),hookB:hk(hookB),hsl:{slot:hsL.slot,bank:hsL.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},hsb:{slot:hsB.slot,bank:hsB.bank.map(x=>x&&{len:x.len,rb:x.rb.slice(0,x.len)})},scenes:JSON.parse(JSON.stringify(SC)),mute:Object.assign({},MUTE),solo:SOLO}})()});
     const store=i=>{const a=rd();a[i]=songData();wr(a);say('Saved in slot '+(i+1)+'.')};
     const load=i=>songLoad(rd()[i],'Loaded slot '+(i+1)+'.');
     const songLoad=(m,msg)=>{if(!m||!m.P)return false;snapAll('loading');Object.assign(P,m.P);Object.keys(latched).forEach(k=>delete latched[k]);m.lat.forEach(k=>latched[k]=true);
@@ -2482,7 +2495,7 @@ function build(){
       const nb=step-(step%16)+16,mk=L=>L?{start:nb,len:L.len,ev:L.ev,mv:L.mv||[],im:L.im||[],au:L.au||{},brk:L.brk||{},snd:L.snd||null,mev:L.mev||null,mu0:L.mu0||null}:null;
       clearLoop();lbank=[null,null];lslot=0;pendSlot=-1;chain='';ci=0;undoSt=[];Object.assign(hook,{st:'off',start:0,len:32,rb:[],closeAt:null});Object.assign(hookB,{st:'off',start:0,len:32,rb:[],closeAt:null});hookSeg=-1;bassSeg=-1;
       if(m.song){const g=m.song;lbank=g.bank.map(mk);lslot=g.lslot||0;chain=g.chain||'';ci=Math.max(0,chain.indexOf('AB'[lslot]));
-        if(lbank[lslot]){loop=lbank[lslot];loopSt='play'}if(g.hook)Object.assign(hook,{st:'play',start:nb,len:g.hook.len,rb:g.hook.rb.slice(),full:!!g.hook.full});if(g.hookB)Object.assign(hookB,{st:'play',start:nb,len:g.hookB.len,rb:g.hookB.rb.slice(),full:!!g.hookB.full});[[hsL,g.hsl],[hsB,g.hsb]].forEach(([S,x])=>{S.pend=-1;S.slot=x?x.slot:0;S.bank=x?x.bank.map(b=>b&&{len:b.len,rb:b.rb.slice()}):[null,null]});
+        if(lbank[lslot]){loop=lbank[lslot];loopSt='play'}if(g.hook)Object.assign(hook,{st:'play',start:nb,len:g.hook.len,rb:g.hook.rb.slice(),full:!!g.hook.full});if(g.hookB)Object.assign(hookB,{st:'play',start:nb,len:g.hookB.len,rb:g.hookB.rb.slice(),full:!!g.hookB.full,auto:!!g.hookB.auto});[[hsL,g.hsl],[hsB,g.hsb]].forEach(([S,x])=>{S.pend=-1;S.slot=x?x.slot:0;S.bank=x?x.bank.map(b=>b&&{len:b.len,rb:b.rb.slice()}):[null,null]});
         if(g.scenes)g.scenes.forEach((x,i)=>SC[i]=x);curScene=-1;pendScene=-1;Object.keys(MUTE).forEach(k=>MUTE[k]=0);if(g.mute)Object.assign(MUTE,g.mute);SOLO=g.solo||null;scSave()}
       else if(m.loop){loop=mk(m.loop);lbank[0]=loop;loopSt='play'}
       if(ctx){applyLeadFx();applyBass();applyMute()}if(window.redrawGrid)redrawGrid();UIR.forEach(f=>f());if(window.setHV)setHV();save();paint();say(msg);return true};
@@ -2965,7 +2978,7 @@ const GUIDE=[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
   ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width. <b>Meter</b>: loudness (LUFS), peak, stereo and the balance of lows to highs next to commercial tracks.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
  ['Beat',[
-  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave. A bass loop you record replaces this row.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
+  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave. This row fills the bass loop on Play; record a bass loop and yours replaces it.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
   ['Your own sample','<ol><li>Stop the music (or use headphones). Tap <b>Sample ▾</b> on the Beat tab.</li><li><b>● Record</b>: make your sound; it records 1.5 seconds. Or <b>Load file</b>.</li><li>Drag <b>Start</b> and <b>End</b> to trim; the bright part of the picture is what plays.</li><li><b>Tune</b> it up or down, up to 12 semitones. <b>▶ Play</b> to check.</li><li>Tap steps on the <b>SMP</b> row.</li></ol><p>One sample, kept on this device: mono, low quality on purpose. It is in the WAV export.</p>']]],
  ['Keep your music',[
   ['Save, export, undo','<ul><li><b>SONG ▾</b> (Jam) or <b>Save</b> (Sound): the whole song with its four parts, in four slots or as a file.</li><li><b>Export ▾</b>: a WAV (as played, Streaming −14 or Loud −9 LUFS), a MIDI file of every part with Mutes and Energy, or a song file with everything.</li><li><b>↶</b> (loop row) undoes.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
@@ -3077,8 +3090,8 @@ function recOv(H,txt,cls){const el=document.getElementById(H===hookB?'bassr':'le
   if(typeof txt==='number'){o.innerHTML='<small>REC IN</small><b>'+txt+'</b>';o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}else o.textContent=txt}
 function recLabels(){[hook,hookB].forEach(H=>{if(H.st==='rec'){const rl=recLen(H),bar=Math.floor((step-H.start)/16)+1;recOv(H,'● REC'+(rl?' · bar '+Math.min(bar,rl)+' of '+rl:' · bar '+bar),'rec')}else if(H.st!=='arm'&&!H.wait)recOv(H,null)});[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q,H,nm])=>{const hb=document.querySelector(q);if(!hb)return;const rl=recLen(H);
   let L;if(H.st==='rec'){const o=Math.max(0,step-H.start),bar=Math.min(Math.floor(o/16)+1,rl||99);L=H.early?['● Rec','closing on the bar…']:rl?['● Rec','bar '+bar+' of '+rl]:['● Rec','tap: stop']}
-  else L={off:['Rec',rl?rl+' bar'+(rl>1?'s':''):'free'],arm:['Rec','starts on the bar'],play:['▶ Loop','tap: overdub'],dub:['● Dub','tap: stop']}[H.st]||['Rec',nm];
-  hb.innerHTML='<b>'+L[0]+'</b><small>'+L[1]+'</small>';hb.classList.toggle('on',H.st==='play');hb.classList.toggle('arm',H.st==='arm');hb.classList.toggle('recl',H.st==='rec'||H.st==='dub')});
+  else L={off:['Rec',rl?rl+' bar'+(rl>1?'s':''):'free'],arm:['Rec','starts on the bar'],play:['▶ Loop','tap: overdub'],dub:['● Dub','tap: stop']}[H.st]||['Rec',nm];if(H.auto&&H.st==='play')L=['Rec','auto bassline'];
+  hb.innerHTML='<b>'+L[0]+'</b><small>'+L[1]+'</small>';hb.classList.toggle('on',H.st==='play'&&!H.auto);hb.classList.toggle('arm',H.st==='arm');hb.classList.toggle('recl',H.st==='rec'||H.st==='dub')});
   [['#hab',hook],['#hbab',hookB]].forEach(([q,H])=>{const b=document.querySelector(q);if(!b)return;const S=hsOf(H),o=1-S.slot;
     b.innerHTML='<b>'+'AB'[S.slot]+'</b><small>'+(S.pend>=0?'→ '+'AB'[S.pend]:S.bank[o]?'tap: '+'AB'[o]:'AB'[o]+' empty')+'</small>';b.classList.toggle('pend',S.pend>=0)});
   document.querySelectorAll('.mab').forEach(el=>{const S=el.dataset.h==='l'?hsL:hsB;el.textContent=S.pend>=0?'AB'[S.slot]+' → '+'AB'[S.pend]:'loop '+'AB'[S.slot];el.classList.toggle('pend',S.pend>=0)})}

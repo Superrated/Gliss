@@ -62,8 +62,7 @@ const leadLad=()=>zoomL(strumLad(),P.lzoom),bassLadZ=()=>zoomL(bassLad(),P.bzoom
 function bassLad(){const ch=chordAt(cur),root=(P.key+ch[0])%12,pcs=P.bfol==='key'?keyPcs():[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let m=31;m<=55;m++)if(pcs.includes(m%12))l.push(m);return l}
 function bassPlay(m,t,leg){if(!A.b1)return;pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();const f=mtof(m),tc=leg&&P.bglon!=='off'?Math.max(.03,bgl()):.004;bassEnv(t);[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(f,t,tc));A.b3.frequency.setTargetAtTime(f/2,t,tc);hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.006);trPush(TR.bass,t,m,tc)}
 function bassStop(t){if(!A.ba)return;pvN.push({t,m:null,k:'b'});hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(0,t,.05)}
-/* one simple rule: when you play the bass strip, or have a bass loop recorded, the automatic bassline (bass row or pattern) stays silent */
-const bassOwned=()=>bassLive!==null||bassSeg>=0||['rec','play','dub'].includes(hookB.st);
+const bassOwned=()=>bassLive!==null||bassSeg>=0;
 /* call and response: a second voice answers the lead loop */
 let respSeg=-1;
 function respStep(s,b,t){if(!P.resp||P.resp==='off'||P.resp==='counter'||P.resp==='answer'||!(hook.st==='play'||hook.st==='dub')||s<hook.start){respSeg=-1;return}
@@ -85,11 +84,11 @@ function pullOf(from,to){if(from===to)return 0;const a=chordAt(from),b=chordAt(t
 const SC=(()=>{try{const a=JSON.parse(localStorage.getItem('gliss-scenes')||'null');if(Array.isArray(a)&&a.length===4)return a}catch(e){}return [null,null,null,null]})();let pendScene=-1,curScene=-1,scSaveMode=false,scCount=0;
 const scSave=()=>{try{localStorage.setItem('gliss-scenes',JSON.stringify(SC))}catch(e){}};
 const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
-function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice(),full:!!h.full}:null;
+function sceneSave(i){if(SC[i])snapAll('saving over part '+'ABCD'[i]);const lp=h=>(h.st==='play'||h.st==='dub')?{len:h.len,rb:h.rb.slice(),full:!!h.full,auto:!!h.auto}:null;
   const keep=SC[i]?{name:SC[i].name,morph:SC[i].morph}:{};SC[i]={...keep,loop:loop&&loopSt==='play'?cp(loop):null,hook:lp(hook),hookB:lp(hookB),lat:Object.keys(latched).filter(k=>latched[k]),blite:!!P.blite,filt:P.filt,res:P.res,set:P.set,mute:Object.assign({},MUTE),solo:SOLO};scSave();curScene=i;buzz(15);say('Part '+'ABCD'[i]+' saved.');paint()}
 function sceneApply(i,s,t){const X=SC[i];if(!X)return;curScene=i;
   if(X.loop){loop=cp(X.loop);loop.start=s;loopSt='play';lbank[lslot]=loop;undoSt=[];odub=false}else if(loopSt!=='off'){clearLoop();lbank[lslot]=null}
-  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null,full:!!v.full});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
+  [[hook,X.hook],[hookB,X.hookB]].forEach(([H,v])=>{if(v)Object.assign(H,{st:'play',start:s,len:v.len,rb:v.rb.slice(),closeAt:null,full:!!v.full,auto:!!v.auto});else Object.assign(H,{st:'off',rb:[],closeAt:null})});
   Object.keys(latched).forEach(k=>delete latched[k]);X.lat.forEach(k=>latched[k]=true);P.blite=X.blite;const f0=P.filt,r0=P.res;P.filt=X.filt;P.res=X.res;Object.assign(MUTE,X.mute);SOLO=X.solo;
   if(X.morph||P.smorph==='on'){const bar=60/P.bpm*4,T0=performance.now()+(t-ctx.currentTime)*1000,f1=X.filt,r1=X.res;P.filt=f0;P.res=r0;mT=1;const iv=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-T0)/(bar*1000)));P.filt=f0+(f1-f0)*k;P.res=r0+(r1-r0)*k;applyMacros();if(k>=1)clearInterval(iv)},40)}
   const setChg=X.set!==P.set;P.set=X.set;
@@ -240,3 +239,26 @@ function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a
 /* the count-in click: a clear, pitched tick that goes straight to your ears (never into a WAV recording), higher on the "one" */
 function recClick(t,hi,v){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(hi?1760:1175,t);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+(hi?.11:.07));o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.14)}
+
+/* ---------- one bassline: the bass loop ----------
+   The bassline is always the bass loop on the Play page. A vibe (or the bass row on the Beat tab, or a ready-made pattern)
+   fills it automatically, as if someone had played it in; record on the bass strip and your take replaces it;
+   delete your loop and the automatic one comes back. Automatic notes are stored as "root / fifth / octave + length",
+   so they follow every chord exactly. */
+function bassGen(){const N=P.bvar&&P.bvar!=='0'?Math.min(8,+P.bvar):1,len=16*N,rb=new Array(len).fill(null),pat=P.bpat||'grid';
+  for(let k=0;k<N;k++){const pB=N>1&&k===N-1,o=k*16,put=(b,iv,l)=>{rb[o+b]={iv,len:l}};
+    if(pat==='grid'){const G=pB&&P.gridB?P.gridB:P.grid,row=(G&&G.b)||[];if(!row.some(x=>x))put(0,0,16);
+      else for(let b=0;b<16;b++){const v=row[b];if(!v)continue;let n=1;while(n<4&&!row[(b+n)%16])n++;put(b,[0,0,7,12][v],n*.9)}}
+    else if(pat==='gate'){for(let b=0;b<16;b++)if(b%4!==0)put(b,pB&&b>=13?12:pB&&b>=9?7:b===14?12:0,.55)}
+    else if(pat==='gal'){for(let b=0;b<16;b++)if(b%4!==1)put(b,pB&&b>=14?12:pB&&b>=10?7:b===15?12:0,b%4===0?.8:.5)}
+    else if(pat==='pulse'){for(let b=0;b<16;b+=2)put(b,pB&&b===14?12:pB&&b===12?7:0,1.1);if(pB)put(15,12,.6)}
+    else if(pat==='off'){for(let b=2;b<16;b+=4)put(b,pB&&b===14?12:pB&&b===10?7:0,1.4);if(pB)put(12,7,.9)}
+    else{put(0,0,pB?8:16);if(pB){put(8,7,4);put(12,12,4)}}}
+  return {len,rb}}
+function bassHit(t,e){const sd=60/P.bpm/4,m=bassM+e.iv,ff=mtof(m),bt=bgl();[A.b1,A.b2].forEach(o=>o.frequency.setTargetAtTime(ff,t,bt));A.b3.frequency.setTargetAtTime(ff/2,t,bt);bassEnv(t);trPush(TR.bass,t,m,.006);
+  pvN.push({t,m,k:'b'});if(pvN.length>80)pvN.shift();hold(A.ba.gain,t);A.ba.gain.setTargetAtTime(1,t,.004);A.ba.gain.setTargetAtTime(0,t+e.len*sd,.012)}
+/* keep the automatic loop in step with the settings; only touches the loop while it is automatic or empty */
+var bassSig='';
+function bassAutoSync(){if(hookB.st==='arm'||hookB.st==='rec'||hookB.wait||hookB.first)return;if(hookB.st!=='off'&&!hookB.auto)return;
+  const sig=[P.bpat,P.bvar,P.grid&&P.grid.b&&P.grid.b.join(''),P.gridB&&P.gridB.b&&P.gridB.b.join('')].join('|');
+  if(hookB.st==='off'||sig!==bassSig){bassSig=sig;const g=bassGen(),keep=hookB.st==='play'&&hookB.auto;Object.assign(hookB,{st:'play',auto:true,start:keep?hookB.start:0,len:g.len,rb:g.rb,full:false,closeAt:null})}}

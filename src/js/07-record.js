@@ -24,7 +24,7 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
     if(m!==ln){if(ln!==null)add(2,o*T,0,ln,0);if(m!==null)add(2,o*T,1,m,100);ln=m}}
   /* lead and bass loops from the Play page, repeated over the length */
   const ladAt=(o,lo,hi,z)=>{const ch=chordAtStep(o),root=(P.key+ch[0])%12,pcs=[0,...Q[ch[1]][1]].map(x=>(root+x)%12),l=[];for(let n=lo;n<=hi;n++)if(pcs.includes(n%12))l.push(n);return zoomL(l,z)};
-  const emitL=(H,k,lo,hi,z,oc)=>{if(!hl(H))return;let cur2=null;
+  const emitL=(H,k,lo,hi,z,oc)=>{if(!hl(H)||H.auto)return;let cur2=null;
     for(let o=0;o<=lp.len;o++){const rb=o<lp.len?H.rb[o%H.len]:null;let m=null;if(rb!=null){const l=ladAt(o,lo,hi,z);m=l[Math.min(l.length-1,Math.floor(rb*l.length))]+oc}
       if(m!==cur2){if(cur2!==null)add(k,o*T,0,cur2,0);if(m!==null)add(k,o*T,1,m,100);cur2=m}}};
   emitL(hook,3,60,93,hook.full?0:P.lzoom,P.loct||0);emitL(hookB,4,31,55,hookB.full?0:P.bzoom,0);
@@ -32,9 +32,9 @@ function loopMidi(){const hl=h=>(h.st==='play'||h.st==='dub')?h.len:0,lp=loop&&l
   if(on('beat')||(P.grid&&P.grid.b.some(v=>v))){const DN={k:36,s:38,h:42,o:46,c:39,p:37,m:60};
     for(let o=0;o<lp.len;o++){const bar=Math.floor(o/16)+1,G=(P.bvar!=='0'&&P.gridB&&bar%(+P.bvar)===0)?P.gridB:P.grid,b=o%16;if(!G)continue;
       if(on('beat'))for(const r in DN)if(G[r]&&G[r][b]){const lv=G[r][b],vel=lv===2?127:lv===3?(r==='h'?40:55):(r==='h'?80:105);add(6,o*T,1,DN[r],vel);add(6,o*T+12,0,DN[r],0)}
-      const v=G.b&&G.b[b];if(v&&on('bass')){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}
+      const v=G.b&&G.b[b];if(v&&on('bass')&&hookB.auto&&P.bpat==='grid'){const ch=chordAtStep(o),root=(P.key+ch[0])%12,m=36+((root-0+12)%12)+[0,0,7,12][v];let n=1;while(n<4&&!G.b[(b+n)%16])n++;add(5,o*T,1,m,100);add(5,(o+n)*T-2,0,m,0)}}}
   /* the bassline when it plays a preset pattern (not your own bass row) */
-  if(on('bass')&&P.bpat!=='grid'){const PT={hold:[0],pulse:[0,2,4,6,8,10,12,14],off:[2,6,10,14],gate:[...Array(16).keys()],gal:[0,2,3,4,6,7,8,10,11,12,14,15]}[P.bpat]||[0];
+  if(on('bass')&&hookB.auto&&P.bpat!=='grid'){const PT={hold:[0],pulse:[0,2,4,6,8,10,12,14],off:[2,6,10,14],gate:[...Array(16).keys()],gal:[0,2,3,4,6,7,8,10,11,12,14,15]}[P.bpat]||[0];
     for(let o=0;o<lp.len;o++){const b=o%16;let isNew=segs.some(x=>x.o===o);if(!PT.includes(b)&&!(P.bpat==='hold'&&isNew))continue;
       const ch=chordAtStep(o),m=36+((P.key+ch[0]+(ch[2]||0))%12);let n=1;while(n<16&&o+n<lp.len&&!PT.includes((o+n)%16)&&!segs.some(x=>x.o===o+n))n++;
       const len=P.bpat==='hold'?n:Math.min(n,P.bpat==='gate'?1:2);tr[5].push([o*T,1,m,100]);tr[5].push([(o+len)*T-2,0,m,0])}}
