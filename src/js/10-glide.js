@@ -128,7 +128,7 @@ const TOUR2=[
   ['Loop','Tap Loop: after a count-in it records your chords, moves, filter, Energy and Mutes. Tap it again while it plays for overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Lead strip','Slide to play; the notes always fit the chord. Higher on the strip sounds brighter, and plucked notes ring longer up there and stop shorter lower down.','#lead','play'],
   ['Lead sound','Octave, then Sound ▾ with 22 lead sounds (four classic analog ones: Fat mono, Reso sweep, Solo saw, Soft triangle), pluck or glide, echo (or Off), tone and an LFO that can run in time with the music.','#lsetb','play'],
-  ['Lead loops','Tap Rec: the strip counts in with big numbers and clear ticks (always at least three), turns red while it records and stops by itself. Without drums a soft click keeps the beat. Hold Rec to set the length.','#hook','play'],
+  ['Lead loops','Tap Rec: the strip counts in with big numbers and clear ticks (always at least three), turns red while it records and stops by itself. Without drums a soft click keeps the beat. While the music is stopped, Rec waits for your first note instead and starts the music with it. Hold Rec to set the length.','#hook','play'],
   ['Under the lead','Follow the chords or only the key, Hits (hold a note and it repeats), Scoop, a second Voice and Strum.','#lfolb','play'],
   ['Bass strip','The same idea, lower. Tap the preset name for 16 basslines, from Deep sub to 808 slide, or Off. Every fourth bar the bassline plays a small variation, like the drums.','#bassr','play'],
   ['Glide picture','One chord flowing into the next. Drag the dot to start the glide earlier; tap the picture to hear it.','#gview','glide'],

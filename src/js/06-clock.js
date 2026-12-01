@@ -244,7 +244,8 @@ function softStop(){if(!playing||fading)return;const t=ctx.currentTime;hold(A.vo
 function start(){
   if(fading){clearTimeout(fading);fading=0;hold(A.vol.gain,ctx.currentTime);A.vol.gain.setTargetAtTime(P.vol,ctx.currentTime,.05);paint();return}
   if(!ctx)init();ctx.resume();wake(true);
-  [hook,hookB].forEach(H=>{if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
+  [hook,hookB].forEach(H=>{if(H.wait){H.wait=false;recOv(H,null)}});
+  [hook,hookB].forEach(H=>{if(H.first){H.first=false;const rl=recLen(H);Object.assign(H,{st:'rec',start:0,len:0,rb:[],closeAt:rl?rl*16:null,early:false})}else if(H.st==='play'||H.st==='dub'){H.st='play';H.start=0}else if(H.st!=='off')Object.assign(H,{st:'off',len:32,rb:[]})});
   /* a chord loop that was playing survives Stop and Play, like the lead and bass loops */
   const keepLoop=loop&&loopSt==='play'?loop:null;
   playing=true;first=true;step=0;queued=-1;preStarted=false;lastCommit=0;cBar=0;chordN=0;was={gate:false,bass:false,counter:false};qAt=-1;barN=0;swS=1;clearLoop();if(keepLoop){loop=keepLoop;loop.start=0;loopSt='play'}ribSound=false;
@@ -317,7 +318,10 @@ function hSlotTap(H){const S=hsOf(H),nm=H===hookB?'Bass':'Lead',n=1-S.slot,N='AB
   S.pend=n;if(!playing){hSwap(H,0);say(nm+' loop '+N+(S.bank[n]?'.':' is empty: tap Rec to fill it.'))}
   else say(nm+' loop '+N+' from the next bar'+(S.bank[n]?'.':': it is empty, so tap Rec to fill it.'));paint()}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#hab,#hbab');if(x)hSlotTap(x.id==='hab'?hook:hookB)});
-function hookTap(H=hook){const nm=H===hookB?'bass':'lead';if(!playing){say('Press Play first, then tap Rec '+nm+'.');return}
+/* while the music is stopped, Rec waits for your first note: touching the strip starts the music and the recording together, on beat one */
+function recFirstGo(H){H.wait=false;H.first=true;recOv(H,null);start();buzz(45);paint()}
+function hookTap(H=hook){const nm=H===hookB?'bass':'lead';
+  if(!playing){if(H.wait){H.wait=false;recOv(H,null);say('Cancelled.')}else{H.wait=true;const rl=recLen(H);recOv(H,'PLAY TO START','arm');say('Play your first '+nm+' note: the music starts with it and '+(rl?'records '+rl+' bar'+(rl>1?'s':'')+'.':'records until you tap Rec again.'))}paint();return}
   if(H.st==='off'){/* always at least three clear ticks: if the bar is nearly over, count the whole next bar instead */const nb=step-(step%16)+16;Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null,armAt:nb-step>=12?nb:nb+16});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Count-in, then '+rl+' bar'+(rl>1?'s':'')+' of recording; it stops by itself. Hold Rec to change the length.':'Count-in, then play; tap again to close the loop.')}
   else if(H.st==='arm'){Object.assign(H,{st:'off',len:32,rb:[]});say('Cancelled.')}
   else if(H.st==='rec'){H.closeAt=Math.ceil((step+1)/16)*16;H.early=true;say('Stopping at the end of this bar.')}

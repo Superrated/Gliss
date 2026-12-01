@@ -207,7 +207,7 @@ function build(){
     let vt=0;const holdVib=()=>{clearTimeout(vt);vt=setTimeout(()=>{if(ribLive===null||!ctx)return;const t=ctx.currentTime;
       if(P.lead==='bell'||P.lead==='harp'){if(A.svVib)A.svVib.gain.setTargetAtTime(16,t,.35)}
       else{const d=LEADS[P.lead][1];if(d)A.L.vg.gain.setTargetAtTime(Math.max(d.vib,24),t,.35)}},380)};
-    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();rc=el.getBoundingClientRect();y0=e.clientY;go(e)});
+    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();rc=el.getBoundingClientRect();y0=e.clientY;go(e);if(hook.wait&&!playing)recFirstGo(hook)});
     el.addEventListener('pointermove',e=>{if(ribLive!==null||bassLive!==null)go(e)});
     const up=()=>{clearTimeout(vt);const wasB=bassLive!==null;ribLive=null;bassLive=null;last=-1;el.style.setProperty('--b',0);if(ctx){if(wasB){if(bassSeg<0)bassStop(ctx.currentTime)}else strumEnd(ctx.currentTime);applyLeadFx()}el.style.setProperty('--yo',0)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
   /* the bass ribbon: the bassline plays your notes, chord tones only; slide up while holding to bend */
@@ -215,7 +215,7 @@ function build(){
       /* up and down = tone: the middle is your normal sound, up is brighter, down is darker */
       {const y=Math.max(0,Math.min(1,1-(e.clientY-rc.top)/rc.height));bYm=Math.pow(4,(y-.5)*2);el.style.setProperty('--y',y.toFixed(3));el.style.setProperty('--yo',.35);if(ctx&&A.bf)A.bf.frequency.setTargetAtTime(bCut(),ctx.currentTime,.02)}
       if(sg!==last){el.style.setProperty('--b',(sg+1)/l.length);bassNote=l[sg];bassDownT=gridT();bassPlay(l[sg],bassDownT,last>=0);last=sg}};
-    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();rc=el.getBoundingClientRect();go(e)});
+    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}if(!ctx)init();if(ctx.state!=='running')ctx.resume();rc=el.getBoundingClientRect();go(e);if(hookB.wait&&!playing)recFirstGo(hookB)});
     el.addEventListener('pointermove',e=>{if(bassLive!==null)go(e)});
     const up=()=>{bassLive=null;last=-1;el.style.setProperty('--b',0);bYm=1;el.style.setProperty('--yo',0);if(ctx){applyBass();if(bassSeg<0)bassStop(ctx.currentTime)}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
   /* the chords on the Play page: one tap, same as the big pads */
