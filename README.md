@@ -1,6 +1,6 @@
 # Gliss
 
-A live-playable synth for gliding chords, by Superrated. Version 1.0 (experimental beta 0.919).
+A live-playable synth for gliding chords, by Superrated. Version 1.000.
 
 Six chord pads, and every note of the chord slides to the next chord as its own line. Add arps, a bassline, a beat and a lead on top, loop it, arrange it with scenes and play it as a song, all from a phone.
 
@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.000** — Version 1. The same app as 0.965, no longer marked experimental.
 - **0.965** — Guide and both tours cover the latest additions: parts and SONG ▾, the record count-in, start on your first note, the Keys button and loops that keep their notes.
 - **0.964** — Lead and bass loops keep their notes when you change Keys (or Range) after recording. Loops recorded before this update still follow the setting.
 - **0.963** — A **Keys** button under the lead and bass strips: many, medium or few keys (few keys are wide and easy to hit).
