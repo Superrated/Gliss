@@ -176,7 +176,7 @@ function build(){
   $('#loct').addEventListener('click',()=>{P.loct={0:12,12:-12,'-12':0}[P.loct||0];save();showOct();paint()});showOct();
   const DRUMK=['kit','fill'];$('#cyc').innerHTML=Object.keys(CYC).filter(k=>!DRUMK.includes(k)).map(k=>`<button id="cy-${k}"></button>`).join('');$('#cycD').innerHTML=DRUMK.map(k=>`<button id="cy-${k}"></button>`).join('');
   /* Shape options in three sections, one shown at a time */
-  const SEC={sound:['Sound',['preset','snd','tremr']],arp:['Arp',['asnd','apat','arate','aoct','aacc','agate','achance']],arp2:['Arp 2',['a2snd','a2pat','a2rate','a2oct']],adv:['Advanced',['ftype','ens','tape','vce','uni','eco','lat','msync']]};
+  const SEC={sound:['Sound',['preset','snd','tremr']],arp:['Arp',['asnd','apat','arate','aoct','aacc','agate','achance']],arp2:['Arp 2',['a2snd','a2pat','a2rate','a2oct']],adv:['Advanced',['ftype','ens','tape','vce','uni','eco','lat','msync','msoff']]};
   const showSec=()=>{$('#shsec').innerHTML=Object.keys(SEC).map(k=>`<button class="chip ${P.shsec===k?'on':''}" data-s="${k}">${SEC[k][0]}</button>`).join('');
     Object.keys(CYC).forEach(k=>{const el=$('#cy-'+k);if(el&&!['kit','fill'].includes(k))el.hidden=!SEC[P.shsec][1].includes(k)})};
   {const oc=()=>{const c=$('#cyc');if(c)c.classList.toggle('one',[...c.children].filter(b=>!b.hidden).length<=3)};setInterval(oc,400);setTimeout(oc,50)}

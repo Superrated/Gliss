@@ -171,7 +171,7 @@ function midiIn(e){if(!MS.on)return;const st=e.data[0];
       if(bpm>=40&&bpm<=260&&Math.abs(bpm-P.bpm)>.25){P.bpm=Math.round(bpm*10)/10;if(ctx)applyLeadFx();if(MS.ticks%96===0)UIR.forEach(f=>f())}
       if(!MS.lock){MS.lock=true;say('Locked to MIDI clock: '+Math.round(bpm)+' bpm.')}}
     /* every sixth tick is a 16th note: pull our own beat towards it, gently */
-    if(MS.ticks%6===0){if(playing&&ctx){const sd=60/P.bpm/4,tc=ctx.currentTime+(w-performance.now())/1000;let err;
+    if(MS.ticks%6===0){if(playing&&ctx){const sd=60/P.bpm/4,tc=ctx.currentTime+(w-performance.now())/1000+(+P.msoff||0)/1000;let err;
         if(MS.has0){err=(nextT-(step-MS.step)*sd)-tc}else{err=((nextT-tc)%sd+sd)%sd;if(err>sd/2)err-=sd}
         if(MS.step%2===0&&Math.abs(err)<sd*6)nextT-=Math.max(-sd*.12,Math.min(sd*.12,err*.25))}
       MS.step++}
