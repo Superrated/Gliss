@@ -126,6 +126,8 @@ function perfText(){if(!ctx)return 'Press Play first, play for a while, then loo
      3  the picture slows right down, the margin grows again, and the texture noise is switched off */
 /* stab style: a loop block can carry its own, otherwise the song's */
 var srOv='';function srK(){return (srOv&&typeof loopSt!=='undefined'&&loopSt==='play'&&loop?srOv:P.srhy)||'8'}
+/* master calibration: with every layer on, Energy and volume at maximum, the Warm master lands at about -10 LUFS */
+var MKF=1;
 var GUARD={pl:0,pd:0,bad:0,calm:0};
 function guardSet(n){n=Math.max(0,Math.min(3,n));if(n===QOS)return;const up=n>QOS;QOS=n;const e=QOS>=2;
   if(autoEco!==e){autoEco=e;try{if(ctx)applyFx()}catch(x){}}

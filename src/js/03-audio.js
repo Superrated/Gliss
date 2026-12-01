@@ -352,7 +352,7 @@ function applyMacros(){
    const gl=P.glue??.45,M={clean:{thr:5,rat:-.6,att:.02,rel:.25,lo:-1,hi:-1,mk:-.12,lt:-1.5,lr:.1},warm:{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08},
      punchy:{thr:-1,rat:1,att:.035,rel:.12,lo:.5,hi:1,mk:.05,lt:-1.5,lr:.07},loud:{thr:-5,rat:1.5,att:.008,rel:.15,lo:.5,hi:.5,mk:.3,lt:-3,lr:.05}}[P.mst]||{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08};
    A.comp.threshold.setTargetAtTime(-16-gl*14+M.thr,t,.05);A.comp.ratio.setTargetAtTime(Math.max(1,1.5+gl*2.5+M.rat),t,.05);A.comp.attack.setTargetAtTime(M.att,t,.05);A.comp.release.setTargetAtTime(M.rel,t,.05);
-   A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
+   A.mkup.gain.setTargetAtTime(2.38*MKF*Math.pow(10,(P.vtrim||0)/20)*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
    if(A.mLo){A.mLo.gain.setTargetAtTime(2+M.lo+(P.mlo||0)*6,t,.05);A.mHi.gain.setTargetAtTime(2.5+M.hi+(P.mhi||0)*6,t,.05)}
    if(A.cw)A.cw.gain.setTargetAtTime(.08+(P.width??.45)*.82,t,.05);if(A.loMono){const mo=P.lomono!=='off';A.loMono.gain.setTargetAtTime(mo?1:0,t,.05);A.loSt.gain.setTargetAtTime(mo?0:1,t,.05)}}
   /* per-part EQ: low cut and brightness for chords, lead and arp */

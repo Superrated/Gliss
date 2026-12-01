@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.012** — **Bloom** moved to the Glide page next to Motion (it only works on Motion's pulse). It now reads Off / Subtle / Wide / Huge, and is dimmed with "needs Motion" while Motion is Still. Motion's middle setting is called Gentle (no longer Breathe, which is a move on Jam).
 - **1.011** — **Drum feel ▾** on the Beat tab: Human feel (looser timing and loudness), Ghost notes, Kick tune and length, Snare layer (clap or rim, chosen per kit), Crunch and Room (a short room on snare and clap). Hats vary in brightness and length on every hit.
 - **1.010** — The loop editor opens without a loop (tap the loop bar): it starts an empty loop on the current chord, to write block by block. **▶ Listen** in the editor plays and stops the loop.
 - **1.009** — **Loop editor**: the second tab is now Layers and moves. Every move (Stab, Turn, Pedal, Swell, Shimmer, Echo, Wash, Build…) can be switched per half bar, and each half bar can have its own stab style.

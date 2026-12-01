@@ -84,7 +84,7 @@ header{display:flex;align-items:center;gap:10px;flex:none}
 .morep[hidden]{display:none}.morep .prow{flex:1 1 0;min-height:0}.morep .prow .pb{height:auto;min-height:36px}
 .mhd{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#c9cdf0}.mhd small{font-weight:500;color:var(--mute);margin-left:6px}.mhd .chip{height:30px}
 @media (prefers-reduced-motion:reduce){.pb.hold{animation:none}.pb.tail::after{animation-duration:.01s}}
-.gview{position:relative;flex:1 1 auto;min-height:120px;border-radius:16px;background:linear-gradient(180deg,#1c2040,#12142a);border:1px solid #232849;overflow:hidden;touch-action:none}
+.gview{position:relative;flex:1 1 auto;min-height:84px;border-radius:16px;background:linear-gradient(180deg,#1c2040,#12142a);border:1px solid #232849;overflow:hidden;touch-action:none}
 #gcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .glab{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mute);margin-top:2px}.glab small{font-weight:500;letter-spacing:0;margin-left:6px;opacity:.8}
 .gthumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;flex:none}.gthumbs.g3{grid-template-columns:repeat(3,1fr)}
@@ -481,12 +481,14 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 #pbox .mixl{gap:5px}
 
 .llay button.wide{grid-column:1/-1;font-size:10.5px}
+
+@media (max-height:700px){#fadersG .fd input{height:18px}.gcard{padding:5px 10px 2px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.011</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.012</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -513,7 +515,7 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
       <div class="ghint">Drag the dot to start the glide earlier · tap the picture to hear it</div><div class="glab">ARRIVE <small>how the lines travel</small></div><div class="gthumbs" id="garr"></div>
       <div class="glab">LINES MOVE <small>which note each line goes to</small></div><div class="gthumbs g3" id="glm"></div>
       <div class="glab">BEFORE CHORD <small>what plays just before a chord lands</small></div><div class="gthumbs glinr" id="glinv"></div>
-      <div class="gcard"><div class="glab">TIMING <small>how fast and how loose the lines glide</small></div><div class="faders" id="fadersG"></div></div>
+      <div class="gcard"><div class="glab">TIMING <small>how the lines glide and pulse</small></div><div class="faders" id="fadersG"></div></div>
       <div class="gcyc"><button class="chip" id="gqc" aria-label="Chord starts: tap for the next option"></button><button class="chip" id="ggravc" aria-label="Gravity: chords that pull glow; lines lean to your choice"></button><button class="chip" id="gpush" aria-label="Push: chords land an 8th note before the bar"></button></div><div class="seg gseg" id="gq" hidden></div>
       <div class="seg gseg" id="glin" hidden></div>
       <div class="seg gseg" id="ggrav" hidden><button data-v="on">On</button><button data-v="off">Off</button></div>
@@ -577,7 +579,7 @@ const PUNCH=[['arp','ARP','--l3',0],['bass','BASSLINE','--l3',0],['beat','BEAT',
   ['frz','FREEZE','--l4',1],['oct','OCTAVE UP','--l4',1],['smear','SMEAR','--l4',1],['build','BUILD','--l4',1],['stab','STAB','--l4',1],['soft','SOFTER','--l4',1],['nochd','NO CHORDS','--l4',1],['spark','SPARK','--l3',0],['arp2','ARP 2','--l3',0],
   ['low','LOW ONLY','--l2',2],['vswell','SWELL','--l2',2],['vpulse','PULSE TOP','--l2',2],['stag','ONE BY ONE','--l2',2],['shim','SHIMMER','--l2',2],['pedal','PEDAL','--l2',2],['turn','TURNAROUND','--l2',2],['bloomb','BREATHE','--lead',2]];
 const ARR=[['glide','Glide'],['curve','Curve'],['fan','Fan out'],['coll','Collapse'],['sfan','Slow fan'],['fall','Fall'],['rise','Rise'],['late','One late'],['mix','Mix']];
-const FADERS=[['bpm','TEMPO','D',60,180,1],['swing','SWING','D'],['pump','KICK DUCK','D'],['dvol','DRUM VOLUME','X'],['chd','CHORDS','X'],['mot','MOTION','G'],['space','SPACE','S'],['det','DETUNE','S'],['bloom','BLOOM','S'],['glide','GLIDE TIME','G'],['spread','UNEVEN SPEED','G'],['slen','STAB LENGTH','X'],['stag','ONE BY ONE','G'],['vib','VIBRATO','S'],['vibr','VIBRATO SPEED','S',3,8,.1],['vdel','VIBRATO DELAY','S'],['lglide','GLIDE','LQ'],['ltone','TONE','LP'],['luni','UNISON','LP'],['ldly','ECHO','LP'],['llfs','LFO SPEED','LP'],['llfd','LFO DEPTH','LP'],['bglide','GLIDE','BP'],['bsub','SUB','BP'],['bdrv','DRIVE','BP'],['bsc','DUCK UNDER KICK','BP'],['blfs','LFO SPEED','BP'],['blfd','LFO DEPTH','BP'],['trem','TREMOLO','S'],['drv','DRIVE','S'],['vol','VOLUME','S']];
+const FADERS=[['bpm','TEMPO','D',60,180,1],['swing','SWING','D'],['pump','KICK DUCK','D'],['dvol','DRUM VOLUME','X'],['chd','CHORDS','X'],['mot','MOTION','G'],['bloom','BLOOM','G'],['space','SPACE','S'],['det','DETUNE','S'],['glide','GLIDE TIME','G'],['spread','UNEVEN SPEED','G'],['slen','STAB LENGTH','X'],['stag','ONE BY ONE','G'],['vib','VIBRATO','S'],['vibr','VIBRATO SPEED','S',3,8,.1],['vdel','VIBRATO DELAY','S'],['lglide','GLIDE','LQ'],['ltone','TONE','LP'],['luni','UNISON','LP'],['ldly','ECHO','LP'],['llfs','LFO SPEED','LP'],['llfd','LFO DEPTH','LP'],['bglide','GLIDE','BP'],['bsub','SUB','BP'],['bdrv','DRIVE','BP'],['bsc','DUCK UNDER KICK','BP'],['blfs','LFO SPEED','BP'],['blfd','LFO DEPTH','BP'],['trem','TREMOLO','S'],['drv','DRIVE','S'],['vol','VOLUME','S']];
 const SOUNDS={saw:['Supersaw',{wave:'sawtooth',uni:5,det:.45,bright:1,lq:.8}],raw:['Raw saw',{wave:'sawtooth',uni:1,det:0,bright:1,lq:1.4}],poly:['Analog poly',{lv:1.5,wave:'sawtooth',uni:2,det:.14,bright:.5,lq:4}],
   pwm:['PWM',{lv:0.75,wave:'square',uni:2,det:.22,bright:.7,lq:1.2}],rsq:['Raw square',{lv:0.5,wave:'square',uni:1,det:0,bright:.8,lq:1.4}],brass:['Brass',{lv:1.5,wave:'sawtooth',uni:2,det:.08,bright:.38,lq:5}],
   warm:['Warm pad',{lv:1.15,wave:'sawtooth',uni:3,det:.22,bright:.3,lq:.5}],glass:['Glass',{wave:'triangle',pw:'glass',uni:3,det:.18,bright:1,lq:.8}],
@@ -841,6 +843,8 @@ function perfText(){if(!ctx)return 'Press Play first, play for a while, then loo
      3  the picture slows right down, the margin grows again, and the texture noise is switched off */
 /* stab style: a loop block can carry its own, otherwise the song's */
 var srOv='';function srK(){return (srOv&&typeof loopSt!=='undefined'&&loopSt==='play'&&loop?srOv:P.srhy)||'8'}
+/* master calibration: with every layer on, Energy and volume at maximum, the Warm master lands at about -10 LUFS */
+var MKF=1;
 var GUARD={pl:0,pd:0,bad:0,calm:0};
 function guardSet(n){n=Math.max(0,Math.min(3,n));if(n===QOS)return;const up=n>QOS;QOS=n;const e=QOS>=2;
   if(autoEco!==e){autoEco=e;try{if(ctx)applyFx()}catch(x){}}
@@ -1206,7 +1210,7 @@ function applyMacros(){
    const gl=P.glue??.45,M={clean:{thr:5,rat:-.6,att:.02,rel:.25,lo:-1,hi:-1,mk:-.12,lt:-1.5,lr:.1},warm:{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08},
      punchy:{thr:-1,rat:1,att:.035,rel:.12,lo:.5,hi:1,mk:.05,lt:-1.5,lr:.07},loud:{thr:-5,rat:1.5,att:.008,rel:.15,lo:.5,hi:.5,mk:.3,lt:-3,lr:.05}}[P.mst]||{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08};
    A.comp.threshold.setTargetAtTime(-16-gl*14+M.thr,t,.05);A.comp.ratio.setTargetAtTime(Math.max(1,1.5+gl*2.5+M.rat),t,.05);A.comp.attack.setTargetAtTime(M.att,t,.05);A.comp.release.setTargetAtTime(M.rel,t,.05);
-   A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
+   A.mkup.gain.setTargetAtTime(2.38*MKF*Math.pow(10,(P.vtrim||0)/20)*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
    if(A.mLo){A.mLo.gain.setTargetAtTime(2+M.lo+(P.mlo||0)*6,t,.05);A.mHi.gain.setTargetAtTime(2.5+M.hi+(P.mhi||0)*6,t,.05)}
    if(A.cw)A.cw.gain.setTargetAtTime(.08+(P.width??.45)*.82,t,.05);if(A.loMono){const mo=P.lomono!=='off';A.loMono.gain.setTargetAtTime(mo?1:0,t,.05);A.loSt.gain.setTargetAtTime(mo?0:1,t,.05)}}
   /* per-part EQ: low cut and brightness for chords, lead and arp */
@@ -2320,9 +2324,11 @@ function build(){
   $('#undo').addEventListener('click',()=>{const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;loop.sr=u.sr||{};if(u.len)loop.len=u.len;say('Undone.')}paint()});
   const fd=pg=>FADERS.filter(x=>x[2]===pg).map(([k,n,,mn=0,mx=1,st=.01])=>`<div class="fd"><label for="f-${k}">${n}</label><input type="range" id="f-${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><output id="o-${k}"></output></div>`).join('');
   $('#fadersS').innerHTML=fd('S');$('#fadersD').innerHTML=fd('D');$('#fadersG').innerHTML=fd('G');$('#fadersLp').innerHTML=fd('LP');$('#fadersLq').innerHTML=fd('LQ');$('#fadersBp').innerHTML=fd('BP');
+  /* Bloom only works on Motion's pulse: dimmed while Motion is Still */
+  window.bloomDim=()=>{const f=$('#f-bloom');if(!f)return;const d=f.closest('.fd');d.style.opacity=P.mot<.12?.45:1;const o=$('#o-bloom');if(o)o.textContent=P.mot<.12?'needs Motion':P.bloom<.08?'Off':P.bloom<.35?'Subtle':P.bloom<.7?'Wide':'Huge'};
   FADERS.forEach(([k,,,mn=0,mx=1])=>{const el=$('#f-'+k);if(!el)return;const show=()=>{el.value=P[k];el.style.setProperty('--p',(P[k]-mn)/(mx-mn)*100+'%');const f=90*Math.pow(200,P.filt);
-      $('#o-'+k).textContent=k==='vibr'?P.vibr.toFixed(1)+' Hz':k==='blfs'||k==='llfs'?lfoLabel(k):k==='glide'?glideSec().toFixed(2)+' s':k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Breathe':P.mot<.8?'Flow':'Wild'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
-    el.addEventListener('input',()=>{P[k]=+el.value;fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot')applyMotion();if(['blfs','blfd','llfs','llfd'].includes(k))lfoApply();show();applyMacros();save();if(FADERS.find(x=>x[0]===k)[2]==='G')drawGlideAll()});show();UIR.push(show)});
+      $('#o-'+k).textContent=k==='vibr'?P.vibr.toFixed(1)+' Hz':k==='blfs'||k==='llfs'?lfoLabel(k):k==='glide'?glideSec().toFixed(2)+' s':k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Gentle':P.mot<.8?'Flow':'Wild'):k==='bloom'?(P.mot<.12?'needs Motion':P.bloom<.08?'Off':P.bloom<.35?'Subtle':P.bloom<.7?'Wide':'Huge'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
+    el.addEventListener('input',()=>{P[k]=+el.value;fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot'){applyMotion();bloomDim()}if(['blfs','blfd','llfs','llfd'].includes(k))lfoApply();show();applyMacros();save();if(FADERS.find(x=>x[0]===k)[2]==='G')drawGlideAll()});show();UIR.push(show)});bloomDim();UIR.push(bloomDim);
   document.querySelectorAll('.tabs .chip').forEach(tb=>tb.addEventListener('click',()=>{document.querySelectorAll('.tabs .chip').forEach(x=>x.classList.toggle('on',x===tb));
     ['jam','play','glide','shape','drums'].forEach(n=>$('#pg-'+n).hidden=tb.dataset.pg!==n);cw=0;tw=0;if(tb.dataset.pg==='glide')requestAnimationFrame(drawGlideAll)}));
   $('#rec').addEventListener('click',recToggle);
@@ -2752,7 +2758,7 @@ const TOUR2=[
   ['Chord starts, Gravity, Push','When a tapped chord lands; whether pads that pull glow; and Push, which lands every chord an 8th note early for drive.','#gpush','glide'],
   ['Sound sections','Sound, Arp, Arp 2 and Advanced. The preset at the top sets everything at once.','#shsec','shape'],
   ['Chord sounds','Preset and chord sound (new: FM piano and Choir aah). On the Arp section: 14 arp sounds, shape, speed, gate and chance.','#cyc','shape'],
-  ['Sliders','Space, detune, bloom, vibrato, tremolo, drive and volume. In the Advanced section: Timing, Fast or Steady (pick Steady if busy moments stutter), and MIDI clock: Follow, to run in time with other gear.','#fadersS','shape'],
+  ['Sliders','Space, detune, vibrato, tremolo, drive and volume. In the Advanced section: Timing, Fast or Steady (pick Steady if busy moments stutter), and MIDI clock: Follow, to run in time with other gear.','#fadersS','shape'],
   ['Save, Mix, Export, Help','Save keeps four whole songs. Mix has levels, EQ, reverb, delay and texture. Export makes a WAV or a MIDI file of every part. Help has both tours, the full guide and a performance meter.','.shfoot','shape'],
   ['Beat on and tempo','Switch the beat on or off and tap a tempo. Kit picks one of eight drum kits, Fills adds drum fills by themselves.','#beaton','drums'],
   ['Step grid','Tap a step to switch it on; tap again for an accent, again for a soft hit. The bottom row is your own bassline.','.dgw','drums'],
@@ -2903,12 +2909,12 @@ const GUIDE=[
   ['Newer sounds','<ul><li><b>Leads</b>: Cowbell, Hyper, Whine, Soft pluck.</li><li><b>Bass presets</b>: 808 slide, Donk, Rubber, Fuzz sub.</li><li><b>Arp sounds</b> (both arps): Supersaw pluck, Kalimba, Glass pluck, Vocal blip.</li><li><b>Chord sounds</b>: FM piano, Choir aah.</li><li><b>Kits</b>: Punchy, Breaks.</li><li><b>Presets</b> that combine them: FM keys, Choir, Phonk, Hyper pop, Afro dusk, West coast.</li></ul>'],
   ['Sound ▾ panels','<p><b>Lead</b>: Sound tab (plays, shape, layer, echo or Off, tone, unison) and Play tab (timing: instant or snap to beat, glide on/off, slide, range, loop feel, sustain, colour).</p><p><b>Bass</b>: glide, range, loop feel, sound, pattern, a squelch pad, sub, drive, duck under kick and an <b>LFO</b> (speed and depth). The lead has its own LFO too. Both can run <b>In time</b>: the speed slider then picks 4 bars … 1/16.</p>']]],
  ['Glide',[
-  ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Before chord</b>: six pictures of what plays just before a chord lands (nothing, swell, note run, cascade, dip, mix). The note run plays in your arp sound.</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
+  ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: Motion (the chord pulses), Bloom (pulses open wider), glide time, uneven speed, one by one.</li><li><b>Before chord</b>: what plays just before a chord lands. The note run uses your arp sound.</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
  ['Sound and mix',[
-  ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, bloom, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
+  ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
   ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width and a live meter.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
  ['Beat',[
-  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>. All 16 steps on one screen.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>Tempo, swing, kick duck below. On part B bars the bassline varies too.</li><li><b>Drum feel ▾</b>: human feel, ghost notes, kick tune and length, snare layer, crunch, room.</li></ul>'],
+  ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
   ['Your own sample','<ol><li>Stop the music (or use headphones). Tap <b>Sample ▾</b> on the Beat tab.</li><li><b>● Record</b>: make your sound; it records 1.5 seconds. Or <b>Load file</b>.</li><li>Drag <b>Start</b> and <b>End</b> to trim; the bright part of the picture is what plays.</li><li><b>Tune</b> it up or down, up to 12 semitones. <b>▶ Play</b> to check.</li><li>Tap steps on the <b>SMP</b> row.</li></ol><p>One sample, kept on this device: mono, low quality on purpose. It is in the WAV export.</p>']]],
  ['Keep your music',[
   ['Save, export, undo','<ul><li><b>SONG ▾</b> (Jam) or <b>Save</b> (Sound): the whole song with its four parts, in four slots or as a file.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part, with recorded Mutes and Energy (chords, low notes, lead and its loop, bass loop, bassline, drums with accents, Arp 1 and Arp 2; your own pad chords and Push included), or a song file with everything, parts and names too.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
