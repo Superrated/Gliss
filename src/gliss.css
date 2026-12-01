@@ -468,3 +468,8 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .llay button.wide{grid-column:1/-1;font-size:10.5px}
 
 @media (max-height:700px){#fadersG .fd input{height:18px}.gcard{padding:5px 10px 2px}}
+
+.jzh{font-size:11px;color:var(--mute);line-height:1.4;padding:6px 2px}
+/* ten moves and More: six per row */
+.pgrid{grid-template-columns:repeat(6,1fr);gap:5px}
+@media (max-width:440px){.pgrid .pb.big{padding:0 1px}.pgrid .pb.big b{font-size:9px;letter-spacing:0}.pgrid .pb.big svg{width:17px;height:17px}}

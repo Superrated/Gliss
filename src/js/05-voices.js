@@ -74,7 +74,7 @@ let mT=0;
 /* mutes in a loop: while recording or in Overdub, each mute change is stored at that step and plays back */
 function muteRec(){if(muteFromLoop||!loop||!playing)return;if(!(loopSt==='rec'||(loopSt==='play'&&odub)))return;const o=((step-loop.start)%loop.len+loop.len)%loop.len;
   if(!loop.mev)loop.mev={0:loop.mu0||{m:{c:0,l:0,a:0,b:0,d:0},s:null}};loop.mev[o]={m:Object.assign({},MUTE),s:SOLO}}
-function applyMute(){muteRec();if(!ctx||!A.muC)return;const t=ctx.currentTime,tc=mT?60/P.bpm*1.2:.015;mT=0;[['c',A.muC],['l',A.muL],['a',A.muA],['b',A.muB],['d',A.muD]].forEach(([k,g])=>{const v=SOLO?(SOLO===k?1:0):(MUTE[k]?0:1);hold(g.gain,t);g.gain.setTargetAtTime(v,t,tc)})}
+function applyMute(){muteRec();if(!ctx||!A.muC)return;const t=ctx.currentTime,tc=mT?60/P.bpm*1.2:.015;mT=0;[['c',A.muC],['l',A.muL],['a',A.muA],['b',A.muB],['d',A.muD],['l',A.jzM]].forEach(([k,g])=>{if(!g)return;const v=SOLO?(SOLO===k?1:0):(MUTE[k]?0:1);hold(g.gain,t);g.gain.setTargetAtTime(v,t,tc)})}
 /* gravity: how strongly each chord pulls after the one playing (shared notes, strong root moves) */
 function pullOf(from,to){if(from===to)return 0;const a=chordAt(from),b=chordAt(to),ra=(P.key+a[0])%12,rb=(P.key+b[0])%12,pa=[0,...Q[a[1]][1]].map(x=>(ra+x)%12),pb=[0,...Q[b[1]][1]].map(x=>(rb+x)%12);
   const common=pb.filter(x=>pa.includes(x)).length,iv=(rb-ra+12)%12,move={5:1,7:.55,2:.5,10:.45,9:.4,3:.35,8:.35,4:.3,1:.45,11:.3,6:.15,0:0}[iv]||.2;

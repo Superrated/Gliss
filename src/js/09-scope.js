@@ -136,6 +136,8 @@ function draw(){
   track(TR.rib,css('--text'),3,live&&ribSound,bendV);
   cx.fillStyle=css('--text');arpV=arpV.filter(a=>a.t>now-WIN);
   arpV.forEach(a=>{if(a.t<=now){cx.globalAlpha=.85;cx.fillRect(X(a.t)-1.5,Y(a.m)-1.5,3,3)}});cx.globalAlpha=1;
+  /* jazz hands: each note a short bar */
+  jzV=jzV.filter(a=>a.t+a.d>now-WIN);cx.fillStyle=css('--l1');jzV.forEach(a=>{if(a.t>now)return;const x0=X(a.t),x1=X(Math.min(now,a.t+a.d));cx.globalAlpha=.9;cx.fillRect(x0,Y(a.m)-1.5,Math.max(3,x1-x0),3)});cx.globalAlpha=1;
   /* drums along the bottom: kick, snare and clap, open hat, perc, hats */
   drumV=drumV.filter(d=>d.t>now-WIN);if(mu(A.muD)>.1)drumV.forEach(d=>{if(d.t>now)return;const x=X(d.t),a=Math.max(.15,1-(now-d.t)/WIN);cx.globalAlpha=a*.8;cx.fillStyle=d.k===0?css('--hot'):d.k===1?css('--l1'):d.k===2?css('--l2'):d.k===3?css('--l4'):css('--mute');const h=[7,5,4,4,2.5][d.k],w=d.k===0?4:2.5;cx.fillRect(x-w/2,chh-2-h,w,h)});cx.globalAlpha=1;
 }

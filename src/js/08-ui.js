@@ -137,8 +137,8 @@ function build(){
   const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`,
     ICON={oct:'<path d="M12 20V5M6 11l6-6 6 6M5 20h14"/>',pedal:'<path d="M4 18h16M7 18V9M12 18V6M17 18v-5"/>',borrow:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',turn:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',build:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',echo:'<path d="M5 9v6M10 6v12M15 8v8M20 10v4"/>',frz:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
       bloomb:'<path d="M12 3v7M12 14v7M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>',arp:'<path d="M4 18h4v-4h4v-4h4V6h4"/>',beat:'<circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>',
-      stab:'<path d="M4 12h3M10.5 12h3M17 12h3" stroke-width="4"/>',wash:'<path d="M3 15c3-4 6 4 9 0s6 4 9 0M3 9c3-4 6 4 9 0s6 4 9 0"/>',more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>'};
-  $('#punchJ').innerHTML='<div class="pgrid">'+MAINP.map(k=>{const x=PUNCH.find(q=>q[0]===k);return `<button class="pb big" data-k="${k}" style="--c:var(${x[2]})">${IC(ICON[k])}<b>${{turn:'TURN',oct:'OCTAVE'}[k]||x[1]}</b></button>`}).join('')+
+      stab:'<path d="M4 12h3M10.5 12h3M17 12h3" stroke-width="4"/>',wash:'<path d="M3 15c3-4 6 4 9 0s6 4 9 0M3 9c3-4 6 4 9 0s6 4 9 0"/>',jazz:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>'};
+  $('#punchJ').innerHTML='<div class="pgrid">'+MAINP.map(k=>{const x=PUNCH.find(q=>q[0]===k);return `<button class="pb big" data-k="${k}" style="--c:var(${x[2]})">${IC(ICON[k])}<b>${{turn:'TURN',oct:'OCTAVE',jazz:'JAZZ'}[k]||x[1]}</b></button>`}).join('')+
     `<button class="pb big more" id="moreb" style="--c:var(--l2)">${IC(ICON.more)}<b>MORE</b></button></div>`;
   $('#morep').innerHTML='<div class="mhd"><span>More moves <small>tap to lock, hold to use while held</small></span><button class="chip" id="morex">Done</button></div>'+prow('ADD',0)+prow('HOLD',1)+prow('VARY',2)+'<div class="mgrp"><div class="mgl" style="color:var(--hot)">SONG <small>one shot, lands on the next bar</small></div><div class="mgg">'+[['riser','RISER'],['sweep','SWEEP'],['stopb','STOP'],['varyb','VARY'],['endb','END']].map(([k,n])=>`<button class="pb tb" data-tr="${k}" style="--c:var(--hot)">${n}</button>`).join('')+'</div></div>';
   {let mt=0,mh=false;$('#morep').addEventListener('pointerdown',e=>{const x=e.target.closest('.mb');if(!x)return;mh=false;clearTimeout(mt);mt=setTimeout(()=>{mh=true;const k=x.dataset.m;SOLO=SOLO===k?null:k;applyMute();paint();buzz(15);say(SOLO?'Solo '+x.textContent.toLowerCase()+'.':'Solo off.')},420)});
@@ -176,7 +176,7 @@ function build(){
   $('#loct').addEventListener('click',()=>{P.loct={0:12,12:-12,'-12':0}[P.loct||0];save();showOct();paint()});showOct();
   const DRUMK=['kit','fill'];$('#cyc').innerHTML=Object.keys(CYC).filter(k=>!DRUMK.includes(k)).map(k=>`<button id="cy-${k}"></button>`).join('');$('#cycD').innerHTML=DRUMK.map(k=>`<button id="cy-${k}"></button>`).join('');
   /* Shape options in three sections, one shown at a time */
-  const SEC={sound:['Sound',['preset','snd','tremr']],arp:['Arp',['asnd','apat','arate','aoct','aacc','agate','achance']],arp2:['Arp 2',['a2snd','a2pat','a2rate','a2oct']],adv:['Advanced',['ftype','ens','tape','vce','uni','eco','lat','msync','msoff']]};
+  const SEC={sound:['Sound',['preset','snd']],arp:['Arp',['asnd','apat','arate','aoct','aacc','agate','achance']],arp2:['Arp 2',['a2snd','a2pat','a2rate','a2oct']],adv:['Advanced',['ftype','ens','tape','vce','uni','eco','lat','msync','msoff']]};
   const showSec=()=>{$('#shsec').innerHTML=Object.keys(SEC).map(k=>`<button class="chip ${P.shsec===k?'on':''}" data-s="${k}">${SEC[k][0]}</button>`).join('');
     Object.keys(CYC).forEach(k=>{const el=$('#cy-'+k);if(el&&!['kit','fill'].includes(k))el.hidden=!SEC[P.shsec][1].includes(k)})};
   {const oc=()=>{const c=$('#cyc');if(c)c.classList.toggle('one',[...c.children].filter(b=>!b.hidden).length<=3)};setInterval(oc,400);setTimeout(oc,50)}
@@ -259,13 +259,14 @@ function build(){
       else if(a==='clear'){if(!clr){clr=true;draw();return}snapAll('clearing the loop');clearLoop();lbank[lslot]=null;undoSt=[];if(chain&&!lbank[1-lslot])chain='';close()}
       paint()}};
   $('#undo').addEventListener('click',()=>{const u=undoSt.pop();if(u&&loop){loop.ev=u.ev;loop.mv=u.mv;loop.im=u.im;loop.au=u.au;loop.brk=u.brk;loop.sr=u.sr||{};if(u.len)loop.len=u.len;say('Undone.')}paint()});
+  const TRX=['4','8','8t','16'];
   const fd=pg=>FADERS.filter(x=>x[2]===pg).map(([k,n,,mn=0,mx=1,st=.01])=>`<div class="fd"><label for="f-${k}">${n}</label><input type="range" id="f-${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><output id="o-${k}"></output></div>`).join('');
   $('#fadersS').innerHTML=fd('S');$('#fadersD').innerHTML=fd('D');$('#fadersG').innerHTML=fd('G');$('#fadersLp').innerHTML=fd('LP');$('#fadersLq').innerHTML=fd('LQ');$('#fadersBp').innerHTML=fd('BP');
   /* Bloom only works on Motion's pulse: dimmed while Motion is Still */
   window.bloomDim=()=>{const f=$('#f-bloom');if(!f)return;const d=f.closest('.fd');d.style.opacity=P.mot<.12?.45:1;const o=$('#o-bloom');if(o)o.textContent=P.mot<.12?'needs Motion':P.bloom<.08?'Off':P.bloom<.35?'Subtle':P.bloom<.7?'Wide':'Huge'};
-  FADERS.forEach(([k,,,mn=0,mx=1])=>{const el=$('#f-'+k);if(!el)return;const show=()=>{el.value=P[k];el.style.setProperty('--p',(P[k]-mn)/(mx-mn)*100+'%');const f=90*Math.pow(200,P.filt);
-      $('#o-'+k).textContent=k==='vibr'?P.vibr.toFixed(1)+' Hz':k==='blfs'||k==='llfs'?lfoLabel(k):k==='glide'?glideSec().toFixed(2)+' s':k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Gentle':P.mot<.8?'Flow':'Wild'):k==='bloom'?(P.mot<.12?'needs Motion':P.bloom<.08?'Off':P.bloom<.35?'Subtle':P.bloom<.7?'Wide':'Huge'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
-    el.addEventListener('input',()=>{P[k]=+el.value;fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot'){applyMotion();bloomDim()}if(['blfs','blfd','llfs','llfd'].includes(k))lfoApply();show();applyMacros();save();if(FADERS.find(x=>x[0]===k)[2]==='G')drawGlideAll()});show();UIR.push(show)});bloomDim();UIR.push(bloomDim);
+  FADERS.forEach(([k,,,mn=0,mx=1])=>{const el=$('#f-'+k);if(!el)return;const show=()=>{if(k==='tremx')P.tremx=Math.max(0,TRX.indexOf(P.tremr||'8'));el.value=P[k];el.style.setProperty('--p',(P[k]-mn)/(mx-mn)*100+'%');const f=90*Math.pow(200,P.filt);
+      $('#o-'+k).textContent=k==='tremx'?['1/4','1/8','1/8 trip','1/16'][P.tremx]:k==='vibr'?P.vibr.toFixed(1)+' Hz':k==='blfs'||k==='llfs'?lfoLabel(k):k==='glide'?glideSec().toFixed(2)+' s':k==='mot'?(P.mot<.12?'Still':P.mot<.5?'Gentle':P.mot<.8?'Flow':'Wild'):k==='bloom'?(P.mot<.12?'needs Motion':P.bloom<.08?'Off':P.bloom<.35?'Subtle':P.bloom<.7?'Wide':'Huge'):k==='bpm'?P.bpm+' bpm':k==='filt'?(f<1000?Math.round(f)+'Hz':(f/1000).toFixed(1)+'k'):Math.round(P[k]*100)};
+    el.addEventListener('input',()=>{P[k]=+el.value;if(k==='tremx'){P.tremr=TRX[P.tremx];applyVT()}fTouch[k]=performance.now();if(k==='drv'&&loop&&loopSt==='play')loop.snd=snapSnd();if(k==='mot'){applyMotion();bloomDim()}if(['blfs','blfd','llfs','llfd'].includes(k))lfoApply();show();applyMacros();save();if(FADERS.find(x=>x[0]===k)[2]==='G')drawGlideAll()});show();UIR.push(show)});bloomDim();UIR.push(bloomDim);
   document.querySelectorAll('.tabs .chip').forEach(tb=>tb.addEventListener('click',()=>{document.querySelectorAll('.tabs .chip').forEach(x=>x.classList.toggle('on',x===tb));
     ['jam','play','glide','shape','drums'].forEach(n=>$('#pg-'+n).hidden=tb.dataset.pg!==n);cw=0;tw=0;if(tb.dataset.pg==='glide')requestAnimationFrame(drawGlideAll)}));
   $('#rec').addEventListener('click',recToggle);
@@ -319,7 +320,7 @@ function build(){
     $('#pbox').querySelectorAll('.mxs .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[sg.dataset.k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));save()}));
     $('#pick').classList.add('open')});
   /* mixer: one level per layer */
-  $('#mixbtn').addEventListener('click',()=>{const CH=[['chd','Chords'],['mxA','Arps'],['mxL','Lead'],['mxR','Bass'],['mxC','Second voice'],['mxS','Sparkle'],['dvol','Drums']];
+  $('#mixbtn').addEventListener('click',()=>{const CH=[['vol','Volume (all)'],['chd','Chords'],['mxA','Arps'],['mxL','Lead'],['mxR','Bass'],['mxC','Second voice'],['mxS','Sparkle'],['mxJ','Jazz hands'],['dvol','Drums']];
     const sl=(k,n,mn=0,mx=1,st=.01,fmt=v=>Math.round(v*100))=>`<label class="mx"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]??0}" data-k="${k}" data-f="${fmt===undefined?'':''}"><output>${fmt(P[k]??0)}</output></label>`;
     const seg=(k,n,o)=>`<div class="mxs"><span>${n}</span><div class="seg" data-k="${k}">`+o.map(([v,l])=>`<button data-v="${v}" class="${String(P[k])===v?'on':''}">${l}</button>`).join('')+'</div></div>';
     const cut=v=>Math.round(20*Math.pow(20,v))+' Hz',br=v=>(v>0?'+':'')+Math.round(v*9)+' dB',tdb=v=>(v>0?'+':'')+Math.round(v*6)+' dB';
