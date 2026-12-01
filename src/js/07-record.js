@@ -6,7 +6,7 @@ try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;if(d)$('#
 function encodeWav(r,sr){
   const n=r.n,buf=new ArrayBuffer(44+n*4),v=new DataView(buf),W=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
   W(0,'RIFF');v.setUint32(4,36+n*4,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*4,true);
-  let o=44;for(let c=0;c<r.L.length;c++){const l=r.L[c],rr=r.R[c];for(let i=0;i<l.length;i++){v.setInt16(o,Math.max(-1,Math.min(1,l[i]))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,rr[i]))*32767,true);o+=4}}
+  let o=44;for(let c=0;c<r.L.length;c++){const l=r.L[c],rr=r.R[c];for(let i=0;i<l.length;i++){v.setInt16(o,Math.round(Math.max(-1,Math.min(1,l[i]))*32766+Math.random()-Math.random()),true);v.setInt16(o+2,Math.round(Math.max(-1,Math.min(1,rr[i]))*32766+Math.random()-Math.random()),true);o+=4}}
   return new Uint8Array(buf);
 }
 /* the playing loop as a MIDI file: chords, low notes and the lead strip, each on its own track */
@@ -84,8 +84,10 @@ function recToggle(){
     const r=rec;rec=null;b.classList.remove('on');b.textContent='Rec';try{A.safeOut.disconnect(r.sp);r.sp.disconnect();r.mute.disconnect()}catch(e){}
     if(!r.n){say('Nothing was recorded.');return}
     if(!dl){say('Saving is not available here.');return}
+    if(P.wtgt&&P.wtgt!=='played'&&!r.done){say('Levelling to '+(P.wtgt==='loud'?'−9':'−14')+' LUFS…');const sr=ctx.sampleRate;rec=null;
+      setTimeout(()=>{wavTarget(r,sr,P.wtgt==='loud'?-9:-14);r.done=true;rec=r;recToggle()},60);return}
     const wav=encodeWav(r,ctx.sampleRate);
-    if(dl.plain){dl.save({filename:'gliss-jam.wav',data:new Blob([wav],{type:'audio/wav'})});say('Saved gliss-jam.wav.');return}
+    if(dl.plain){dl.save({filename:'gliss-jam.wav',data:new Blob([wav],{type:'audio/wav'})});say('Saved gliss-jam.wav'+(r.lufs?' at '+r.lufs.after.toFixed(1)+' LUFS':'')+'.');return}
     dl.save({filename:'gliss-jam.zip',data:zipStore('gliss-jam.wav',wav)}).then(()=>say('Saved gliss-jam.zip. The WAV is inside it.'))
       .catch(e=>say(e&&e.code==='declined'?'Not saved.':e&&e.code==='host_unavailable'?'This app cannot save files. Open Gliss in a browser to save.':'Could not save the file here.'));
   }

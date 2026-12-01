@@ -517,12 +517,13 @@ body.bt .scn button,body.bt .scnl{min-height:38px}
 .chip{min-height:36px}
 #pg-shape #fadersS{flex:0 0 auto!important;align-content:start!important;row-gap:12px!important;grid-auto-rows:auto!important}
 @media (max-width:899px) and (max-height:760px){#garr{grid-template-columns:repeat(5,1fr)!important}#garr button span{font-size:9.5px}}
+.pmeter{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mute)}.pmr{display:grid;grid-template-columns:88px 1fr 76px;align-items:center;gap:8px}.pmr span{font-weight:700;color:#c9cdf0;font-size:10.5px}.pmr em{font-style:normal;text-align:right;color:var(--text);font-weight:700}.pmb{position:relative;height:8px;border-radius:4px;background:var(--rail);overflow:hidden}.pmb b{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.pmb i{position:absolute;top:0;bottom:0;background:rgba(107,184,255,.25)}.pmh{font-size:10.5px;color:var(--mute);margin:-1px 0 2px 96px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.020</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.021</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1247,7 +1248,7 @@ function applyMacros(){
    const gl=P.glue??.45,M={clean:{pr:1.5,thr:5,rat:-.6,att:.02,rel:.25,lo:-1,hi:-1,mk:-.12,lt:-1.5,lr:.1},warm:{pr:2,thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08},
      punchy:{pr:3,thr:-1,rat:1,att:.035,rel:.12,lo:.5,hi:1,mk:.05,lt:-1.5,lr:.07},loud:{pr:3,thr:-5,rat:1.5,att:.008,rel:.15,lo:.5,hi:.5,mk:.3,lt:-3,lr:.05}}[P.mst]||{pr:2,thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08};
    A.comp.threshold.setTargetAtTime(-12-gl*12+M.thr,t,.05);A.comp.ratio.setTargetAtTime(Math.max(1,1.4+gl*2+M.rat),t,.05);A.comp.attack.setTargetAtTime(M.att,t,.05);A.comp.release.setTargetAtTime(M.rel,t,.05);
-   A.mkup.gain.setTargetAtTime(2.38*MKF*Math.pow(10,(P.vtrim||0)/20)*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
+   A.mkup.gain.setTargetAtTime(2.38*MKF*Math.pow(10,(P.vtrim||0)/20)*(1.15+gl*.3)*(1+M.mk),t,.05);if(A.tpl)tplParams();else tplSetup();A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
    if(A.mPr)A.mPr.gain.setTargetAtTime(M.pr+(P.mpr||0)*6,t,.05);if(A.mLo){A.mLo.gain.setTargetAtTime(1+M.lo+(P.mlo||0)*6,t,.05);A.mHi.gain.setTargetAtTime(2.5+M.hi+(P.mhi||0)*6,t,.05)}
    if(A.cw)A.cw.gain.setTargetAtTime(.08+(P.width??.45)*.82,t,.05);if(A.loMono){const mo=P.lomono!=='off';A.loMono.gain.setTargetAtTime(mo?1:0,t,.05);A.loSt.gain.setTargetAtTime(mo?0:1,t,.05)}}
   /* per-part EQ: low cut and brightness for chords, lead and arp */
@@ -2013,7 +2014,7 @@ try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;if(d)$('#
 function encodeWav(r,sr){
   const n=r.n,buf=new ArrayBuffer(44+n*4),v=new DataView(buf),W=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
   W(0,'RIFF');v.setUint32(4,36+n*4,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*4,true);
-  let o=44;for(let c=0;c<r.L.length;c++){const l=r.L[c],rr=r.R[c];for(let i=0;i<l.length;i++){v.setInt16(o,Math.max(-1,Math.min(1,l[i]))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,rr[i]))*32767,true);o+=4}}
+  let o=44;for(let c=0;c<r.L.length;c++){const l=r.L[c],rr=r.R[c];for(let i=0;i<l.length;i++){v.setInt16(o,Math.round(Math.max(-1,Math.min(1,l[i]))*32766+Math.random()-Math.random()),true);v.setInt16(o+2,Math.round(Math.max(-1,Math.min(1,rr[i]))*32766+Math.random()-Math.random()),true);o+=4}}
   return new Uint8Array(buf);
 }
 /* the playing loop as a MIDI file: chords, low notes and the lead strip, each on its own track */
@@ -2091,8 +2092,10 @@ function recToggle(){
     const r=rec;rec=null;b.classList.remove('on');b.textContent='Rec';try{A.safeOut.disconnect(r.sp);r.sp.disconnect();r.mute.disconnect()}catch(e){}
     if(!r.n){say('Nothing was recorded.');return}
     if(!dl){say('Saving is not available here.');return}
+    if(P.wtgt&&P.wtgt!=='played'&&!r.done){say('Levelling to '+(P.wtgt==='loud'?'−9':'−14')+' LUFS…');const sr=ctx.sampleRate;rec=null;
+      setTimeout(()=>{wavTarget(r,sr,P.wtgt==='loud'?-9:-14);r.done=true;rec=r;recToggle()},60);return}
     const wav=encodeWav(r,ctx.sampleRate);
-    if(dl.plain){dl.save({filename:'gliss-jam.wav',data:new Blob([wav],{type:'audio/wav'})});say('Saved gliss-jam.wav.');return}
+    if(dl.plain){dl.save({filename:'gliss-jam.wav',data:new Blob([wav],{type:'audio/wav'})});say('Saved gliss-jam.wav'+(r.lufs?' at '+r.lufs.after.toFixed(1)+' LUFS':'')+'.');return}
     dl.save({filename:'gliss-jam.zip',data:zipStore('gliss-jam.wav',wav)}).then(()=>say('Saved gliss-jam.zip. The WAV is inside it.'))
       .catch(e=>say(e&&e.code==='declined'?'Not saved.':e&&e.code==='host_unavailable'?'This app cannot save files. Open Gliss in a browser to save.':'Could not save the file here.'));
   }
@@ -2427,9 +2430,10 @@ function build(){
     const T={lv:'<div class="opt"><div>50 is the normal level for each layer.</div></div><div class="mixl">'+CH.map(([k,n])=>sl(k,n)).join('')+'</div>',
       eq:'<div class="opt"><div>Low cut removes rumble and mud under a part; Bright lifts or softens its top.</div></div><div class="mixl">'+[['C','Chords'],['L','Lead'],['A','Arp']].map(([k,n])=>sl('eq'+k+'l',n+' low cut',0,1,.01,cut)+sl('eq'+k+'b',n+' bright',-1,1,.05,br)).join('')+'</div>',
       sp:seg('rvb','Reverb',[['room','Room'],['hall','Hall'],['plate','Plate'],['cath','Cathedral']])+seg('dlyt','Delay',[['ping','Ping-pong'],['tape','Tape'],['dub','Dub'],['slap','Slap']])+seg('tex','Texture',[['off','Off'],['vinyl','Vinyl'],['tape','Tape hiss'],['rain','Rain'],['air','Air']])+'<div class="mixl">'+sl('texv','Texture level')+sl('space','Chord reverb (Space)')+'</div>',
-      ms:seg('mst','Master style',[['clean','Clean'],['warm','Warm'],['punchy','Punchy'],['loud','Loud']])+'<div class="mixl">'+sl('glue','Glue')+sl('mlo','Tone: low',-1,1,.05,tdb)+sl('mhi','Tone: high',-1,1,.05,tdb)+sl('width','Chord width')+'</div>'+seg('lomono','Low end',[['on','Mono (tight)'],['off','Stereo']])+'<div class="opt"><div id="mmeter" style="font-size:11.5px;line-height:1.35;color:var(--mute)">Press Play to see the levels.</div></div>'};
-    const draw=tab=>{$('#pbox').innerHTML='<h2>Mixer & master<button class="chip" id="pclose">Done</button></h2><div class="seg mxt">'+[['lv','Levels'],['eq','EQ'],['sp','Space'],['ms','Master']].map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')+'</div>'+T[tab];
-      $('#pclose').addEventListener('click',()=>{$('#pick').classList.remove('open');UIR.forEach(f=>f())});
+      ms:seg('mst','Master style',[['clean','Clean'],['warm','Warm'],['punchy','Punchy'],['loud','Loud']])+'<div class="mixl">'+sl('glue','Glue')+sl('mlo','Tone: low',-1,1,.05,tdb)+sl('mhi','Tone: high',-1,1,.05,tdb)+sl('width','Chord width')+'</div>'+seg('lomono','Low end',[['on','Mono (tight)'],['off','Stereo']])+'<div class="opt"><div id="mmeter" style="font-size:11.5px;line-height:1.35;color:var(--mute)">Press Play to see the levels.</div></div>',
+      mt:'<div class="opt"><div>How your mix measures up. Integrated loudness counts from when you open this tab (or Reset). <a id="pmrst" style="color:var(--hot);cursor:pointer">Reset</a></div></div><div id="pmeter" class="pmeter">Press Play to measure.</div>'};
+    const draw=tab=>{$('#pbox').innerHTML='<h2>Mixer & master<button class="chip" id="pclose">Done</button></h2><div class="seg mxt">'+[['lv','Levels'],['eq','EQ'],['sp','Space'],['ms','Master'],['mt','Meter']].map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')+'</div>'+T[tab];
+      if(tab==='mt')pmReset();$('#pclose').addEventListener('click',()=>{$('#pick').classList.remove('open');UIR.forEach(f=>f())});
       $('#pbox .mxt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){Object.assign(T,{});draw(b.dataset.t)}});
       $('#pbox').oninput=e=>{const x=e.target;if(!x.dataset||!x.dataset.k)return;const k=x.dataset.k;P[k]=+x.value;const o=x.nextElementSibling;o.textContent=k.startsWith('eq')&&k.endsWith('l')?cut(P[k]):k.startsWith('eq')?br(P[k]):k==='mlo'||k==='mhi'?tdb(P[k]):Math.round(P[k]*100);fTouch[k]=performance.now();applyMacros();if(k==='mlo'||k==='mhi')applyFx();save()};
       $('#pbox').querySelectorAll('.mxs .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snapAll('mix settings',true);const k=sg.dataset.k;P[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyFx();applyMacros();save()}))};
@@ -2441,8 +2445,9 @@ function build(){
       `<button class="chip" data-a="wav">${$('#rec').classList.contains('on')?'■ Stop recording':'● Record WAV'}<small>Records what you hear; tap again to stop and save</small></button>`+
       `<button class="chip" data-a="midi">MIDI file<small>Chords, low notes, lead, lead and bass loops, bassline and drums, each on its own track</small></button>`+
       `<button class="chip" data-a="save">Save song file<small>The whole song as a .gliss file</small></button>`+
-      `<button class="chip" data-a="open">Open song file<small>Load a .gliss file</small></button></div><input type="file" id="gfile" accept=".gliss,.json,application/json" hidden>`;
+      `<button class="chip" data-a="open">Open song file<small>Load a .gliss file</small></button></div><div class="mxs"><span>WAV loudness</span><div class="seg" id="wtgt">${[['played','As played'],['stream','Streaming −14'],['loud','Loud −9']].map(([v,n])=>`<button data-v="${v}" class="${(P.wtgt||'played')===v?'on':''}">${n}</button>`).join('')}</div></div><input type="file" id="gfile" accept=".gliss,.json,application/json" hidden>`;
     $('#pick').classList.add('open');$('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
+    $('#wtgt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P.wtgt=b.dataset.v;save();document.querySelectorAll('#wtgt button').forEach(x=>x.classList.toggle('on',x===b))});
     $('#gfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let m=null;try{m=JSON.parse(t)}catch(x){}
       if(!m||!window.songLoad(m.song?m:m.data||m,'Opened '+f.name+'.'))say('That file is not a Gliss song.');$('#pick').classList.remove('open')})});
     $('#pbox .lmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -2826,47 +2831,47 @@ const VIBE_BASE={llsy:'off',blsy:'off',drift:.3,quant:'bar',glide:.5,stag:.3,rvb
   dhum:.25,dghost:'off',dkt:0,dkl:.5,dsl:'kit',dcr:.27,drm:.15,mst:'warm',mpr:0,vtrim:0,jzs:'smooth',eqCl:0,eqCb:0,eqLl:0,eqLb:0,eqAl:0,eqAb:0};
 const VIBES=[
   ['Night drive','Dark chords, a rolling octave bass, echoing lead, late vibrato',{set:2,key:9,bpm:100,kit:'808',swing:.08},'juno',true,['bass'],
-    {vtrim:0.7,dhum:.2,drm:.2,mst:'punchy',eqCb:.2,a2snd:'pluck',a2pat:'thumb',a2rate:'8',a2oct:'low',agate:'short',achance:'85',bpre:'roll',asnd:'wobble',apat:'up:5',arate:'16',aoct:2,aacc:'acc',lead:'fatmono',lenv:'own',scoop:'lead',ldt:'8d',ldly:.4,ltone:.7,vib:.18,vdel:.45,bsnd:'pluck',bpat:'grid',bcut:.3,bres:.5,bsc:.6,arr:'curve',pre:4,fill:'8',bvar:'4',
+    {vtrim:0.3,dhum:.2,drm:.2,mst:'punchy',eqCb:.2,a2snd:'pluck',a2pat:'thumb',a2rate:'8',a2oct:'low',agate:'short',achance:'85',bpre:'roll',asnd:'wobble',apat:'up:5',arate:'16',aoct:2,aacc:'acc',lead:'fatmono',lenv:'own',scoop:'lead',ldt:'8d',ldly:.4,ltone:.7,vib:.18,vdel:.45,bsnd:'pluck',bpat:'grid',bcut:.3,bres:.5,bsc:.6,arr:'curve',pre:4,fill:'8',bvar:'4',
      grid:GD({k:[0,8],s:[4,12],h:OFF,p:[7,11],o:[14],b:{0:1,2:3,4:1,6:3,8:1,10:3,12:1,14:3}}),gridB:GD({k:[0,8,10],s:[4,12],h:OFF,p:[7,11,13],o:[6,14],b:{0:1,2:3,4:1,6:3,8:1,10:3,12:2,14:3}})}],
   ['Lo-fi','Dusty tape and vinyl, lazy swing, a wandering marimba, a lead that sways',{set:7,key:5,bpm:82,kit:'breaks',swing:.35},'lofi',true,['bass'],
-    {vtrim:0.7,dhum:.6,dghost:'on',dsl:'rim',dcr:.45,drm:.25,eqCl:.15,a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'65',bpre:'hum',asnd:'kalimba',lead:'flute',apat:'thumb',arate:'8',aoct:1,aacc:'off',lenv:'swell',scoop:'lead',ltone:.5,llfs:.22,llfd:.3,vib:.2,vdel:.5,trem:.25,tremr:'8t',lqz:'sw',bqz:'sw',bsnd:'sub',bpat:'grid',bsub:.85,bglide:.35,bsc:.4,srhy:'fbreath',lin:'swell',arr:'late',bvar:'4',rvb:'room',dlyt:'tape',tex:'vinyl',texv:.45,
+    {vtrim:2.1,dhum:.6,dghost:'on',dsl:'rim',dcr:.45,drm:.25,eqCl:.15,a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'65',bpre:'hum',asnd:'kalimba',lead:'flute',apat:'thumb',arate:'8',aoct:1,aacc:'off',lenv:'swell',scoop:'lead',ltone:.5,llfs:.22,llfd:.3,vib:.2,vdel:.5,trem:.25,tremr:'8t',lqz:'sw',bqz:'sw',bsnd:'sub',bpat:'grid',bsub:.85,bglide:.35,bsc:.4,srhy:'fbreath',lin:'swell',arr:'late',bvar:'4',rvb:'room',dlyt:'tape',tex:'vinyl',texv:.45,
      grid:GD({k:[0,7,10],s:[4,12],h:H8,p:[3,11],b:{0:1,7:1,10:2}}),gridB:GD({k:[0,7,9,10],s:[4,12],h:[0,2,4,6,8,10,11,12,14],p:[3,11,15],b:{0:1,7:1,9:3,10:2}})}],
   ['Festival','Big-room halftime: huge saws, a sweeping filter, brass lead, made for Build',{set:1,key:7,bpm:150,kit:'punch',swing:0,space:.75},'full',true,['arp','bass'],
-    {dhum:.08,dcr:.5,dsl:'clap',mst:'punchy',eqLb:.2,push:'on',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'normal',achance:'100',bpre:'pump',bpat:'off',asnd:'saw',apat:'spiral',arate:'16',aoct:2,aacc:'both',lead:'brass',luni:.8,llay:'oct',ldt:'4',ldly:.35,lglide:.2,scoop:'lead',bdrv:.3,srhy:'fsweep',lin:'run',fill:'4',bvar:'4',pump:.7,arr:'fan',pre:8,rvb:'hall',dlyt:'ping',
+    {vtrim:-1.1,dhum:.08,dcr:.5,dsl:'clap',mst:'punchy',eqLb:.2,push:'on',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'normal',achance:'100',bpre:'pump',bpat:'off',asnd:'saw',apat:'spiral',arate:'16',aoct:2,aacc:'both',lead:'brass',luni:.8,llay:'oct',ldt:'4',ldly:.35,lglide:.2,scoop:'lead',bdrv:.3,srhy:'fsweep',lin:'run',fill:'4',bvar:'4',pump:.7,arr:'fan',pre:8,rvb:'hall',dlyt:'ping',
      grid:GD({k:[0,10],s:[8],c:[8],h:H8,o:[6,14]}),gridB:GD({k:[0,3,10],s:[8,13,14,15],c:[8],h:H8,o:[6,14]})}],
   ['Neo-soul','FM keys lean in early, a sliding whine lead, walking sub',{set:6,key:3,bpm:88,kit:'brush',swing:.3},'fmkeys',true,['bass'],
-    {vtrim:-1.5,dhum:.5,dghost:'on',dsl:'rim',mpr:.6,jzs:'smooth',eqCb:.35,eqAb:.3,push:'on',a2snd:'soft',a2pat:'incl',a2rate:'8t',a2oct:'low',agate:'legato',achance:'85',bpre:'walk',asnd:'gpluck',lead:'whine',apat:'updn',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',creg:'low',vib:.12,vdel:.5,lenv:'swell',ldt:'4',ldly:.2,bsnd:'sub',bpat:'grid',bsub:.7,bglide:.45,bsc:.3,arr:'late',bvar:'4',
+    {vtrim:-1.0,dhum:.5,dghost:'on',dsl:'rim',mpr:.6,jzs:'smooth',eqCb:.35,eqAb:.3,push:'on',a2snd:'soft',a2pat:'incl',a2rate:'8t',a2oct:'low',agate:'legato',achance:'85',bpre:'walk',asnd:'gpluck',lead:'whine',apat:'updn',arate:'16t',aoct:1,aacc:'off',scoop:'all',resp:'counter',creg:'low',vib:.12,vdel:.5,lenv:'swell',ldt:'4',ldly:.2,bsnd:'sub',bpat:'grid',bsub:.7,bglide:.45,bsc:.3,arr:'late',bvar:'4',
      grid:GD({k:[0,10,11],s:[4,12],h:H8,p:[2,7,13],b:{0:1,3:1,6:2,10:3,12:1}}),gridB:GD({k:[0,10],s:[4,12,15],h:H8,p:[2,7,13],b:{0:1,3:2,6:3,10:2,12:1,14:3}})}],
   ['Monolith','Maximum-impact cinema: a wall of saws that slides and swirls into every chord, shimmer, bells and air on top, earth-shaking sub',{set:1,key:2,bpm:70,kit:'808',swing:0,space:1},'full',true,['bass','shim','spark','smear','arp2'],
-    {vtrim:-2.8,dcr:.4,drm:.3,mst:'punchy',quant:'2bar',glide:1,spread:.9,stag:.5,lmove:'wide',arr:'mix',pre:16,lin:'casc',scoop:'all',drift:.85,det:.8,bloom:.8,mot:.7,trem:.2,tremr:'8t',vce:'open',ens:'deep',drv:.4,chd:.95,filt:1,
+    {vtrim:-0.9,dcr:.4,drm:.3,mst:'punchy',quant:'2bar',glide:1,spread:.9,stag:.5,lmove:'wide',arr:'mix',pre:16,lin:'casc',scoop:'all',drift:.85,det:.8,bloom:.8,mot:.7,trem:.2,tremr:'8t',vce:'open',ens:'deep',drv:.4,chd:.95,filt:1,
      a2snd:'bell',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'65',bpre:'dub',bpat:'hold',asnd:'ssaw',apat:'spiral',arate:'16',aoct:3,aacc:'off',lead:'voice',llsy:'on',llfs:.15,llfd:.3,llay:'oct',luni:.8,lenv:'pad',lglide:.5,ldt:'4',ldly:.55,vib:.3,vdel:.5,bsub:.95,bdrv:.3,bsc:.3,srhy:'fsweep',fill:'off',bvar:'4',pump:.3,rvb:'hall',dlyt:'ping',tex:'air',texv:.4,
      grid:GD({k:[0],p:[10]}),gridB:null}],
   ['Floating','No drums: a breathing choir, shimmering tremolo, airy shimmer',{set:0,key:0,bpm:84,space:.85},'choir',false,['spark','bass'],
-    {mst:'clean',eqCb:.2,a2snd:'bell',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'65',bpre:'sub',asnd:'bell',lead:'glassl',apat:'spiral',arate:'16t',aoct:3,aacc:'off',srhy:'fbreath',trem:.3,tremr:'8t',vib:.25,vdel:.6,llay:'oct',ldt:'4',ldly:.5,bsnd:'sub',bpat:'hold',bsub:.9,bglide:.6,bdive:'on',bsc:0,arr:'sfan',pre:16,bvar:'4'}],
+    {vtrim:0.8,mst:'clean',eqCb:.2,a2snd:'bell',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'65',bpre:'sub',asnd:'bell',lead:'glassl',apat:'spiral',arate:'16t',aoct:3,aacc:'off',srhy:'fbreath',trem:.3,tremr:'8t',vib:.25,vdel:.6,llay:'oct',ldt:'4',ldly:.5,bsnd:'sub',bpat:'hold',bsub:.9,bglide:.6,bdive:'on',bsc:0,arr:'sfan',pre:16,bvar:'4'}],
   ['Afro dusk','Warm afro house: FM piano, kalimba, a soft plucked tune, a deep offbeat bass, rolling percussion',{set:4,key:9,bpm:118,kit:'house',swing:.1,space:.6},'afro',true,['bass','arp'],
-    {dhum:.45,dghost:'on',dsl:'rim',mpr:.6,eqCb:.35,eqAb:.3,a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'normal',achance:'85',bpre:'sub',bpat:'grid',asnd:'kalimba',apat:'conv',arate:'16',aoct:1,aacc:'acc',lead:'softp',lenv:'own',ldt:'8d',ldly:.45,ltone:.85,vib:.1,vdel:.4,srhy:'tres',arr:'curve',lin:'swell',pre:8,fill:'off',bvar:'4',pump:.45,rvb:'plate',dlyt:'ping',tex:'off',
+    {vtrim:2.3,dhum:.45,dghost:'on',dsl:'rim',mpr:.6,eqCb:.35,eqAb:.3,a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'normal',achance:'85',bpre:'sub',bpat:'grid',asnd:'kalimba',apat:'conv',arate:'16',aoct:1,aacc:'acc',lead:'softp',lenv:'own',ldt:'8d',ldly:.45,ltone:.85,vib:.1,vdel:.4,srhy:'tres',arr:'curve',lin:'swell',pre:8,fill:'off',bvar:'4',pump:.45,rvb:'plate',dlyt:'ping',tex:'off',
      grid:GD({k:[0,4,8,12],c:[4,12],h:OFF,o:[6,14],p:[3,6,10,13],b:{2:1,6:1,10:1,14:1}}),gridB:GD({k:[0,4,8,12],c:[4,12],s:[15],h:OFF,o:[6,14],p:[1,3,6,9,10,13],b:{2:1,6:1,10:1,13:1,14:1}})}],
   ['Deep dub','Offbeat stabs, dub echoes, a driven Reese you hear on any speaker',{set:SETS.length-1,key:1,bpm:123,kit:'classic',swing:.05},'deep',true,['bass'],
-    {dhum:.3,drm:.5,dsl:'rim',mpr:.6,eqCb:.3,eqAb:.25,a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',blsy:'on',asnd:'wobble',lead:'softp',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.8,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
+    {vtrim:2.1,dhum:.3,drm:.5,dsl:'rim',mpr:.6,eqCb:.3,eqAb:.25,a2snd:'marimba',a2pat:'pat',a2rate:'8',a2oct:'low',agate:'short',achance:'65',bpre:'slowr',blsy:'on',asnd:'wobble',lead:'softp',apat:'up:3',arate:'16',aoct:1,aacc:'rat',srhy:'fdub',ldt:'8d',ldly:.5,vib:.15,vdel:.4,bsub:.8,bdrv:.35,bsc:.75,lin:'dip',fill:'var',bvar:'4',rvb:'plate',dlyt:'dub',tex:'tape',texv:.2,
      grid:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,15]}),gridB:GD({k:[0,4,8,12],h:OFF,o:[6,14],p:[3,7,11,13,15]})}],
   ['Trance lift','Euphoric 4/4, gated chords, rolling arps, sync lead',{set:8,key:4,bpm:136,kit:'punch',swing:0,space:.7},'lift',true,['bass','arp'],
-    {vtrim:-1.5,dhum:.05,dsl:'clap',dcr:.35,mst:'punchy',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'short',achance:'100',bpre:'pump',asnd:'ssaw',apat:'pat',arate:'16',aoct:2,aacc:'acc',lead:'sync',llsy:'on',llfs:.65,llfd:.3,lenv:'own',ldt:'8d',ldly:.35,ltone:.85,srhy:'fgate',vib:.1,arr:'rise',lin:'run',pre:8,fill:'8',bvar:'4',pump:.6,rvb:'hall',dlyt:'ping',tex:'off',
+    {vtrim:-0.4,dhum:.05,dsl:'clap',dcr:.35,mst:'punchy',a2snd:'bell',a2pat:'incl',a2rate:'8',a2oct:'high',agate:'short',achance:'100',bpre:'pump',asnd:'ssaw',apat:'pat',arate:'16',aoct:2,aacc:'acc',lead:'sync',llsy:'on',llfs:.65,llfd:.3,lenv:'own',ldt:'8d',ldly:.35,ltone:.85,srhy:'fgate',vib:.1,arr:'rise',lin:'run',pre:8,fill:'8',bvar:'4',pump:.6,rvb:'hall',dlyt:'ping',tex:'off',
      grid:GD({k:[0,4,8,12],s:[4,12],h:OFF,o:[2,6,10,14],c:[4,12],p:[15]}),gridB:GD({k:[0,4,8,12],s:[4,12],h:[1,2,3,5,6,7,9,10,11,13,14,15],o:[2,6,10,14],c:[4,12],p:[7,15]})}],
   ['Liquid rain','Fast breaks in the rain, slow Reese, flute lead',{set:5,key:7,bpm:172,kit:'breaks',swing:0,space:.75},'dusk',true,['bass'],
-    {dhum:.3,dghost:'on',mst:'clean',a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'85',bpre:'slowr',asnd:'gpluck',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'flute',lenv:'swell',ldt:'4',ldly:.3,ltone:.8,vib:.15,vdel:.4,trem:.15,tremr:'8t',srhy:'fswell',arr:'sfan',lin:'casc',pre:8,fill:'var',bvar:'4',pump:.4,rvb:'plate',dlyt:'tape',tex:'rain',texv:.28,
+    {vtrim:1.9,dhum:.3,dghost:'on',mst:'clean',a2snd:'marimba',a2pat:'walk',a2rate:'8',a2oct:'mid',agate:'long',achance:'85',bpre:'slowr',asnd:'gpluck',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'flute',lenv:'swell',ldt:'4',ldly:.3,ltone:.8,vib:.15,vdel:.4,trem:.15,tremr:'8t',srhy:'fswell',arr:'sfan',lin:'casc',pre:8,fill:'var',bvar:'4',pump:.4,rvb:'plate',dlyt:'tape',tex:'rain',texv:.28,
      grid:GD({k:[0,10],s:[4,12],h:H8,p:[7,15]}),gridB:GD({k:[0,6,10],s:[4,12,14],h:[0,2,3,4,6,8,10,11,12,14],p:[7,9,15]})}],
   ['Midnight jazz','Brushes, jazz turns, walking bass, singing lead',{set:11,key:5,bpm:78,kit:'brush',swing:.38,space:.6},'wurli',true,['bass','turn'],
-    {vtrim:0.8,dhum:.55,dghost:'on',jzs:'bebop',mpr:.6,mst:'clean',eqCl:.3,eqCb:.35,a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'legato',achance:'65',bpre:'walk',asnd:'harp',apat:'conv',arate:'16t',aoct:1,aacc:'off',lead:'voice',lenv:'swell',ldt:'4',ldly:.25,scoop:'jazz',resp:'answer',bsub:.4,vib:.14,vdel:.5,trem:.2,tremr:'8t',srhy:'skank',arr:'late',lin:'dip',pre:4,fill:'off',bvar:'4',pump:.15,rvb:'room',dlyt:'tape',tex:'vinyl',texv:.3,
+    {vtrim:3.0,dhum:.55,dghost:'on',jzs:'bebop',mpr:.6,mst:'clean',eqCl:.3,eqCb:.35,a2snd:'marimba',a2pat:'thumb',a2rate:'8t',a2oct:'mid',agate:'legato',achance:'65',bpre:'walk',asnd:'harp',apat:'conv',arate:'16t',aoct:1,aacc:'off',lead:'voice',lenv:'swell',ldt:'4',ldly:.25,scoop:'jazz',resp:'answer',bsub:.4,vib:.14,vdel:.5,trem:.2,tremr:'8t',srhy:'skank',arr:'late',lin:'dip',pre:4,fill:'off',bvar:'4',pump:.15,rvb:'room',dlyt:'tape',tex:'vinyl',texv:.3,
      grid:GD({k:[0,10],s:[4,12],h:[0,3,4,6,7,8,11,12,14,15],p:[2,10]}),gridB:GD({k:[0,7,10],s:[4,12,15],h:[0,3,4,6,7,8,11,12,14,15],p:[2,6,10]})}],
   ['8-bit quest','Retro game adventure: square-wave hero tune, fast chip arps, bouncy bass',{set:8,key:0,bpm:144,kit:'808',swing:0,space:.35},'juno',true,['bass','arp'],
-    {vtrim:-1.6,dhum:0,dcr:.5,mst:'punchy',a2snd:'chip',a2pat:'updn',a2rate:'8',a2oct:'low',agate:'short',achance:'100',bpre:'gal',bpat:'gal',asnd:'chip',apat:'up',arate:'32',aoct:2,aacc:'off',lead:'square',lenv:'pluck',lporta:'always',lglide:.1,ldt:'8',ldly:.2,ltone:.9,vib:.12,vibr:6.5,vdel:.3,llfs:.5,llfd:0,srhy:'16',arr:'rise',lin:'run',pre:2,fill:'8',bvar:'4',pump:.2,rvb:'room',dlyt:'slap',tex:'off',
+    {vtrim:-0.4,dhum:0,dcr:.5,mst:'punchy',a2snd:'chip',a2pat:'updn',a2rate:'8',a2oct:'low',agate:'short',achance:'100',bpre:'gal',bpat:'gal',asnd:'chip',apat:'up',arate:'32',aoct:2,aacc:'off',lead:'square',lenv:'pluck',lporta:'always',lglide:.1,ldt:'8',ldly:.2,ltone:.9,vib:.12,vibr:6.5,vdel:.3,llfs:.5,llfd:0,srhy:'16',arr:'rise',lin:'run',pre:2,fill:'8',bvar:'4',pump:.2,rvb:'room',dlyt:'slap',tex:'off',
      grid:GD({k:[0,8,10],s:[4,12],h:H8,p:[14]}),gridB:GD({k:[0,3,8,10],s:[4,12,14,15],h:[0,2,4,6,8,10,12,13,14],p:[6]})}],
   ['Neon funk','Electro funk: chopped poly stabs, a talking lead, popping funk bass, claps and cowbell',{set:10,key:9,bpm:112,kit:'punch',swing:.12,space:.45},'juno',true,['bass','stab'],
-    {vtrim:-0.9,dhum:.35,dghost:'on',dsl:'clap',mst:'punchy',eqCb:.2,glide:.25,pre:2,arr:'curve',lin:'run',a2snd:'chip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'funk',bpat:'grid',asnd:'pluck',apat:'thumb',arate:'16',aoct:1,aacc:'acc',
+    {vtrim:-0.1,dhum:.35,dghost:'on',dsl:'clap',mst:'punchy',eqCb:.2,glide:.25,pre:2,arr:'curve',lin:'run',a2snd:'chip',a2pat:'pat',a2rate:'16',a2oct:'high',agate:'short',achance:'85',bpre:'funk',bpat:'grid',asnd:'pluck',apat:'thumb',arate:'16',aoct:1,aacc:'acc',
      lead:'voice',lenv:'own',lporta:'always',lglide:.3,scoop:'lead',ldt:'8',ldly:.2,ltone:.9,vib:.12,vdel:.35,srhy:'dot',slen:.3,drv:.3,fill:'8',bvar:'4',pump:.4,rvb:'plate',dlyt:'slap',tex:'off',
      grid:GD({k:[0,7,10],s:[4,12],c:[4,12],h:H8,o:[14],p:[2,6,11],b:{0:1,3:1,6:3,8:1,11:1,14:3}}),gridB:GD({k:[0,7,10,15],s:[4,12],c:[4,12],h:H8,o:[6,14],p:[2,6,9,11],b:{0:1,3:1,6:3,8:1,10:3,11:1,14:3}})}],
   ['Eerie 84','Slow analog arpeggio over dark pads, a pulsing bass, a heartbeat kick, tape hiss',{set:3,key:4,bpm:84,kit:'808',swing:0,space:.7},'juno',true,['bass','arp'],
-    {drm:.35,eqCb:.15,a2snd:'soft',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'85',bpre:'roll',bpat:'pulse',asnd:'saw',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'solosaw',llsy:'on',llfs:.3,llfd:.25,lenv:'swell',lglide:.35,ldt:'8d',ldly:.45,ltone:.6,vib:.2,vdel:.6,bcut:.3,bres:.3,bsc:.4,srhy:'fbreath',arr:'sfan',lin:'swell',pre:16,fill:'off',bvar:'4',pump:.25,rvb:'hall',dlyt:'tape',tex:'tape',texv:.35,
+    {vtrim:1.2,drm:.35,eqCb:.15,a2snd:'soft',a2pat:'conv',a2rate:'4',a2oct:'high',agate:'long',achance:'85',bpre:'roll',bpat:'pulse',asnd:'saw',apat:'updn',arate:'16',aoct:2,aacc:'off',lead:'solosaw',llsy:'on',llfs:.3,llfd:.25,lenv:'swell',lglide:.35,ldt:'8d',ldly:.45,ltone:.6,vib:.2,vdel:.6,bcut:.3,bres:.3,bsc:.4,srhy:'fbreath',arr:'sfan',lin:'swell',pre:16,fill:'off',bvar:'4',pump:.25,rvb:'hall',dlyt:'tape',tex:'tape',texv:.35,
      grid:GD({k:[0,8],p:[12],h:[4,12]}),gridB:GD({k:[0,8,10],p:[6,12],h:[4,12],o:[14]})}]
 ];
 /* install as an app: Android/desktop Chrome offers a real install prompt; iPhone needs Share > Add to Home Screen */
@@ -2954,12 +2959,12 @@ const GUIDE=[
   ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: Motion (the chord pulses), Bloom (pulses open wider), glide time, uneven speed, one by one.</li><li><b>Before chord</b>: what plays just before a chord lands. The note run uses your arp sound.</li><li><b>Chord starts</b>, <b>Pad glow</b> and <b>Early chords</b> (chords land an 8th note early): tap to change.</li></ul>']]],
  ['Sound and mix',[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
-  ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width and a live meter.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
+  ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width. <b>Meter</b>: loudness (LUFS), peak, stereo and the balance of lows to highs next to commercial tracks.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
  ['Beat',[
   ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>Tempo, swing, kick duck below. <b>Drum feel ▾</b>: human feel, ghost notes, kick, snare layer, crunch, room.</li></ul>'],
   ['Your own sample','<ol><li>Stop the music (or use headphones). Tap <b>Sample ▾</b> on the Beat tab.</li><li><b>● Record</b>: make your sound; it records 1.5 seconds. Or <b>Load file</b>.</li><li>Drag <b>Start</b> and <b>End</b> to trim; the bright part of the picture is what plays.</li><li><b>Tune</b> it up or down, up to 12 semitones. <b>▶ Play</b> to check.</li><li>Tap steps on the <b>SMP</b> row.</li></ol><p>One sample, kept on this device: mono, low quality on purpose. It is in the WAV export.</p>']]],
  ['Keep your music',[
-  ['Save, export, undo','<ul><li><b>SONG ▾</b> (Jam) or <b>Save</b> (Sound): the whole song with its four parts, in four slots or as a file.</li><li><b>Export ▾</b>: a WAV recording, a MIDI file of every part, with recorded Mutes and Energy (chords, low notes, lead and its loop, bass loop, bassline, drums with accents, Arp 1 and Arp 2; your own pad chords and Early chords included), or a song file with everything, parts and names too.</li><li><b>↶ Undo</b> under the pads.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
+  ['Save, export, undo','<ul><li><b>SONG ▾</b> (Jam) or <b>Save</b> (Sound): the whole song with its four parts, in four slots or as a file.</li><li><b>Export ▾</b>: a WAV (as played, Streaming −14 or Loud −9 LUFS), a MIDI file of every part with Mutes and Energy, or a song file with everything.</li><li><b>↶</b> (loop row) undoes.</li><li>Help › <b>Install as app</b> for a full-screen app.</li><li>Help › <b>Screen: True black</b> saves battery on OLED phones.</li></ul>']]],
  ['Recipes',[
   ['Dreamy intro','<ol><li>Vibe <b>Floating</b>.</li><li>Lock <b>Freeze</b> on a chord, change chords on top.</li><li>Push <b>Breathe</b>, then add <b>Spark</b>.</li></ol>'],
   ['Build and drop','<ol><li>Run a beat and a bassline.</li><li><b>Hold Build</b> for a bar or two, tap the drop chord while holding.</li><li>Let go: everything lands together.</li></ol>'],
@@ -3189,7 +3194,7 @@ function masterMeter(){const el=document.getElementById('mmeter');if(!el||!el.of
   if(!A.mAn){A.mAn=ctx.createAnalyser();A.mAn.fftSize=2048;A.safeOut.connect(A.mAn);A.mBuf=new Float32Array(2048);A.mPk=0}
   A.mAn.getFloatTimeDomainData(A.mBuf);let pk=0,sq=0;for(let i=0;i<2048;i++){const v=Math.abs(A.mBuf[i]);if(v>pk)pk=v;sq+=v*v}A.mPk=Math.max(pk,A.mPk*.8);
   const db=x=>x>1e-5?20*Math.log10(x):-99,bar=(v,max,col)=>'<span style="display:inline-block;vertical-align:middle;width:90px;height:7px;border-radius:4px;background:var(--rail);overflow:hidden;margin:0 6px"><span style="display:block;height:100%;width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+col+'"></span></span>',
-    lv=db(A.mPk),rms=db(Math.sqrt(sq/2048)),cr=-(A.comp.reduction||0),lr=-(A.lim.reduction||0);
+    lv=db(A.mPk),rms=db(Math.sqrt(sq/2048)),cr=-(A.comp.reduction||0),lr=A.tpl?-20*Math.log10(Math.max(1e-4,1-(A.tplGR||0))):-(A.lim.reduction||0);
   el.innerHTML='Output'+bar(lv+36,36,lv>-1?'#ff5b6e':'var(--hot)')+'<b>'+(lv<-60?'silent':lv.toFixed(1)+' dB')+'</b> peak · '+(rms<-60?'':rms.toFixed(0)+' dB average')+
     '<br>Glue'+bar(cr,12,'var(--l3)')+'<b>'+cr.toFixed(1)+' dB</b> held back<br>Limiter'+bar(lr,8,'#ff9f2e')+'<b>'+lr.toFixed(1)+' dB</b> held back'}
 setInterval(masterMeter,120);
@@ -3379,6 +3384,119 @@ function tabsPlace(){const t=document.querySelector('.tabs'),app=document.queryS
   if(low&&t.parentElement!==nav){nav.appendChild(t);document.body.classList.add('bt')}
   if(!low&&nav&&t.parentElement===nav){document.querySelector('header').insertBefore(t,document.getElementById('rec'));document.body.classList.remove('bt')}}
 tabsPlace();addEventListener('resize',()=>{clearTimeout(tabsPlace.t);tabsPlace.t=setTimeout(tabsPlace,150)});
+
+/* ---------- the master limiter: looks ahead and catches true peaks ----------
+   The browser's own limiter reacts after a peak has started, so fast hits slip through and the safety clipper has to catch them.
+   This one runs in its own audio thread (an AudioWorklet): it delays the sound by 3 ms, sees every peak coming (also the peaks
+   that fall between two samples, found by drawing a smooth curve through them), and turns the level down just in time and just enough.
+   If a browser cannot run it, the old limiter stays in place. */
+const TPL_CODE=`
+class TPL extends AudioWorkletProcessor{
+  constructor(){super();this.L=Math.round(sampleRate*.003);this.ceil=.84;this.rel=Math.exp(-1/(sampleRate*.08));
+    this.buf=[new Float32Array(this.L+4),new Float32Array(this.L+4)];this.req=new Float32Array(this.L+4);this.w=0;
+    this.dq=new Int32Array(this.L+8);this.dv=new Float32Array(this.L+8);this.h=0;this.t=0;this.n=0;
+    this.box=new Float32Array(this.L);this.bs=this.L;this.bi=0;for(let i=0;i<this.L;i++)this.box[i]=1;
+    this.env=1;this.p=[[0,0,0],[0,0,0]];this.grMax=0;this.tpMax=0;this.cnt=0;
+    this.port.onmessage=e=>{if(e.data.ceil)this.ceil=e.data.ceil;if(e.data.rel)this.rel=Math.exp(-1/(sampleRate*e.data.rel))}}
+  /* the highest point of a smooth curve through four samples, checked at three spots between the middle two */
+  tp(a,b,c,d){let m=Math.max(Math.abs(b),Math.abs(c));for(const t of [.25,.5,.75]){const t2=t*t,t3=t2*t,
+    v=b+.5*t*(c-a)+t2*(a-2.5*b+2*c-.5*d)+t3*(1.5*(b-c)+.5*(d-a));const av=Math.abs(v);if(av>m)m=av}return m}
+  process(ins,outs){const I=ins[0],O=outs[0];if(!I||!I.length){return true}
+    const N=I[0].length,L=this.L,S=this.buf.length+0,cl=this.ceil;
+    for(let i=0;i<N;i++){
+      let pk=0;for(let c=0;c<2;c++){const x=(I[c]||I[0])[i],p=this.p[c];const v=this.tp(p[0],p[1],p[2],x);if(v>pk)pk=v;p[0]=p[1];p[1]=p[2];p[2]=x}
+      if(pk>this.tpMax)this.tpMax=pk;
+      const r=pk>cl?cl/pk:1;
+      /* the lowest gain needed anywhere in the next 3 ms (a running minimum) */
+      const n=this.n++;while(this.t>this.h&&this.dv[(this.t-1)%this.dv.length]>=r)this.t--;this.dq[this.t%this.dq.length]=n;this.dv[this.t%this.dv.length]=r;this.t++;
+      while(this.dq[this.h%this.dq.length]<=n-L-1)this.h++;let g=this.dv[this.h%this.dv.length];
+      /* let go slowly, grab instantly */
+      this.env=g<this.env?g:g+(this.env-g)*this.rel;
+      /* a short moving average so the gain change is smooth and done before the peak arrives */
+      this.bs+=this.env-this.box[this.bi];this.box[this.bi]=this.env;this.bi=(this.bi+1)%L;const gs=Math.min(this.env,this.bs/L);
+      const gr=1-gs;if(gr>this.grMax)this.grMax=gr;
+      for(let c=0;c<O.length;c++){const B=this.buf[c%2],x=(I[c]||I[0])[i];const y=B[this.w];B[this.w]=x;O[c][i]=y*gs}
+      this.w=(this.w+1)%(L);
+    }
+    if((this.cnt+=N)>=sampleRate*.1){this.port.postMessage({gr:this.grMax,tp:this.tpMax});this.grMax=0;this.cnt=0}
+    return true}}
+registerProcessor('gliss-tpl',TPL);`;
+var TPL_URL=null;
+function tplSetup(){if(!ctx||!ctx.audioWorklet||A.tpl||A.tplTry)return;A.tplTry=true;const c=ctx;
+  /* a data: address works in more places (also pages without an origin) than a blob: one; try both */
+  const urls=[];try{urls.push('data:application/javascript;base64,'+btoa(TPL_CODE))}catch(e){}try{if(!TPL_URL)TPL_URL=URL.createObjectURL(new Blob([TPL_CODE],{type:'application/javascript'}));urls.push(TPL_URL)}catch(e){}
+  const load=i=>i>=urls.length?Promise.reject():c.audioWorklet.addModule(urls[i]).catch(()=>load(i+1));
+  load(0).then(()=>{if(c!==ctx||!A.mkup)return;
+    const n=new AudioWorkletNode(c,'gliss-tpl',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+    A.tplGR=0;A.tplTP=0;n.port.onmessage=e=>{A.tplGR=Math.max(A.tplGR*.7,e.data.gr);A.tplTP=Math.max(A.tplTP,e.data.tp)};
+    try{A.mkup.disconnect(A.lim)}catch(e){}A.mkup.connect(n);n.connect(A.vol);try{A.lim.disconnect()}catch(e){}A.tpl=n;tplParams()}).catch(()=>{})}
+/* the master style sets how close to full scale the limiter lets the sound go, and how fast it lets go */
+function tplParams(){if(!A.tpl)return;const lt={clean:-1.5,warm:-1.5,punchy:-1.5,loud:-3}[P.mst]??-1.5,lr={clean:.1,warm:.08,punchy:.07,loud:.05}[P.mst]??.08;
+  A.tpl.port.postMessage({ceil:Math.min(.89,Math.pow(10,lt/20)),rel:lr})}
+
+/* ---------- the Meter tab (Mix ▾): loudness like the streaming services measure it, peaks, stereo, and the balance of lows, mids and highs ----------
+   Loudness uses the broadcast standard's ear-weighting (a gentle high lift and a low cut) on both channels.
+   Momentary = the last 0.4 s, short-term = the last 3 s, integrated = everything since Reset, ignoring silence. */
+var PM={on:false,blk:[],all:[],pk:0,band:[0,0,0,0],bn:0,cor:[0,0,0]};
+function pmSetup(){if(A.pmA||!ctx||!A.safeOut)return;const sp=ctx.createChannelSplitter(2);A.safeOut.connect(sp);A.pmK=[];A.pmR=[];
+  for(let c=0;c<2;c++){const hs=ctx.createBiquadFilter();hs.type='highshelf';hs.frequency.value=1681;hs.gain.value=4;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hp.Q.value=-6.02;
+    const ak=ctx.createAnalyser();ak.fftSize=4096;sp.connect(hs,c);hs.connect(hp);hp.connect(ak);A.pmK.push(ak);const ar=ctx.createAnalyser();ar.fftSize=4096;sp.connect(ar,c);A.pmR.push(ar)}
+  A.pmA=ctx.createAnalyser();A.pmA.fftSize=4096;A.pmA.smoothingTimeConstant=0;A.safeOut.connect(A.pmA);A.pmB=new Float32Array(4096);A.pmF=new Float32Array(2048)}
+function pmReset(){PM.blk=[];PM.all=[];PM.pk=0;PM.band=[0,0,0,0];PM.bn=0;PM.cor=[0,0,0]}
+const lk=p=>-0.691+10*Math.log10(p+1e-12);
+function pmTick(){const el=document.getElementById('pmeter');if(!el||!el.offsetParent)return;if(!ctx||!playing){el.textContent='Press Play to measure.';return}pmSetup();
+  const B=A.pmB,n=4096;let ms=0;for(let c=0;c<2;c++){A.pmK[c].getFloatTimeDomainData(B);let s=0;for(let i=0;i<n;i++)s+=B[i]*B[i];ms+=s/n}
+  PM.blk.push(ms);if(PM.blk.length>30)PM.blk.shift();PM.all.push(ms);if(PM.all.length>36000)PM.all.shift();
+  const L=new Float32Array(n),R=new Float32Array(n);A.pmR[0].getFloatTimeDomainData(L);A.pmR[1].getFloatTimeDomainData(R);let lr=0,ll=0,rr=0,pk=0;
+  for(let i=0;i<n;i++){lr+=L[i]*R[i];ll+=L[i]*L[i];rr+=R[i]*R[i];const a=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(a>pk)pk=a}
+  PM.cor[0]+=lr;PM.cor[1]+=ll;PM.cor[2]+=rr;PM.pk=Math.max(PM.pk,pk);
+  A.pmA.getFloatFrequencyData(A.pmF);const hz=ctx.sampleRate/n,ed=[120,1000,6000,1e9];for(let k=1;k<A.pmF.length;k++){const f=k*hz,p=Math.pow(10,A.pmF[k]/10);PM.band[ed.findIndex(e=>f<e)]+=p}
+  const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length),mom=lk(mean(PM.blk.slice(-4))),st=lk(mean(PM.blk));
+  /* integrated: 0.4 s blocks, ignore near-silence (−70) and anything 10 LU below the average */
+  const b4=[];for(let i=0;i+4<=PM.all.length;i+=1)b4.push(mean(PM.all.slice(i,i+4)));let g=b4.filter(p=>lk(p)>-70);const rel=lk(mean(g))-10;g=g.filter(p=>lk(p)>rel);const it=g.length?lk(mean(g)):-99;
+  const cor=PM.cor[0]/Math.sqrt(PM.cor[1]*PM.cor[2]+1e-12),tot=PM.band.reduce((a,b)=>a+b,0)||1,sh=PM.band.map(b=>b/tot*100);
+  const pkdb=20*Math.log10(PM.pk+1e-9),db=x=>x<-60?'–':x.toFixed(1);
+  const bar=(v,lo,hi,good,col)=>{const p=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),gz=good?`<i style="left:${(good[0]-lo)/(hi-lo)*100}%;width:${(good[1]-good[0])/(hi-lo)*100}%"></i>`:'';return `<span class="pmb">${gz}<b style="width:${p}%;background:${col||'var(--hot)'}"></b></span>`};
+  const row=(n,v,b,h)=>`<div class="pmr"><span>${n}</span>${b}<em>${v}</em></div>`+(h?`<div class="pmh">${h}</div>`:'');
+  const lufsNote=it<-60?'':it>-9?'Very loud: fine for clubs, streaming will turn it down.':it>-12?'Loud, like most dance and pop releases.':it>-16?'Streaming level (around −14).':'Quiet: lots of room left.';
+  const bands=[['Lows (under 120 Hz)',sh[0],[40,72]],['Low mids (120 Hz–1 kHz)',sh[1],[22,50]],['Presence (1–6 kHz)',sh[2],[5,12]],['Air (above 6 kHz)',sh[3],[.7,3]]];
+  el.innerHTML=row('Momentary',db(mom)+' LUFS',bar(mom,-40,0))+row('Short-term',db(st)+' LUFS',bar(st,-40,0))+row('Integrated',db(it)+' LUFS',bar(it,-40,0,[-14,-9]),lufsNote)+
+    row('Peak',db(pkdb)+' dB',bar(pkdb,-24,0,null,pkdb>-1?'#ff5b6e':'var(--l3)'),pkdb>-1?'Above −1 dB: may distort after streaming conversion.':'')+
+    row('Stereo',(isFinite(cor)?cor.toFixed(2):'–'),bar(isFinite(cor)?cor:0,-1,1,[.3,1],cor<0?'#ff5b6e':'var(--l3)'),cor<0?'Out of phase: parts may vanish in mono (phone speakers).':'')+
+    '<div class="pmh" style="margin-top:6px">Balance (the shaded zone is where commercial dance and pop tracks sit)</div>'+bands.map(([n,v,z])=>row(n,v.toFixed(v<10?1:0)+'%',bar(v,0,z[1]*1.6,z,v<z[0]||v>z[1]?'#ff9f2e':'var(--l3)'))).join('')}
+setInterval(pmTick,100);
+document.addEventListener('click',e=>{if(e.target.id==='pmrst')pmReset()});
+
+/* ---------- WAV export at a loudness target ----------
+   After recording, Gliss measures the whole take the way streaming services do (integrated LUFS), turns it up or down to the
+   target, and runs a look-ahead true-peak limiter so no peak goes above −1 dB. Streaming −14 matches what most services play at;
+   Loud −9 is for clubs and DJ sets. */
+function kFilt(x,sr){const bq=(type,f,Q,dB)=>{const A_=Math.pow(10,dB/40),w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),c=Math.cos(w);let b0,b1,b2,a0,a1,a2;
+    if(type==='hs'){const s=2*Math.sqrt(A_)*al;b0=A_*((A_+1)+(A_-1)*c+s);b1=-2*A_*((A_-1)+(A_+1)*c);b2=A_*((A_+1)+(A_-1)*c-s);a0=(A_+1)-(A_-1)*c+s;a1=2*((A_-1)-(A_+1)*c);a2=(A_+1)-(A_-1)*c-s}
+    else{b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2;a0=1+al;a1=-2*c;a2=1-al}return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0]};
+  const run=(x,f)=>{const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=f[0]*x[i]+f[1]*x1+f[2]*x2-f[3]*y1-f[4]*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v}return y};
+  return run(run(x,bq('hs',1681.97,.7072,4)),bq('hp',38.135,.5003,0))}
+function lufsOf(L,R,sr){const a=kFilt(L,sr),b=kFilt(R,sr),bl=Math.round(sr*.4),hop=Math.round(sr*.1),P_=[];
+  for(let s=0;s+bl<=a.length;s+=hop){let e=0;for(let i=s;i<s+bl;i++)e+=a[i]*a[i]+b[i]*b[i];P_.push(e/bl)}
+  const mean=x=>x.reduce((s,v)=>s+v,0)/Math.max(1,x.length);let g=P_.filter(p=>lk(p)>-70);if(!g.length)return -99;const rel=lk(mean(g))-10;g=g.filter(p=>lk(p)>rel);return lk(mean(g))}
+function wavTarget(r,sr,target){const cat=a=>{const o=new Float32Array(r.n);let p=0;for(const b of a){o.set(b.subarray(0,Math.min(b.length,r.n-p)),p);p+=b.length;if(p>=r.n)break}return o};
+  const L0=cat(r.L),R0=cat(r.R),now=lufsOf(L0,R0,sr);if(now<-70)return;
+  /* the limiter takes a little loudness away, so a second pass makes up the difference */
+  let up=target-now,res=tpLevel(L0,R0,sr,Math.pow(10,up/20));
+  for(let k=0;k<3&&target-res.lufs>.25;k++){up+=(target-res.lufs)*1.6;res=tpLevel(L0,R0,sr,Math.pow(10,up/20))}
+  r.L=[res.L];r.R=[res.R];r.lufs={before:now,after:res.lufs}}
+function tpLevel(L0,R0,sr,gain){const L=L0.slice(),R=R0.slice();
+  /* gain, then the look-ahead limiter (same idea as the live one): ceiling −1 dB, peaks between samples included */
+  const ceil=Math.pow(10,-1.05/20),La=Math.round(sr*.004),rel=Math.exp(-1/(sr*.12)),n=L.length,req=new Float32Array(n);
+  for(let i=0;i<n;i++){L[i]*=gain;R[i]*=gain}
+  const tpk=(x,i)=>{let m=Math.abs(x[i]);if(i>0&&i+2<n){const a=x[i-1],b=x[i],c=x[i+1],d=x[i+2];for(const t of [.25,.5,.75]){const t2=t*t,t3=t2*t;const v=Math.abs(b+.5*t*(c-a)+t2*(a-2.5*b+2*c-.5*d)+t3*(1.5*(b-c)+.5*(d-a)));if(v>m)m=v}}return m};
+  for(let i=0;i<n;i++){const p=Math.max(tpk(L,i),tpk(R,i));req[i]=p>ceil?ceil/p:1}
+  /* gain for each sample: the lowest need from here to 4 ms ahead, let go slowly, then averaged over the last 4 ms */
+  const m=new Float32Array(n),dq=new Int32Array(n);let h=0,t=0;
+  for(let i=n-1;i>=0;i--){while(t>h&&req[dq[t-1]]>=req[i])t--;dq[t++]=i;while(dq[h]>i+La)h++;m[i]=req[dq[h]]}
+  let env=1,sum=0;const box=new Float32Array(La).fill(1);sum=La;
+  for(let i=0;i<n;i++){env=m[i]<env?m[i]:m[i]+(env-m[i])*rel;sum+=env-box[i%La];box[i%La]=env;const gs=Math.min(env,sum/La);L[i]*=gs;R[i]*=gs}
+  return {L,R,lufs:lufsOf(L,R,sr)}}
 </script>
 </body>
 </html>

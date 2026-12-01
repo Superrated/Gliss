@@ -187,7 +187,7 @@ function masterMeter(){const el=document.getElementById('mmeter');if(!el||!el.of
   if(!A.mAn){A.mAn=ctx.createAnalyser();A.mAn.fftSize=2048;A.safeOut.connect(A.mAn);A.mBuf=new Float32Array(2048);A.mPk=0}
   A.mAn.getFloatTimeDomainData(A.mBuf);let pk=0,sq=0;for(let i=0;i<2048;i++){const v=Math.abs(A.mBuf[i]);if(v>pk)pk=v;sq+=v*v}A.mPk=Math.max(pk,A.mPk*.8);
   const db=x=>x>1e-5?20*Math.log10(x):-99,bar=(v,max,col)=>'<span style="display:inline-block;vertical-align:middle;width:90px;height:7px;border-radius:4px;background:var(--rail);overflow:hidden;margin:0 6px"><span style="display:block;height:100%;width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+col+'"></span></span>',
-    lv=db(A.mPk),rms=db(Math.sqrt(sq/2048)),cr=-(A.comp.reduction||0),lr=-(A.lim.reduction||0);
+    lv=db(A.mPk),rms=db(Math.sqrt(sq/2048)),cr=-(A.comp.reduction||0),lr=A.tpl?-20*Math.log10(Math.max(1e-4,1-(A.tplGR||0))):-(A.lim.reduction||0);
   el.innerHTML='Output'+bar(lv+36,36,lv>-1?'#ff5b6e':'var(--hot)')+'<b>'+(lv<-60?'silent':lv.toFixed(1)+' dB')+'</b> peak · '+(rms<-60?'':rms.toFixed(0)+' dB average')+
     '<br>Glue'+bar(cr,12,'var(--l3)')+'<b>'+cr.toFixed(1)+' dB</b> held back<br>Limiter'+bar(lr,8,'#ff9f2e')+'<b>'+lr.toFixed(1)+' dB</b> held back'}
 setInterval(masterMeter,120);
