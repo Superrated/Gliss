@@ -487,3 +487,18 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
   .fd label,.fd output{font-size:12px}.stline,.vthint{font-size:12.5px}
   .pads{flex:0 1 auto!important;max-height:380px}.scoperow{max-height:none!important;flex:1 1 0!important}
   .pad b{font-size:30px}}
+/* ---- 1.019: tidier Jam, tabs at the bottom, bigger targets ---- */
+#undo{display:none!important}
+#looprow #gundo{flex:none;padding:0 11px!important;font-size:15px}
+.jrow .chip{flex:1 1 0!important}
+body.bt header{min-height:0}
+body.bt header .logo{font-size:20px}
+body.bt header #play{margin-left:auto;height:40px}
+#btabs{flex:none}
+#btabs .tabs{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#btabs .tabs .chip{height:44px;font-size:13px;padding:0;border-radius:12px}
+body.bt .jrow .chip,body.bt #looprow .chip,body.bt #tl{height:40px!important}
+body.bt .scn button,body.bt .scnl{min-height:38px}
+.chip{min-height:36px}
+#pg-shape #fadersS{flex:0 0 auto!important;align-content:start!important;row-gap:12px!important;grid-auto-rows:auto!important}
+@media (max-width:899px) and (max-height:760px){#garr{grid-template-columns:repeat(5,1fr)!important}#garr button span{font-size:9.5px}}

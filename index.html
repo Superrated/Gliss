@@ -502,12 +502,27 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
   .fd label,.fd output{font-size:12px}.stline,.vthint{font-size:12.5px}
   .pads{flex:0 1 auto!important;max-height:380px}.scoperow{max-height:none!important;flex:1 1 0!important}
   .pad b{font-size:30px}}
+/* ---- 1.019: tidier Jam, tabs at the bottom, bigger targets ---- */
+#undo{display:none!important}
+#looprow #gundo{flex:none;padding:0 11px!important;font-size:15px}
+.jrow .chip{flex:1 1 0!important}
+body.bt header{min-height:0}
+body.bt header .logo{font-size:20px}
+body.bt header #play{margin-left:auto;height:40px}
+#btabs{flex:none}
+#btabs .tabs{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#btabs .tabs .chip{height:44px;font-size:13px;padding:0;border-radius:12px}
+body.bt .jrow .chip,body.bt #looprow .chip,body.bt #tl{height:40px!important}
+body.bt .scn button,body.bt .scnl{min-height:38px}
+.chip{min-height:36px}
+#pg-shape #fadersS{flex:0 0 auto!important;align-content:start!important;row-gap:12px!important;grid-auto-rows:auto!important}
+@media (max-width:899px) and (max-height:760px){#garr{grid-template-columns:repeat(5,1fr)!important}#garr button span{font-size:9.5px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.018</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.019</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -516,9 +531,9 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
     <section class="pg" id="pg-jam">
       <div class="scoperow"><div class="scope"><canvas id="cv"></canvas><div class="now" id="now"></div><div class="next" id="next"></div></div><button class="chip" id="vibeb" aria-label="Pick a vibe: a complete starting point">Vibe ▾</button></div>
       <div class="scnrow"><button class="scnl" id="scsave" aria-label="Save the jam into a scene: tap here, then a slot">＋ PART</button><div class="scn" id="scn"><button data-i="0">A</button><button data-i="1">B</button><button data-i="2">C</button><button data-i="3">D</button></div><button class="scnl" id="songb" aria-label="Song: save or load the whole song with its four parts">SONG ▾</button></div>
-      <div class="row" id="looprow"><button class="chip" id="setbtn" style="height:32px" aria-label="Change chord set"></button><canvas id="tl"></canvas><button class="chip" id="lbars" style="height:32px" aria-label="Loop length"></button><button class="chip" id="lab" style="height:32px;padding:0 9px" aria-label="Switch between loop A and loop B; hold for a chain like A A B A" hidden></button><button class="chip" id="undo" style="height:32px;padding:0 10px" aria-label="Undo last loop change" hidden>↶</button><button class="chip" id="loop" style="height:32px">Loop</button></div>
+      <div class="row" id="looprow"><button class="chip" id="setbtn" style="height:32px" aria-label="Change chord set"></button><canvas id="tl"></canvas><button class="chip" id="lbars" style="height:32px" aria-label="Loop length"></button><button class="chip" id="lab" style="height:32px;padding:0 9px" aria-label="Switch between loop A and loop B; hold for a chain like A A B A" hidden></button><button class="chip" id="undo" style="height:32px;padding:0 10px" aria-label="Undo last loop change" hidden>↶</button><button class="chip" id="gundo" aria-label="Undo the last change">↶</button><button class="chip" id="loop" style="height:32px">Loop</button></div>
       <div class="pads" id="pads"></div>
-      <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Key ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button><button class="chip" id="gundo" style="height:30px;flex:none;padding:0 10px" aria-label="Undo the last change">↶ Undo</button></div>
+      <div class="row jrow"><button class="chip" id="arrbtn" hidden></button><button class="chip" id="lift" style="height:30px;flex:none;padding:0 10px" aria-label="Key lift: tap to go up a step at the next bar, hold to go down">Key ↑</button><button class="chip" id="qbtn" aria-label="How long each chord lasts: tap to switch between 1 and 2 bars"></button><button class="chip" id="srbtn" style="height:30px;flex:none;padding:0 10px" aria-label="Stab rhythm"></button></div>
       <div class="punch" id="punchJ"></div><div class="morep" id="morep" hidden></div>
       <div class="xyrow"><div class="xyt" id="xyt" aria-label="Switch this strip: filter pad, mutes or energy"><button data-v="filter" class="on">FILTER<small>tap: mute ›</small></button><button data-v="mute">MUTE<small>tap: energy ›</small></button><button data-v="energy">ENERGY<small>tap: filter ›</small></button></div><canvas id="xyp" aria-label="Filter pad: left-right cutoff, up-down resonance"></canvas><div class="mgrid" id="mgrid" hidden></div><div class="egp" id="egp" hidden><input type="range" id="egr" min="0" max="100" step="1" aria-label="Energy: slide right to add beat, bass and arps"><div class="egl" id="egl"></div></div></div>
     </section>
@@ -852,7 +867,10 @@ function perfText(){if(!ctx)return 'Press Play first, play for a while, then loo
   L.push('Overload guard: '+['resting (full quality)','level 1: lighter picture, wider safety margin','level 2: lighter sound (Eco) as well','level 3: maximum saving'][QOS]);
   L.push('Mode: '+(P.lat==='steady'?'Steady':'Fast')+(ecoOn()?' · Eco':'')+' · '+Math.round((ctx.baseLatency||0)*1000)+' ms buffer · '+ctx.sampleRate+' Hz');
   const tip=PERF.under>.02||PERF.load>.8||PERF.drop>150?'The sound engine is overloaded: use Eco or fewer Stack voices (Sound › Advanced).':PERF.late>3||PERF.gap>120?'The phone was busy elsewhere: Timing › Steady (Sound › Advanced) will help most.':'Looks healthy.';
-  return L.join('<br>')+'<br><i>'+tip+'</i>'}
+  if(!perfOpen)return '<i>'+tip+'</i> · <a id="perfd" style="color:var(--hot);cursor:pointer">Details ▾</a>';
+  return L.join('<br>')+'<br><i>'+tip+'</i> · <a id="perfd" style="color:var(--hot);cursor:pointer">Less ▴</a>'}
+var perfOpen=false;
+document.addEventListener('click',e=>{if(e.target.id!=='perfd')return;perfOpen=!perfOpen;const el=document.getElementById('perf');if(el)el.innerHTML=perfText()});
 
 /* ---------- overload guard ----------
    Once a second, while playing, Gliss checks how the phone is coping (late timers, lost sound, sound engine load).
@@ -2099,11 +2117,11 @@ function paint(){const sgs=playing?suggest():[];
   $('#arrbtn').textContent=(ARR.find(a=>a[0]===P.arr)||ARR[0])[1]+'  ▾';{const o=CYC.srhy[1].find(x=>x[0]===P.srhy)||CYC.srhy[1][0];recLabels();
   document.querySelectorAll('#mini button').forEach((x,i)=>{x.textContent=chordName(i);x.classList.toggle('cur',i===cur&&playing);x.classList.toggle('queued',i===queued)});
   {const nm=(k,p)=>(CYC[k][1].find(q=>String(q[0])===String(P[k]))||CYC[k][1][0])[1];{const b=$('#bpreb');if(b)b.textContent=(P.bpre==='off'||!on('bass')?'Bass off':BPRE[P.bpre]?BPRE[P.bpre][0]:'Preset')+' ▾'}const lb=(id,cap,val,on)=>{const b=$('#'+id);if(!b)return;b.innerHTML='<small>'+cap+'</small>'+val;b.classList.toggle('on',!!on)};['lfol','bfol'].forEach(k=>lb(k+'b','NOTES',P[k]==='key'?'key only':'chords',P[k]==='key'));['lrep','brep'].forEach(k=>lb(k+'b','REPEAT',nm(k),P[k]!=='off'));lb('scoopb','ORNAMENT',{off:'off',lead:'scoop',all:'scoop all',jazz:'jazz'}[P.scoop]||'off',P.scoop!=='off');
-    lb('respb','2ND VOICE',{off:'off',counter:'counter',echo:'echo',mirror:'mirror',harm:'harmony',answer:'answer'}[P.resp]||'off',P.resp!=='off');
+    lb('respb','VOICE',{off:'off',counter:'counter',echo:'echo',mirror:'mirror',harm:'harmony',answer:'answer'}[P.resp]||'off',P.resp!=='off');
     lb('strum2','STRUM',P.astrum==='on'?'on':'off',P.astrum==='on');
     lb('bdiveb','DIVE',P.bdive==='on'?'on':'off',P.bdive==='on');lb('lkeysb','KEYS',['many','medium','few'][+P.lzoom||0],false);lb('bkeysb','KEYS',['many','medium','few'][+P.bzoom||0],false);$('#lsndb').textContent=(LEADS[P.lead]||['Lead'])[0]+' ▾';{const lp=document.getElementById('lsndp');if(lp)lp.textContent=(LEADS[P.lead]||['Lead'])[0]+' ›'}
     const bl=bassLadZ(),ch=chordAt(cur),br=(P.key+ch[0])%12,bt=Q[ch[1]][1].filter(x=>x>=3&&x<=8).map(x=>(br+x)%12),bk=bl.join()+'|'+br;$('#bassr').style.setProperty('--n',bl.length);
-    if(bk!==lastBGlow){lastBGlow=bk;$('#bglow').innerHTML=bl.map(m=>`<i class="${m%12===br?'r':bt.includes(m%12)?'t':''}"><em>${NOTE[m%12]}</em></i>`).join('')}}$('#lift').textContent=liftPend>0?'Key ↑…':liftPend<0?'Key ↓…':'Key ↑';$('#lift').classList.toggle('on',!!liftPend);$('#qbtn').textContent=({bar:'1 bar','2bar':'2 bars',beat:'Beat',now:'Now'}[P.quant]||'1 bar')+' ▾';$('#srbtn').textContent='Stab '+({'8':'8ths',off:'Offbt',dot:'Sync','16':'16ths','4':'4ths',tres:'3-3-2',skank:'Skank',larp:'Line arp',lrnd:'Line rnd',fpump:'Pump',fwob:'Wobble',fgate:'Gate',fsweep:'Sweep',dbl:'Doubles',ffade:'Fade',fswell:'Swell',fbreath:'Breath',fdub:'Dub',fstep:'Steps',fdbl:'Dbl filt'}[P.srhy]||o[1].split(' ')[0])+(innerWidth<400?'':' ▾');0}
+    if(bk!==lastBGlow){lastBGlow=bk;$('#bglow').innerHTML=bl.map(m=>`<i class="${m%12===br?'r':bt.includes(m%12)?'t':''}"><em>${NOTE[m%12]}</em></i>`).join('')}}$('#lift').textContent=liftPend>0?'Key ↑…':liftPend<0?'Key ↓…':'Key ↑';$('#lift').classList.toggle('on',!!liftPend);$('#qbtn').textContent=({bar:'1 bar','2bar':'2 bars',beat:'Beat',now:'Now'}[P.quant]||'1 bar')+' ▾';$('#srbtn').textContent='Stab '+({'8':'8ths',off:'Offbt',dot:'Sync','16':'16ths','4':'4ths',tres:'3-3-2',skank:'Skank',larp:'Line arp',lrnd:'Line rnd',fpump:'Pump',fwob:'Wobble',fgate:'Gate',fsweep:'Sweep',dbl:'Doubles',ffade:'Fade',fswell:'Swell',fbreath:'Breath',fdub:'Dub',fstep:'Steps',fdbl:'Dbl filt'}[P.srhy]||o[1].split(' ')[0])+' ▾';0}
   document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',!!latched[k]||!!held[k]||!!shots[k]);b.classList.toggle('lock',!!latched[k]);b.classList.toggle('lp',!!loopOn[k]&&!latched[k]&&!held[k]);b.classList.toggle('hold',!!held[k])});
   {const bu=document.querySelector('.pb[data-k=build]');if(bu){bu.classList.toggle('on',bld.on||bld.rel);bu.classList.toggle('hold',bld.on)}document.querySelectorAll('.pad').forEach((p,i)=>{if(bld.pad===i)p.classList.add('queued')})}
   {const ab=document.querySelector('.pb[data-k=arp]');if(ab){const a1=on('arp'),a2=on('arp2');(ab.querySelector('b')||ab).textContent='ARP';let pl=ab.querySelector('.a12');if(!pl){pl=document.createElement('span');pl.className='a12';pl.innerHTML='<i>1</i><i>2</i>';ab.appendChild(pl)}pl.children[0].classList.toggle('on',a1);pl.children[1].classList.toggle('on',a2);ab.classList.toggle('on',a1||a2)}}
@@ -3352,6 +3370,14 @@ function stLine(){const el=document.getElementById('stline'),sc=el&&el.parentEle
 function wideFix(){if(innerWidth<900)return;if(['play','glide','shape','drums'].every(n=>{const p=document.getElementById('pg-'+n);return !p||p.hidden})){const t=document.querySelector('.tabs [data-pg=play]');if(t)t.click()}}
 wideFix();addEventListener('resize',()=>{clearTimeout(wideFix.t);wideFix.t=setTimeout(wideFix,150)});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tabs'))setTimeout(wideFix,0)});
+
+/* ---------- phones and small tablets: the page tabs sit at the bottom, in thumb reach ---------- */
+function tabsPlace(){const t=document.querySelector('.tabs'),app=document.querySelector('.app');if(!t||!app)return;
+  const low=innerWidth<900;let nav=document.getElementById('btabs');
+  if(low&&!nav){nav=document.createElement('nav');nav.id='btabs';app.appendChild(nav)}
+  if(low&&t.parentElement!==nav){nav.appendChild(t);document.body.classList.add('bt')}
+  if(!low&&nav&&t.parentElement===nav){document.querySelector('header').insertBefore(t,document.getElementById('rec'));document.body.classList.remove('bt')}}
+tabsPlace();addEventListener('resize',()=>{clearTimeout(tabsPlace.t);tabsPlace.t=setTimeout(tabsPlace,150)});
 </script>
 </body>
 </html>

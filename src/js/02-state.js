@@ -116,7 +116,10 @@ function perfText(){if(!ctx)return 'Press Play first, play for a while, then loo
   L.push('Overload guard: '+['resting (full quality)','level 1: lighter picture, wider safety margin','level 2: lighter sound (Eco) as well','level 3: maximum saving'][QOS]);
   L.push('Mode: '+(P.lat==='steady'?'Steady':'Fast')+(ecoOn()?' · Eco':'')+' · '+Math.round((ctx.baseLatency||0)*1000)+' ms buffer · '+ctx.sampleRate+' Hz');
   const tip=PERF.under>.02||PERF.load>.8||PERF.drop>150?'The sound engine is overloaded: use Eco or fewer Stack voices (Sound › Advanced).':PERF.late>3||PERF.gap>120?'The phone was busy elsewhere: Timing › Steady (Sound › Advanced) will help most.':'Looks healthy.';
-  return L.join('<br>')+'<br><i>'+tip+'</i>'}
+  if(!perfOpen)return '<i>'+tip+'</i> · <a id="perfd" style="color:var(--hot);cursor:pointer">Details ▾</a>';
+  return L.join('<br>')+'<br><i>'+tip+'</i> · <a id="perfd" style="color:var(--hot);cursor:pointer">Less ▴</a>'}
+var perfOpen=false;
+document.addEventListener('click',e=>{if(e.target.id!=='perfd')return;perfOpen=!perfOpen;const el=document.getElementById('perf');if(el)el.innerHTML=perfText()});
 
 /* ---------- overload guard ----------
    Once a second, while playing, Gliss checks how the phone is coping (late timers, lost sound, sound engine load).

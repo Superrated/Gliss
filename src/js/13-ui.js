@@ -49,3 +49,11 @@ function stLine(){const el=document.getElementById('stline'),sc=el&&el.parentEle
 function wideFix(){if(innerWidth<900)return;if(['play','glide','shape','drums'].every(n=>{const p=document.getElementById('pg-'+n);return !p||p.hidden})){const t=document.querySelector('.tabs [data-pg=play]');if(t)t.click()}}
 wideFix();addEventListener('resize',()=>{clearTimeout(wideFix.t);wideFix.t=setTimeout(wideFix,150)});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tabs'))setTimeout(wideFix,0)});
+
+/* ---------- phones and small tablets: the page tabs sit at the bottom, in thumb reach ---------- */
+function tabsPlace(){const t=document.querySelector('.tabs'),app=document.querySelector('.app');if(!t||!app)return;
+  const low=innerWidth<900;let nav=document.getElementById('btabs');
+  if(low&&!nav){nav=document.createElement('nav');nav.id='btabs';app.appendChild(nav)}
+  if(low&&t.parentElement!==nav){nav.appendChild(t);document.body.classList.add('bt')}
+  if(!low&&nav&&t.parentElement===nav){document.querySelector('header').insertBefore(t,document.getElementById('rec'));document.body.classList.remove('bt')}}
+tabsPlace();addEventListener('resize',()=>{clearTimeout(tabsPlace.t);tabsPlace.t=setTimeout(tabsPlace,150)});
