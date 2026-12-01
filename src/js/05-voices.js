@@ -230,3 +230,7 @@ function smpBuf(){if(!SMP.raw||!ctx)return null;if(!SMP.buf){const r=ctx.sampleR
 function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a=Math.min(P.smpA,P.smpB-.02),off=Math.max(0,a)*b.duration,dur=Math.max(.02,(P.smpB-Math.max(0,a))*b.duration),rate=Math.pow(2,(P.smpTune||0)/12),out=dur/rate;
   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*v,t+.002);g.gain.setValueAtTime(.6*v,t+Math.max(.004,out-.012));g.gain.linearRampToValueAtTime(0,t+out);
   s.connect(g);g.connect(A.drum);s.start(t,off,dur);s.stop(t+out+.02)}
+
+/* the count-in click: a clear, pitched tick that goes straight to your ears (never into a WAV recording), higher on the "one" */
+function recClick(t,hi,v){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(hi?1760:1175,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+(hi?.11:.07));o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.14)}

@@ -473,12 +473,13 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .mgrid button.hasab{padding:0!important;justify-content:space-between!important;overflow:hidden}.mgrid button.hasab b{padding-top:7px}.mab{width:100%!important;padding:0!important;height:54%;display:flex;align-items:center;justify-content:center;font-size:12px!important;border-radius:0!important;border:0!important;border-top:1px solid #4a5190!important}
 #songb{border:1px solid var(--hot);color:var(--hot);border-radius:10px;height:100%;padding:0 9px;flex:none;letter-spacing:.06em}.songnm{width:100%;height:40px;border-radius:10px;border:1px solid #333a6b;background:var(--ink);color:#fff;font:inherit;font-size:15px;padding:0 12px}
 .recov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font-weight:800;font-size:19px;letter-spacing:.06em;pointer-events:none;border-radius:inherit;z-index:3}.recov.arm{color:#ffd28a;box-shadow:inset 0 0 0 3px #ffb347}.recov.rec{color:#ff8a97;box-shadow:inset 0 0 0 3px #ff5b6e;background:rgba(255,60,80,.09)}
+.recov{flex-direction:column;align-items:center!important;justify-content:flex-start}.recov small{font-size:11px;letter-spacing:.14em;opacity:.85}.recov b{font-size:54px;line-height:1;font-weight:800}.recov.pop b{animation:recpop .28s ease-out}@keyframes recpop{from{transform:scale(1.7);opacity:.4}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>experimental beta 0.960</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>experimental beta 0.961</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -1482,6 +1483,10 @@ function smpBuf(){if(!SMP.raw||!ctx)return null;if(!SMP.buf){const r=ctx.sampleR
 function smpHit(t,v=1){const b=smpBuf();if(!b)return;drumV.push({t,k:3});const a=Math.min(P.smpA,P.smpB-.02),off=Math.max(0,a)*b.duration,dur=Math.max(.02,(P.smpB-Math.max(0,a))*b.duration),rate=Math.pow(2,(P.smpTune||0)/12),out=dur/rate;
   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*v,t+.002);g.gain.setValueAtTime(.6*v,t+Math.max(.004,out-.012));g.gain.linearRampToValueAtTime(0,t+out);
   s.connect(g);g.connect(A.drum);s.start(t,off,dur);s.stop(t+out+.02)}
+
+/* the count-in click: a clear, pitched tick that goes straight to your ears (never into a WAV recording), higher on the "one" */
+function recClick(t,hi,v){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(hi?1760:1175,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+(hi?.11:.07));o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.14)}
 /* ---------- the clock ---------- */
 const REP={'8':[1,0],'16':[1],gal:[1,0,1,1],off8:[0,0,1,0]};let repLN=null,bassNote=null,ribDownT=0,bassDownT=0;
 function repHit(k,s){const p=REP[P[k]];return !!p&&!!p[s%p.length]}
@@ -1778,8 +1783,11 @@ let odState={},fTouch={},chain='',ci=0,hook={st:'off',start:0,len:32,rb:[]},hook
 function looperStep(H,live,s,b,t,name,play,end){
   if(b===0&&hsOf(H).pend>=0){hSwap(H,s);if(H.st==='off')end(t);uiQ.push({t,f:paint})}
   /* armed: count the beats down on the strip itself, with a soft tick, so the start is never a surprise */
-  if(H.st==='arm'&&b>0&&b%4===0){const n=(16-b)/4;noiseHit(t,'bandpass',2600,.1,.02);uiQ.push({t,f:()=>recOv(H,'REC IN '+n,'arm')})}
-  if(H.st==='arm'&&b===0){H.st='rec';H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;noiseHit(t,'bandpass',3400,.16,.03);uiQ.push({t,f:()=>{buzz(35);paint()}})}
+  if(H.st==='arm'){const left=(H.armAt??(s-b+16))-s;
+    if(left>0&&left<=16&&left%4===0){const n=left/4;recClick(t,false,.3);uiQ.push({t,f:()=>{buzz(12);recOv(H,n,'arm')}})}
+    if(left<=0){H.st='rec';H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
+  /* while recording without drums you still hear a soft click on every beat */
+  if(H.st==='rec'&&b%4===0&&s>H.start&&(!on('beat')||MUTE.d||(SOLO&&SOLO!=='d')))recClick(t,b===0,.14);
   if(H.st==='rec'){const o=s-H.start;H.rb[o]=live;if(b%4===0)uiQ.push({t,f:recLabels});
     if((H.closeAt!=null&&s+1>=H.closeAt)||o+1>=128){const kept=H.rb.some(x=>x!=null);H.len=o+1;H.closeAt=null;H.early=false;H.st=kept?'play':'off';
       uiQ.push({t,f:()=>{paint();say(kept?name+' loop: '+Math.round(H.len/16)+' bar'+(H.len>16?'s':'')+'. Tap to overdub, hold for copy, double or delete.':'Nothing played, so no '+name.toLowerCase()+' loop was kept.')}})}}
@@ -1799,7 +1807,7 @@ function hSlotTap(H){const S=hsOf(H),nm=H===hookB?'Bass':'Lead',n=1-S.slot,N='AB
   else say(nm+' loop '+N+' from the next bar'+(S.bank[n]?'.':': it is empty, so tap Rec to fill it.'));paint()}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#hab,#hbab');if(x)hSlotTap(x.id==='hab'?hook:hookB)});
 function hookTap(H=hook){const nm=H===hookB?'bass':'lead';if(!playing){say('Press Play first, then tap Rec '+nm+'.');return}
-  if(H.st==='off'){Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Recording '+rl+' bar'+(rl>1?'s':'')+' from the next bar; it stops by itself. Hold Rec to change the length.':'Recording from the next bar: play, then tap again to close the loop.')}
+  if(H.st==='off'){/* always at least three clear ticks: if the bar is nearly over, count the whole next bar instead */const nb=step-(step%16)+16;Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null,armAt:nb-step>=12?nb:nb+16});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Count-in, then '+rl+' bar'+(rl>1?'s':'')+' of recording; it stops by itself. Hold Rec to change the length.':'Count-in, then play; tap again to close the loop.')}
   else if(H.st==='arm'){Object.assign(H,{st:'off',len:32,rb:[]});say('Cancelled.')}
   else if(H.st==='rec'){H.closeAt=Math.ceil((step+1)/16)*16;H.early=true;say('Stopping at the end of this bar.')}
   else if(H.st==='play'){H.st='dub';say('Overdub: what you play replaces that part. Tap again to stop.')}
@@ -2652,7 +2660,7 @@ const TOUR2=[
   ['Loop','Tap Loop: after a count-in it records your chords, moves, filter, Energy and Mutes. Tap it again while it plays for overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Lead strip','Slide to play; the notes always fit the chord. Higher on the strip sounds brighter, and plucked notes ring longer up there and stop shorter lower down.','#lead','play'],
   ['Lead sound','Octave, then Sound ▾ with 22 lead sounds (four classic analog ones: Fat mono, Reso sweep, Solo saw, Soft triangle), pluck or glide, echo (or Off), tone and an LFO that can run in time with the music.','#lsetb','play'],
-  ['Lead loops','Tap Rec: the strip counts down to the next bar (REC IN 3, 2, 1, with ticks), turns red while it records and stops by itself. Hold Rec to set the length.','#hook','play'],
+  ['Lead loops','Tap Rec: the strip counts in with big numbers and clear ticks (always at least three), turns red while it records and stops by itself. Without drums a soft click keeps the beat. Hold Rec to set the length.','#hook','play'],
   ['Under the lead','Follow the chords or only the key, Hits (hold a note and it repeats), Scoop, a second Voice and Strum.','#lfolb','play'],
   ['Bass strip','The same idea, lower. Tap the preset name for 16 basslines, from Deep sub to 808 slide, or Off. Every fourth bar the bassline plays a small variation, like the drums.','#bassr','play'],
   ['Glide picture','One chord flowing into the next. Drag the dot to start the glide earlier; tap the picture to hear it.','#gview','glide'],
@@ -2918,7 +2926,8 @@ function lfoApply(){if(!ctx)return;const t=ctx.currentTime;
 function recLen(H){const v=(H===hookB?P.brl:P.lrl)||'2';return v==='free'?0:+v}
 /* a big sign on the strip you are recording: orange while it counts in, red while it records */
 function recOv(H,txt,cls){const el=document.getElementById(H===hookB?'bassr':'lead');if(!el)return;let o=el.querySelector('.recov');
-  if(!txt){if(o)o.remove();return}if(!o){o=document.createElement('div');el.appendChild(o)}o.className='recov '+cls;o.textContent=txt}
+  if(!txt){if(o)o.remove();return}if(!o){o=document.createElement('div');el.appendChild(o)}o.className='recov '+cls;
+  if(typeof txt==='number'){o.innerHTML='<small>REC IN</small><b>'+txt+'</b>';o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}else o.textContent=txt}
 function recLabels(){[hook,hookB].forEach(H=>{if(H.st==='rec'){const rl=recLen(H),bar=Math.floor((step-H.start)/16)+1;recOv(H,'● REC'+(rl?' · bar '+Math.min(bar,rl)+' of '+rl:' · bar '+bar),'rec')}else if(H.st!=='arm')recOv(H,null)});[['#hook',hook,'lead'],['#hookb',hookB,'bass']].forEach(([q,H,nm])=>{const hb=document.querySelector(q);if(!hb)return;const rl=recLen(H);
   let L;if(H.st==='rec'){const o=Math.max(0,step-H.start),bar=Math.min(Math.floor(o/16)+1,rl||99);L=H.early?['● Rec','closing on the bar…']:rl?['● Rec','bar '+bar+' of '+rl]:['● Rec','tap: stop']}
   else L={off:['Rec',rl?rl+' bar'+(rl>1?'s':''):'free'],arm:['Rec','starts on the bar'],play:['▶ Loop','tap: overdub'],dub:['● Dub','tap: stop']}[H.st]||['Rec',nm];

@@ -294,8 +294,11 @@ let odState={},fTouch={},chain='',ci=0,hook={st:'off',start:0,len:32,rb:[]},hook
 function looperStep(H,live,s,b,t,name,play,end){
   if(b===0&&hsOf(H).pend>=0){hSwap(H,s);if(H.st==='off')end(t);uiQ.push({t,f:paint})}
   /* armed: count the beats down on the strip itself, with a soft tick, so the start is never a surprise */
-  if(H.st==='arm'&&b>0&&b%4===0){const n=(16-b)/4;noiseHit(t,'bandpass',2600,.1,.02);uiQ.push({t,f:()=>recOv(H,'REC IN '+n,'arm')})}
-  if(H.st==='arm'&&b===0){H.st='rec';H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;noiseHit(t,'bandpass',3400,.16,.03);uiQ.push({t,f:()=>{buzz(35);paint()}})}
+  if(H.st==='arm'){const left=(H.armAt??(s-b+16))-s;
+    if(left>0&&left<=16&&left%4===0){const n=left/4;recClick(t,false,.3);uiQ.push({t,f:()=>{buzz(12);recOv(H,n,'arm')}})}
+    if(left<=0){H.st='rec';H.start=s;H.rb=[];const rl=recLen(H);if(rl)H.closeAt=s+rl*16;recClick(t,true,.36);uiQ.push({t,f:()=>{buzz(45);paint()}})}}
+  /* while recording without drums you still hear a soft click on every beat */
+  if(H.st==='rec'&&b%4===0&&s>H.start&&(!on('beat')||MUTE.d||(SOLO&&SOLO!=='d')))recClick(t,b===0,.14);
   if(H.st==='rec'){const o=s-H.start;H.rb[o]=live;if(b%4===0)uiQ.push({t,f:recLabels});
     if((H.closeAt!=null&&s+1>=H.closeAt)||o+1>=128){const kept=H.rb.some(x=>x!=null);H.len=o+1;H.closeAt=null;H.early=false;H.st=kept?'play':'off';
       uiQ.push({t,f:()=>{paint();say(kept?name+' loop: '+Math.round(H.len/16)+' bar'+(H.len>16?'s':'')+'. Tap to overdub, hold for copy, double or delete.':'Nothing played, so no '+name.toLowerCase()+' loop was kept.')}})}}
@@ -315,7 +318,7 @@ function hSlotTap(H){const S=hsOf(H),nm=H===hookB?'Bass':'Lead',n=1-S.slot,N='AB
   else say(nm+' loop '+N+' from the next bar'+(S.bank[n]?'.':': it is empty, so tap Rec to fill it.'));paint()}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#hab,#hbab');if(x)hSlotTap(x.id==='hab'?hook:hookB)});
 function hookTap(H=hook){const nm=H===hookB?'bass':'lead';if(!playing){say('Press Play first, then tap Rec '+nm+'.');return}
-  if(H.st==='off'){Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Recording '+rl+' bar'+(rl>1?'s':'')+' from the next bar; it stops by itself. Hold Rec to change the length.':'Recording from the next bar: play, then tap again to close the loop.')}
+  if(H.st==='off'){/* always at least three clear ticks: if the bar is nearly over, count the whole next bar instead */const nb=step-(step%16)+16;Object.assign(H,{st:'arm',start:0,len:0,rb:[],closeAt:null,armAt:nb-step>=12?nb:nb+16});recOv(H,'GET READY','arm');const rl=recLen(H);say(rl?'Count-in, then '+rl+' bar'+(rl>1?'s':'')+' of recording; it stops by itself. Hold Rec to change the length.':'Count-in, then play; tap again to close the loop.')}
   else if(H.st==='arm'){Object.assign(H,{st:'off',len:32,rb:[]});say('Cancelled.')}
   else if(H.st==='rec'){H.closeAt=Math.ceil((step+1)/16)*16;H.early=true;say('Stopping at the end of this bar.')}
   else if(H.st==='play'){H.st='dub';say('Overdub: what you play replaces that part. Tap again to stop.')}
