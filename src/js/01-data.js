@@ -75,13 +75,13 @@ const LEADS={gsaw:['Glide saw',{w1:'sawtooth',w2:'sawtooth',d2:14,g2:1,fb:900,fe
   bell:['Bell',null],harp:['Harp',null]};
 /* drum kits: kick pitch from-to, pitch drop time, kick length, kick level, click; snare noise colour, length, body tone; hat colour, length, level */
 const KITS={classic:['Classic',{k0:165,k1:42,kd:.12,kl:.32,kv:1,kc:0,sf:1900,sl:.17,st:185,sv:1,hf:7500,hl:.045,hv:1}],
-  '808':['808',{k0:125,k1:44,kd:.09,kl:.95,kv:1.05,kc:0,sf:2600,sl:.13,st:175,sv:.85,hf:8200,hl:.03,hv:.9,mh:1}],
+  '808':['808',{k0:125,k1:44,kd:.09,kl:.95,kv:1.05,kc:0,sf:2600,sl:.13,st:175,sv:.85,ly:'clap',hf:8200,hl:.03,hv:.9,mh:1}],
   '909':['909',{k0:210,k1:50,kd:.06,kl:.42,kv:1,kc:.35,sf:3200,sl:.24,st:200,sv:1.1,hf:9500,hl:.06,hv:1.1,mh:1}],
-  house:['House',{k0:185,k1:47,kd:.05,kl:.36,kv:1.05,kc:.28,sf:2500,sl:.15,st:215,sv:.95,hf:9800,hl:.045,hv:1,mh:1}],
-  lofi:['Lo-fi',{k0:115,k1:48,kd:.1,kl:.3,kv:.85,kc:0,sf:1200,sl:.2,st:160,sv:.75,hf:4800,hl:.05,hv:.6,ftype:'ladder'}],
+  house:['House',{k0:185,k1:47,kd:.05,kl:.36,kv:1.05,kc:.28,sf:2500,sl:.15,st:215,sv:.95,ly:'clap',hf:9800,hl:.045,hv:1,mh:1}],
+  lofi:['Lo-fi',{k0:115,k1:48,kd:.1,kl:.3,kv:.85,kc:0,sf:1200,sl:.2,st:160,sv:.75,ly:'rim',hf:4800,hl:.05,hv:.6,ftype:'ladder'}],
   brush:['Brush',{k0:95,k1:50,kd:.08,kl:.28,kv:.6,kc:0,sf:3800,sl:.34,st:0,sv:.55,hf:6000,hl:.09,hv:.5}],
   /* Punchy: a heavier kick with a beater click on top and a fat snare with a second body tone */
-  punch:['Punchy',{k0:215,k1:47,kd:.045,kl:.5,kv:1.08,kc:.42,kp:3400,sf:2300,sl:.2,st:195,sv:1.2,sb:1,hf:9800,hl:.05,hv:1.05,mh:1}],
+  punch:['Punchy',{k0:215,k1:47,kd:.045,kl:.5,kv:1.08,kc:.42,kp:3400,sf:2300,sl:.2,st:195,sv:1.2,ly:'clap',sb:1,hf:9800,hl:.05,hv:1.05,mh:1}],
   /* Breaks: a short boxy kick, a cracking snare with room around it, dusty noise hats */
   breaks:['Breaks',{k0:150,k1:58,kd:.06,kl:.22,kv:1,kc:.3,kp:1700,sf:2100,sl:.13,st:225,sv:1.1,rm:.32,hf:6400,hl:.055,hv:.85}]};
 const KIT=()=>(KITS[P.kit]||KITS.classic)[1];

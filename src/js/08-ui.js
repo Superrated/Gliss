@@ -307,6 +307,15 @@ function build(){
   setTimeout(()=>{if(canInstall())$('#instH').hidden=false},0);window.addEventListener('beforeinstallprompt',()=>setTimeout(()=>{$('#instH').hidden=!canInstall()},0));$('#instH').addEventListener('click',()=>{$('#sheet').classList.remove('open');window.doInstall()});
   $('#qstart').addEventListener('click',()=>{$('#sheet').classList.remove('open');quickStart()});
   $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('open')});
+  /* drum feel: a few controls that make the kit sound played */
+  $('#dfeel').addEventListener('click',()=>{const pc=v=>Math.round(v*100),st=v=>(v>0?'+':'')+(v*5).toFixed(1)+' st',FM={dhum:pc,dkt:st,dkl:pc,dcr:pc,drm:pc};
+    const sl=(k,n,mn=0,mx=1,s=.01)=>`<label class="mx"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${s}" value="${P[k]??0}" data-k="${k}"><output>${FM[k](P[k]??0)}</output></label>`;
+    const seg=(k,n,o)=>`<div class="mxs"><span>${n}</span><div class="seg" data-k="${k}">`+o.map(([v,l])=>`<button data-v="${v}" class="${String(P[k])===v?'on':''}">${l}</button>`).join('')+'</div></div>';
+    $('#pbox').innerHTML='<h2>Drum feel<button class="chip" id="pclose">Done</button></h2><div class="mixl">'+sl('dhum','Human feel')+seg('dghost','Ghost notes',[['off','Off'],['on','On']])+sl('dkt','Kick tune',-1,1,.02)+sl('dkl','Kick length')+seg('dsl','Snare layer',[['kit','Kit'],['off','None'],['clap','Clap'],['rim','Rim']])+sl('dcr','Crunch')+sl('drm','Room')+'</div><div class="opt"><div>Human feel loosens timing and loudness. Ghost notes add quiet snare taps. Crunch drives the drums harder; Room puts snare and clap in a small space.</div></div>';
+    $('#pclose').addEventListener('click',()=>$('#pick').classList.remove('open'));
+    $('#pbox').oninput=e=>{const x=e.target,k=x.dataset&&x.dataset.k;if(!FM[k])return;P[k]=+x.value;x.nextElementSibling.textContent=FM[k](P[k]);applyDrum();save()};
+    $('#pbox').querySelectorAll('.mxs .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[sg.dataset.k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));save()}));
+    $('#pick').classList.add('open')});
   /* mixer: one level per layer */
   $('#mixbtn').addEventListener('click',()=>{const CH=[['chd','Chords'],['mxA','Arps'],['mxL','Lead'],['mxR','Bass'],['mxC','Second voice'],['mxS','Sparkle'],['dvol','Drums']];
     const sl=(k,n,mn=0,mx=1,st=.01,fmt=v=>Math.round(v*100))=>`<label class="mx"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]??0}" data-k="${k}" data-f="${fmt===undefined?'':''}"><output>${fmt(P[k]??0)}</output></label>`;

@@ -187,17 +187,20 @@ function schedStep(s,t,dur){
     if(loop&&loopSt==='play'){const rel=((s-loop.start)%loop.len+loop.len)%loop.len,bars=loop.len/16,lb=Math.floor(rel/16);if(bars<=N0){N=bars;pb=lb}else pb=lb%N0}
     const fillBar=F!=='off'&&pb===N-1&&b>=8,vr=F==='var'?h(barN%16,b+40):1;k=!!G.k[b];
     /* each step can be normal, accent (louder) or soft (a ghost note) */
-    const vv=r=>[0,1,1.35,.45][G[r][b]]||1;
+    /* Human feel: every hit lands a few ms off and a little louder or softer (the kick stays tightest) */
+    const hm=P.dhum??.25,jt=(w=1)=>t+Math.random()*hm*.013*w,vv=r=>([0,1,1.35,.45][G[r][b]]||1)*(1+(Math.random()-.5)*hm*.5);
     /* fills: the last bar of every 4 or 8 bars becomes a snare roll into a crash; Variation also adds small ghost notes */
     if(fillBar){if(b===8||b===12)kick(t);const v=.3+(b-8)/8*.6;snare(t,v);if(b>=12)snare(t+dur/2,v*.8);k=b===8}
     else{
     if(F!=='off'&&pb===0&&b===0&&barN>1)noiseHit(t,'highpass',4500,.55,1.6);
-    if(G.k[b]||(F==='var'&&vr<.07&&b%2===0&&b>8))kick(t,G.k[b]?vv('k'):1);if(G.s[b])snare(t,vv('s'));else if(F==='var'&&vr<.1&&b%2===1)snare(t,.22);
-    if(G.h[b])chokeOH(t);if(G.o[b])openHat(t,(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(t,(b%4===0?1:.75)*vv('p'));if(G.m&&G.m[b])smpHit(t,vv('m'));
+    if(G.k[b]||(F==='var'&&vr<.07&&b%2===0&&b>8))kick(jt(.25),G.k[b]?vv('k'):1);if(G.s[b])snare(jt(.6),vv('s'));else if(F==='var'&&vr<.1&&b%2===1)snare(jt(),.22);
+    /* ghost notes: very quiet snare taps around the backbeat, a little different every bar */
+    else if(P.dghost==='on'&&!G.k[b]&&G.s.some(x=>x)&&Math.random()<([0,0,0,.22,0,0,0,.7,0,.62,0,.2,0,0,.22,.66][b]))snare(jt(1.4),.1+Math.random()*.09);
+    if(G.h[b])chokeOH(t);if(G.o[b])openHat(jt(),(b%4===2?1:.8)*vv('o'));if(G.p[b])perc(jt(),(b%4===0?1:.75)*vv('p'));if(G.m&&G.m[b])smpHit(t,vv('m'));
     if(G.h[b])drumV.push({t,k:4});if(G.c[b])drumV.push({t,k:1});
-    if(egThin>.5&&G.h[b]&&b%4!==0&&b%4!==2){}else if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(t,(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3),KIT().hl*(.9+Math.random()*.25));}
+    if(egThin>.5&&G.h[b]&&b%4!==0&&b%4!==2){}else if(G.h[b]||(F==='var'&&vr<.25&&!G.h[b]))hat(jt(),(G.h[b]?(b%4===2?.3:.17)*vv('h'):.09)*KIT().hv*(.8+Math.random()*.3)*(b%2?.8:1),KIT().hl*(.9+Math.random()*.25)*(b%2?.85:1));}
     if(!fillBar&&egBusy>0){if(!G.h[b]&&Math.random()<egBusy*.9)hat(t,(.05+egBusy*.06)*KIT().hv,KIT().hl*.8);if(egBusy>.55&&b%4===2&&!G.o[b])openHat(t,.35+egBusy*.3)}
-    if(!fillBar&&G.c[b]){const cv=vv('c');noiseHit(t,'bandpass',1300,.45*cv,.02);noiseHit(t+.012,'bandpass',1300,.45*cv,.02);noiseHit(t+.024,'bandpass',1300,.55*cv,.13)}
+    if(!fillBar&&G.c[b]){const cv=vv('c'),ct=jt(.6);noiseHit(ct,'bandpass',1300,.45*cv,.02,A.snB);noiseHit(ct+.012,'bandpass',1300,.45*cv,.02,A.snB);noiseHit(ct+.024,'bandpass',1300,.55*cv,.13,A.snB)}
   }
   if(k&&P.pump+egPump>0){A.pumpG.gain.setTargetAtTime(1-Math.min(1,P.pump+egPump)*.9,t,.004);A.pumpG.gain.setTargetAtTime(1,t+.035,.09);
     /* the arp and the echo and reverb tails breathe with the kick too */

@@ -178,14 +178,14 @@ function arpStep(b,t,dur){
     if((ac==='rat'||ac==='both')&&RAT[b16%16]){arpHit(tt,m,d*.33,false,vel);arpHit(tt+d/2,m,d*.33,false,vel*.85)}else arpHit(tt,m,d*gl,sl,vel);
   }
 }
-function kick(t,kv=1){drumV.push({t,k:0});const hv=(.93+Math.random()*.1)*kv;const K=KIT(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(K.k0*2.4,t);o.frequency.exponentialRampToValueAtTime(K.k0,t+.007);o.frequency.exponentialRampToValueAtTime(K.k1,t+K.kd);
+function kick(t,kv=1){drumV.push({t,k:0});const hv=(.93+Math.random()*.1)*kv;const K0=KIT(),tu=Math.pow(2,(P.dkt||0)*5/12),K=Object.assign({},K0,{k0:K0.k0*tu,k1:K0.k1*tu,kl:K0.kl*Math.pow(2,((P.dkl??.5)-.5)*2)}),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(K.k0*2.4,t);o.frequency.exponentialRampToValueAtTime(K.k0,t+.007);o.frequency.exponentialRampToValueAtTime(K.k1,t+K.kd);
   g.gain.setValueAtTime(K.kv*hv,t);g.gain.exponentialRampToValueAtTime(.001,t+K.kl);o.connect(g);g.connect(A.drum);o.start(t);o.stop(t+K.kl+.03);
   /* sub layer for weight and a short click for punch */
   const sb=ctx.createOscillator(),sg=ctx.createGain();sb.type='sine';sb.frequency.setValueAtTime(K.k1*1.15,t);sb.frequency.exponentialRampToValueAtTime(K.k1*.9,t+K.kl*1.3);
   sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.45*K.kv*hv,t+.006);sg.gain.exponentialRampToValueAtTime(.001,t+K.kl*1.4);sb.connect(sg);sg.connect(A.drum);sb.start(t);sb.stop(t+K.kl*1.4+.03);
   noiseHit(t,'highpass',3000,(K.kc||.12)*hv,.012);if(K.kp)noiseHit(t,'bandpass',K.kp,.3*hv,.018)}
-function noiseHit(t,type,f,v,dec){const s=ctx.createBufferSource();s.buffer=A.noise;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;
-  const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl);fl.connect(g);g.connect(A.drum);
+function noiseHit(t,type,f,v,dec,dst){const s=ctx.createBufferSource();s.buffer=A.noise;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;
+  const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);s.connect(fl);fl.connect(g);g.connect(dst||A.drum);
   s.start(t,Math.random()*.5);s.stop(t+dec+.02)}
 /* closed hat: metallic (six square waves through a band-pass, like the classic machines) or noise for the softer kits */
 const HATR=[2,3,4.16,5.43,6.79,8.21];
@@ -193,9 +193,9 @@ function hatBank(){if(A.hb)return A.hb;const bp=ctx.createBiquadFilter(),hp=ctx.
   gc.gain.value=0;go.gain.value=0;const os=HATR.map(r=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=40*r;o.connect(bp);o.start();return o});bp.connect(hp);gc.connect(A.drum);go.connect(A.drum);return A.hb={os,hp,gc,go,on:false,last:0}}
 /* the bank is unplugged after a few silent seconds, so it costs nothing while no hats play */
 function hatIdle(t){const B=A.hb;if(B&&B.on&&t-B.last>3){try{B.hp.disconnect()}catch(e){}B.on=false}}
-function hat(t,v,dec,open){const K=KIT();if(!K.mh||ecoOn()){noiseHit(t,'highpass',K.hf,v,dec);return}
+function hat(t,v,dec,open){const K=KIT(),lf=.86+Math.random()*.3;if(!K.mh||ecoOn()){noiseHit(t,'highpass',K.hf*lf,v,dec);return}
   const B=hatBank(),g=open?B.go:B.gc,m=K.k0>200?1.08:1;B.last=t;if(!B.on){B.hp.connect(B.gc);B.hp.connect(B.go);B.on=true}
-  B.os.forEach((o,k)=>o.frequency.setValueAtTime(40*HATR[k]*m,t));g.gain.setTargetAtTime(v*2.7,t,.0012);g.gain.setTargetAtTime(0,t+.004,Math.max(.006,dec*.2));return g}
+  B.os.forEach((o,k)=>o.frequency.setValueAtTime(40*HATR[k]*m,t));if(!open)B.hp.frequency.setValueAtTime(7200*lf,t);g.gain.setTargetAtTime(v*2.7,t,.0012);g.gain.setTargetAtTime(0,t+.004,Math.max(.006,dec*.2));return g}
 /* open hat (a closed hat cuts it short, like a real one) and a short tuned perc click */
 let ohG=null,breathT=null,dissolve=false;
 function openHat(t,v=1){drumV.push({t,k:2});const K=KIT();if(K.mh&&!ecoOn()){const g=hat(t,.2*K.hv*v*.8,.3,true);ohG={g,t};return}const s=ctx.createBufferSource();s.buffer=A.noise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=K.hf*.8;const g=ctx.createGain();
@@ -207,9 +207,13 @@ function perc(t,v=1){drumV.push({t,k:3});const o=ctx.createOscillator(),g=ctx.cr
 let fillReq=null;
 function fillGo(){if(!playing)return;const s0=step;let to=Math.ceil((s0+1)/16)*16;if(to-s0<6)to+=16;fillReq={from:s0,to};buzz(12)}
 const curGrid=()=>(P.bvar!=='0'&&P.gridB&&barN%(+P.bvar)===0)?P.gridB:P.grid;
-function snare(t,v=1){drumV.push({t,k:1});const K=KIT();v*=K.sv*(.9+Math.random()*.14);if(K.st){const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(K.st*2.1,t);o2.frequency.exponentialRampToValueAtTime(K.st*1.6,t+.03);g2.gain.setValueAtTime(.22*v,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o2.connect(g2);g2.connect(A.drum);o2.start(t);o2.stop(t+.08)}noiseHit(t,'bandpass',K.sf,.7*v,K.sl);noiseHit(t,'highpass',6500,.28*v,K.sl*.6);if(K.rm)noiseHit(t+.012,'bandpass',1500,.2*v,K.rm);
-  if(K.sb&&!ecoOn()){const o3=ctx.createOscillator(),g3=ctx.createGain();o3.type='sine';o3.frequency.setValueAtTime(K.st*1.25,t);o3.frequency.exponentialRampToValueAtTime(K.st,t+.04);g3.gain.setValueAtTime(.32*v,t);g3.gain.exponentialRampToValueAtTime(.001,t+.16);o3.connect(g3);g3.connect(A.drum);o3.start(t);o3.stop(t+.18)}if(!K.st)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=K.st;
-  g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(A.drum);o.start(t);o.stop(t+.1)}
+/* snare layer: a clap or a rim click on top of the main hits (not on ghost notes) */
+function snLayer(t,v,K,D){const ly=!P.dsl||P.dsl==='kit'?K.ly:P.dsl;if(!ly||ly==='off'||v<.45*K.sv||ecoOn())return;
+  if(ly==='clap'){noiseHit(t,'bandpass',1250,.26*v,.016,D);noiseHit(t+.011,'bandpass',1250,.26*v,.016,D);noiseHit(t+.022,'bandpass',1250,.34*v,.11,D)}
+  else{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(1750,t);o.frequency.exponentialRampToValueAtTime(820,t+.02);g.gain.setValueAtTime(.3*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);o.connect(g);g.connect(D);o.start(t);o.stop(t+.06);noiseHit(t,'bandpass',3200,.16*v,.012,D)}}
+function snare(t,v=1){drumV.push({t,k:1});const K=KIT(),D=A.snB||A.drum;v*=K.sv*(.9+Math.random()*.14);snLayer(t,v,K,D);if(K.st){const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(K.st*2.1,t);o2.frequency.exponentialRampToValueAtTime(K.st*1.6,t+.03);g2.gain.setValueAtTime(.22*v,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o2.connect(g2);g2.connect(D);o2.start(t);o2.stop(t+.08)}noiseHit(t,'bandpass',K.sf,.7*v,K.sl,D);noiseHit(t,'highpass',6500,.28*v,K.sl*.6,D);if(K.rm)noiseHit(t+.012,'bandpass',1500,.2*v,K.rm,D);
+  if(K.sb&&!ecoOn()){const o3=ctx.createOscillator(),g3=ctx.createGain();o3.type='sine';o3.frequency.setValueAtTime(K.st*1.25,t);o3.frequency.exponentialRampToValueAtTime(K.st,t+.04);g3.gain.setValueAtTime(.32*v,t);g3.gain.exponentialRampToValueAtTime(.001,t+.16);o3.connect(g3);g3.connect(D);o3.start(t);o3.stop(t+.18)}if(!K.st)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=K.st;
+  g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(D);o.start(t);o.stop(t+.1)}
 
 
 /* ---------- the sample slot: one short sound of your own, on the SMP row of the beat grid ----------

@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.011** — **Drum feel ▾** on the Beat tab: Human feel (looser timing and loudness), Ghost notes, Kick tune and length, Snare layer (clap or rim, chosen per kit), Crunch and Room (a short room on snare and clap). Hats vary in brightness and length on every hit.
 - **1.010** — The loop editor opens without a loop (tap the loop bar): it starts an empty loop on the current chord, to write block by block. **▶ Listen** in the editor plays and stops the loop.
 - **1.009** — **Loop editor**: the second tab is now Layers and moves. Every move (Stab, Turn, Pedal, Swell, Shimmer, Echo, Wash, Build…) can be switched per half bar, and each half bar can have its own stab style.
 - **1.008** — **Mastering**: four master styles (Clean, Warm, Punchy, Loud), Tone low and high, and a live meter (output, glue, limiter) in Mix ▾ › Master. Reverb, delay and texture have their own **Space** tab; every mixer tab fits without scrolling. **Overload guard**: once a second Gliss checks how the phone copes and takes weight off in three steps (lighter picture and a wider margin, Eco sound, maximum saving), then steps back after 20 calm seconds.

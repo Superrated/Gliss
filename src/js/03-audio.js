@@ -87,7 +87,10 @@ function init(){
   [A.b1,A.b2,A.b3,A.a1,A.a2,A.c1,A.c2,A.r1,A.r2].forEach(o=>A.bend.connect(o.detune));[A.c1,A.c2,A.r1,A.r2].forEach(o=>vg.connect(o.detune));
   A.rz=ctx.createBufferSource();A.rzf=ctx.createBiquadFilter();A.rzf.type='bandpass';A.rzf.Q.value=1.2;A.rzg=g(0);
   /* drums */
-  A.drum=g(.75);A.muD=g(1);A.dSat=ctx.createWaveShaper();{const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(1.8*x)/Math.tanh(1.8)}A.dSat.curve=c}A.dSat.oversample='2x';A.drum.connect(A.dSat);A.dSat.connect(A.muD);A.muD.connect(A.bkX);
+  A.drum=g(.75);A.muD=g(1);A.dSat=ctx.createWaveShaper();{const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(1.8*x)/Math.tanh(1.8)}A.dSat.curve=c}A.dSat.oversample='2x';A.drum.connect(A.dSat);
+  /* snare and clap pass a small bus that also feeds a short room, so the kit sits in one space */
+  A.snB=g(1);A.snB.connect(A.drum);A.dRoom=ctx.createConvolver();{const n=Math.round(ctx.sampleRate*.3),ir=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const x=i/ctx.sampleRate;lp+=((Math.random()*2-1)-lp)*.55;d[i]=lp*Math.exp(-x/.065)*(x<.004?x/.004:1)}}A.dRoom.buffer=ir}
+  A.dRmS=g(0);A.snB.connect(A.dRmS);A.dRmS.connect(A.dRoom);A.dRoom.connect(A.drum);A.dCr=-1;A.dSat.connect(A.muD);A.muD.connect(A.bkX);
   A.noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=A.noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   A.rz.buffer=A.noise;A.rz.loop=true;A.rz.connect(A.rzf);A.rzf.connect(A.rzg);A.rzg.connect(A.sOut);A.rz.start();
   applyLead();buildLines();applyMacros();applyFx();applyArpSnd();
@@ -321,6 +324,9 @@ function texBuf(kind){const sr=ctx.sampleRate,n=sr*4,b=ctx.createBuffer(2,n,sr);
       if(Math.random()<14/sr){df=1700+Math.random()*2600;de=.03+Math.random()*.06;dp=0}
       if(de>.0004){dp+=6.2832*df/sr;df*=.99988;d[i]+=Math.sin(dp)*de;de*=.9982}}
     else{const env=.55+.45*Math.sin(i/n*6.283*2+c);d[i]=(w-lo)*.12*env}}}return b}
+/* drum group: Crunch sets how hard the drums are driven, Room how much snare and clap go to the short room */
+function applyDrum(){if(!ctx||!A.dSat)return;const cr=P.dcr??.27;if(cr!==A.dCr){A.dCr=cr;const d=1+cr*3.2,n=1024,c=new Float32Array(n),k=Math.tanh(d)/(1.07-cr*.25);for(let i=0;i<n;i++)c[i]=Math.tanh(d*(i*2/n-1))/k;A.dSat.curve=c}
+  if(A.dRmS)A.dRmS.gain.setTargetAtTime(ecoOn()?0:(P.drm??.15)*1.5,ctx.currentTime,.05)}
 function applyTex(){if(!ctx)return;const k=P.tex||'off',t=ctx.currentTime;
   if(k!==A.texK){A.texK=k;if(A.texS){try{A.texS.stop()}catch(e){}A.texS=null}
     if(k!=='off'){if(!A.texG){A.texG=ctx.createGain();A.texF=ctx.createBiquadFilter();A.texF.type='highpass';A.texF.frequency.value=90;A.texF.connect(A.texG);A.texG.connect(A.comp)}
@@ -352,7 +358,7 @@ function applyMacros(){
   /* per-part EQ: low cut and brightness for chords, lead and arp */
   [['C',A.eqCh,A.eqCs],['L',A.eqLh,A.eqLs],['A',A.eqAh,A.eqAs]].forEach(([k,h,sh])=>{if(!h)return;h.frequency.setTargetAtTime(20*Math.pow(20,P['eq'+k+'l']||0),t,.04);sh.gain.setTargetAtTime((P['eq'+k+'b']||0)*9,t,.04)});
   applyTex();
-  A.vol.gain.setTargetAtTime(P.vol,t,.03);A.drum.gain.setTargetAtTime(P.dvol??.75,t,.03);applyDetune();A.ldF.frequency.setTargetAtTime(leadCap(),t,.04);
+  A.vol.gain.setTargetAtTime(P.vol,t,.03);A.drum.gain.setTargetAtTime(P.dvol??.75,t,.03);applyDrum();applyDetune();A.ldF.frequency.setTargetAtTime(leadCap(),t,.04);
   applyDrive();
   /* the counter follows how dark the sound is: never brighter than the chords, and less buzzy on dark sounds */
   {const br=P.bright||1;A.cf.frequency.setTargetAtTime(Math.max(450,Math.min(2600,leadCap()*.8)),t,.05);A.c2g.gain.setTargetAtTime(.22*Math.min(1,br*1.6),t,.05);A.cf.Q.setTargetAtTime(br<.4?.6:1,t,.05)}
