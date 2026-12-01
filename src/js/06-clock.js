@@ -109,9 +109,16 @@ function schedStep(s,t,dur){
   const G=A.gate.gain,F=A.sf.frequency,sl=P.slen??.35;
   stabAmt=gOn?Math.min(1,stabAmt+1/3):Math.max(0,stabAmt-1/4);
   if(stabAmt>0){const flG=1-stabAmt,flF=1300*Math.pow(18000/1300,1-stabAmt);
-    if(gOn&&SR.includes(b)){const acc=b%4===0?1:.8;hold(G,t);hold(F,t);if(P.scoop==='all'&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-140,t);A.scC.offset.setTargetAtTime(0,t+.004,.03)}
-      G.setTargetAtTime(Math.max(acc,flG),t,.003);G.setTargetAtTime(flG,t+.012,.07+sl*.4);
-      F.setTargetAtTime(Math.max(flF,Math.min(12000,4000+sl*7000)*acc),t,.002);F.setTargetAtTime(flF,t+.01,.08+sl*.25)}
+    if(gOn&&SR.includes(b)){const acc=b%4===0||!SR.some(x=>x%4===0)?1:.7;hold(G,t);hold(F,t);if(P.scoop==='all'&&A.scC){hold(A.scC.offset,t);A.scC.offset.setValueAtTime(-140,t);A.scC.offset.setTargetAtTime(0,t+.004,.03)}
+      /* a real stab: full level with a hard front, held for part of the gap to the next hit, then cut clean.
+         The filter has its own envelope: a bright peak (attack), a fall to a held level (decay, sustain), and it shuts with the cut (release).
+         Each style has its own length, brightness and ring; the Stab length slider scales the length. */
+      const ix=SR.indexOf(b),gap=((SR[(ix+1)%SR.length]-b+16)%16||16)*sd,
+        ST={'16':[.45,9500,.008,.2],dbl:[.45,9500,.008,.2],gallop:[.5,9500,.009,.22],'8':[.5,10500,.012,.3],off:[.42,13500,.01,.25],skank:[.3,14500,.012,.25],
+            dot:[.5,10500,.03,.4],tres:[.5,10500,.035,.4],clave:[.5,10500,.03,.4],garage:[.5,11000,.028,.38],'4':[.62,8500,.045,.45]}[P.srhy||'8']||[.5,10500,.012,.3],
+        len=Math.max(.03,Math.min(gap*.92,gap*ST[0]*(.5+sl*1.4))),pk=Math.max(flF,Math.min(16000,ST[1]*(.75+.25*acc))),fs=flF+(pk-flF)*ST[3];
+      G.setTargetAtTime(Math.max(acc*1.12,flG),t,.0015);G.setTargetAtTime(Math.max(acc,flG),t+.008,.012);G.setTargetAtTime(flG,t+len,ST[2]);
+      F.setTargetAtTime(pk,t,.0015);F.setTargetAtTime(fs,t+.006,Math.max(.012,len*.35));F.setTargetAtTime(flF,t+len,ST[2]*1.5)}
     else if(!gOn){hold(G,t);G.setTargetAtTime(flG,t,.05);hold(F,t);F.setTargetAtTime(flF,t,.05)}}
   else if(was.gate||G.value<.99){hold(G,t);G.setTargetAtTime(1,t,.05);hold(F,t);F.setTargetAtTime(18000,t,.05)}
   was.gate=gOn;

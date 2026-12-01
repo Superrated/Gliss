@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.006** — Stabs are real stabs: a hard front, full level held for part of the gap to the next hit, then a clean cut to silence. The filter has its own envelope (bright attack, decay to a held level, release with the cut). Each rhythm style has its own length, brightness and ring, and the Stab length slider scales it.
 - **1.005** — Fix: the count-in for lead and bass recording played two ticks at once (the old click and the new one). Only the new one is left.
 - **1.004** — The playing chord pad stays yellow in two cases where it lost its colour: when you tap or swipe the pad that is already playing, and during the passing chord that Turn plays.
 - **1.003** — Coming back from another app: after more than a second away, Gliss builds a fresh sound engine and carries on with the whole jam (from the top of the loop), instead of resuming one that crackles. New rain texture: a gentle bright hiss with slow gusts and a few tiny drips, no rumble.
