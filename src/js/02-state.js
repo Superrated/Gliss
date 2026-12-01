@@ -15,7 +15,7 @@ function applyMotion(){const m=P.mot;P.pulse=m<.05?0:Math.min(.85,.3+m*.6);P.dri
 applyMotion();
 
 if(!P.lmove)P.lmove='smooth';
-if(!P.preset)P.preset='custom';if(!P.shsec||P.shsec==='chords')P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(P.vib==null)P.vib=0;if(P.vdel==null)P.vdel=0;if(!P.scoop)P.scoop='off';if(!P.resp)P.resp='off';if(!P.bdive)P.bdive='off';if(!P.smode)P.smode='lead';if(!P.grav)P.grav='on';const DEF={rvb:'hall',dlyt:'ping',glue:.45,width:.45,lomono:'on',tex:'off',texv:.4,eqCl:0,eqCb:0,eqLl:0,eqLb:0,eqAl:0,eqAb:0,lzoom:'0',bzoom:'0',lglon:'on',bglon:'on',lsnap:'off',lrl:'2',brl:'2',llfs:.5,llfd:0,blfs:.26,blfd:.31,lfol:'chord',bfol:'chord',lrep:'off',brep:'off',bpre:'custom',agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',lqz:'16',bqz:'16',lglide:0,ltone:1,luni:0,ldly:0,ldt:'8d',lenv:'own',llay:'off',lporta:'legato',bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55};for(const k in DEF)if(P[k]==null)P[k]=DEF[k];if(!P.vibr)P.vibr=5;if(P.trem==null)P.trem=0;if(!P.tremr)P.tremr='8';if(!P.eco)P.eco='auto';if(!P.lat)P.lat='fast';if(!P.msync)P.msync='off';if(P.msoff==null)P.msoff='0';if(!P.llsy)P.llsy='off';if(!P.blsy)P.blsy='off';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.push)P.push='off';if(P.energy==null)P.energy=42;if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
+if(!P.preset)P.preset='custom';if(!P.shsec||P.shsec==='chords')P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(P.vib==null)P.vib=0;if(P.vdel==null)P.vdel=0;if(!P.scoop)P.scoop='off';if(!P.resp)P.resp='off';if(!P.bdive)P.bdive='off';if(!P.smode)P.smode='lead';if(!P.grav)P.grav='on';const DEF={rvb:'hall',dlyt:'ping',glue:.45,width:.45,lomono:'on',tex:'off',texv:.4,eqCl:0,eqCb:0,eqLl:0,eqLb:0,eqAl:0,eqAb:0,lzoom:'0',bzoom:'0',lglon:'on',bglon:'on',lsnap:'off',lrl:'2',brl:'2',llfs:.5,llfd:0,blfs:.26,blfd:.31,lfol:'chord',bfol:'chord',lrep:'off',brep:'off',bpre:'custom',agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',lqz:'16',bqz:'16',lglide:0,ltone:1,luni:0,ldly:0,ldt:'8d',lenv:'own',llay:'off',lporta:'legato',bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55};for(const k in DEF)if(P[k]==null)P[k]=DEF[k];if(!P.vibr)P.vibr=5;if(P.trem==null)P.trem=0;if(!P.tremr)P.tremr='8';if(!P.eco)P.eco='auto';if(!P.lat)P.lat='fast';if(!P.msync)P.msync='off';if(!P.mst)P.mst='warm';if(P.mlo==null)P.mlo=0;if(P.mhi==null)P.mhi=0;if(P.msoff==null)P.msoff='0';if(!P.llsy)P.llsy='off';if(!P.blsy)P.blsy='off';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.push)P.push='off';if(P.energy==null)P.energy=42;if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
 if(P.lvar===undefined)P.lvar=true;if(!P.srhy)P.srhy='8';if(P.slen===undefined)P.slen=.35;if(!P.gridp)P.gridp='four';if(!P.fill)P.fill='off';if(!P.kit)P.kit='classic';if(P.dvol===undefined)P.dvol=.75;
 const UIR=[];if(!LEADS[P.lead])P.lead='bell';if(!P.lmode)P.lmode='pluck';if(!SOUNDS[P.snd])P.snd='saw';
 let loopOn={};const bsL=[0,0,0,0];
@@ -102,17 +102,36 @@ var MS={acc:null,on:false,ticks:0,step:0,has0:false,ts:[],last:0,name:'',lock:fa
 /* plucked lead notes ring longer the higher you play on the strip, and stop shorter lower down (x0.5 at the bottom, x2 at the top) */
 function ribRel(){return Math.pow(4,ribYv-.5)}
 var curPad=0;
-var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0};
+var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0,uNow:0,gNow:0},QOS=0;
 function perfReset(){PERF.late=0;PERF.gap=0;PERF.drop=0;PERF.under=0;PERF.w0=0;PERF.lastW=0}
-function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio)});rc.start({updateInterval:1})}}catch(e){}}
+function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio);PERF.uNow=e.underrunRatio});rc.start({updateInterval:1})}}catch(e){}}
 /* called on every scheduler tick: the longest wait between ticks, and how far the sound clock fell behind the wall clock (= dropouts) */
 function perfTick(){const w=performance.now();if(document.hidden||!ctx||ctx.state!=='running'){PERF.w0=0;PERF.lastW=0;return}
-  if(PERF.lastW)PERF.gap=Math.max(PERF.gap,w-PERF.lastW);PERF.lastW=w;
+  if(PERF.lastW){PERF.gap=Math.max(PERF.gap,w-PERF.lastW);PERF.gNow=Math.max(PERF.gNow,w-PERF.lastW)}PERF.lastW=w;
   if(!PERF.w0||w-PERF.w0>4000){if(PERF.w0){const d=(w-PERF.w0)-(ctx.currentTime-PERF.a0)*1000;if(d>8)PERF.drop+=d}PERF.w0=w;PERF.a0=ctx.currentTime}}
 function perfText(){if(!ctx)return 'Press Play first, play for a while, then look here.';
   const L=[];L.push(PERF.load>=0?'Sound engine load: <b>'+Math.round(PERF.load*100)+'%</b> now, <b>'+Math.round(PERF.peak*100)+'%</b> at most'+(PERF.under>0?' · ran out of time in '+Math.round(PERF.under*100)+'% of blocks':''):'Sound engine load: this browser does not report it');
   L.push('Sound dropouts: <b>'+Math.round(PERF.drop)+' ms</b> lost in total');L.push('Timer came late: <b>'+PERF.late+'×</b> · longest wait '+Math.round(PERF.gap)+' ms');
   if(MS.on)L.push('MIDI clock: '+(MS.lock&&performance.now()-MS.last<1500?'following <b>'+P.bpm+' bpm</b>'+(MS.name?' from '+MS.name:''):'waiting for a clock'));
+  L.push('Overload guard: '+['resting (full quality)','level 1: lighter picture, wider safety margin','level 2: lighter sound (Eco) as well','level 3: maximum saving'][QOS]);
   L.push('Mode: '+(P.lat==='steady'?'Steady':'Fast')+(ecoOn()?' · Eco':'')+' · '+Math.round((ctx.baseLatency||0)*1000)+' ms buffer · '+ctx.sampleRate+' Hz');
   const tip=PERF.under>.02||PERF.load>.8||PERF.drop>150?'The sound engine is overloaded: use Eco or fewer Stack voices (Sound › Advanced).':PERF.late>3||PERF.gap>120?'The phone was busy elsewhere: Timing › Steady (Sound › Advanced) will help most.':'Looks healthy.';
   return L.join('<br>')+'<br><i>'+tip+'</i>'}
+
+/* ---------- overload guard ----------
+   Once a second, while playing, Gliss checks how the phone is coping (late timers, lost sound, sound engine load).
+   When it struggles, the guard steps up a level and takes weight off; after 20 calm seconds it steps back down.
+     1  the picture redraws half as often, and the scheduler keeps a wider safety margin
+     2  the sound switches to Eco as well (cheaper reverb, lighter drums) unless Phone load is set to Full
+     3  the picture slows right down, the margin grows again, and the texture noise is switched off */
+var GUARD={pl:0,pd:0,bad:0,calm:0};
+function guardSet(n){n=Math.max(0,Math.min(3,n));if(n===QOS)return;const up=n>QOS;QOS=n;const e=QOS>=2;
+  if(autoEco!==e){autoEco=e;try{if(ctx)applyFx()}catch(x){}}
+  try{if(ctx)applyTex()}catch(x){}
+  if(up&&QOS>=2)say(QOS===3?'The phone is overloaded: Gliss is saving as much as it can.':'The phone is busy: Gliss lightened the sound to keep it steady.');else if(!up&&QOS===0)say('Back to full quality.')}
+function guardTick(){if(!ctx||!playing||document.hidden){GUARD.pl=PERF.late;GUARD.pd=PERF.drop;PERF.gNow=0;return}
+  const dl=PERF.late-GUARD.pl,dd=PERF.drop-GUARD.pd,g=PERF.gNow;GUARD.pl=PERF.late;GUARD.pd=PERF.drop;PERF.gNow=0;
+  const very=dl>=3||dd>120||PERF.load>.97||PERF.uNow>.1,bad=very||dl>=1||dd>25||PERF.load>.85||PERF.uNow>.02||g>110;
+  if(bad){GUARD.calm=0;GUARD.bad++;if(very||GUARD.bad>=2){GUARD.bad=0;guardSet(QOS+1)}}
+  else{GUARD.bad=0;if(++GUARD.calm>=20){GUARD.calm=0;guardSet(QOS-1)}}}
+setInterval(guardTick,1000);

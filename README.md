@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.008** — **Mastering**: four master styles (Clean, Warm, Punchy, Loud), Tone low and high, and a live meter (output, glue, limiter) in Mix ▾ › Master. Reverb, delay and texture have their own **Space** tab; every mixer tab fits without scrolling. **Overload guard**: once a second Gliss checks how the phone copes and takes weight off in three steps (lighter picture and a wider margin, Eco sound, maximum saving), then steps back after 20 calm seconds.
 - **1.007** — Stabs send a little of themselves into the reverb (tight, not dry). With Turn on, the passing chord always gets its own stab, whatever the rhythm style.
 - **1.006** — Stabs are real stabs: a hard front, full level held for part of the gap to the next hit, then a clean cut to silence. The filter has its own envelope (bright attack, decay to a held level, release with the cut). Each rhythm style has its own length, brightness and ring, and the Stab length slider scales it.
 - **1.005** — Fix: the count-in for lead and bass recording played two ticks at once (the old click and the new one). Only the new one is left.

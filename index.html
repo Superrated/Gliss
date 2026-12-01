@@ -476,12 +476,15 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .recov{flex-direction:column;align-items:center!important;justify-content:flex-start}.recov small{font-size:11px;letter-spacing:.14em;opacity:.85}.recov b{font-size:54px;line-height:1;font-weight:800}.recov.pop b{animation:recpop .28s ease-out}@keyframes recpop{from{transform:scale(1.7);opacity:.4}to{transform:scale(1);opacity:1}}
 /* the playing pad stays yellow, also while it is queued again (tapped or swiped) or while a passing chord plays */
 .pad.cur.queued{background:linear-gradient(165deg,#ffcf7d,#ff9f2e)!important;border-color:#fff!important;border-style:dashed;color:var(--ink)}
+/* mixer: each choice row on one line, so every tab fits without scrolling */
+.mxs{margin:5px 0!important;gap:3px!important}.mxs .seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px!important}.mxs .seg button{height:36px!important;min-height:0!important;padding:0 2px!important;font-size:11px!important;white-space:nowrap}
+#pbox .mixl{gap:5px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="logo">GLISS<small>version 1.007</small><small class="by">by Superrated</small></div>
+    <div class="logo">GLISS<small>version 1.008</small><small class="by">by Superrated</small></div>
     <div class="tabs"><button class="chip on" data-pg="jam">Jam</button><button class="chip" data-pg="play">Play</button><button class="chip" data-pg="glide">Glide</button><button class="chip" data-pg="shape">Sound</button><button class="chip" data-pg="drums">Beat</button></div>
     <button class="chip" id="rec" hidden>Rec</button>
     <button class="chip on" id="play" aria-label="Play">▶ Play</button>
@@ -725,7 +728,7 @@ function applyMotion(){const m=P.mot;P.pulse=m<.05?0:Math.min(.85,.3+m*.6);P.dri
 applyMotion();
 
 if(!P.lmove)P.lmove='smooth';
-if(!P.preset)P.preset='custom';if(!P.shsec||P.shsec==='chords')P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(P.vib==null)P.vib=0;if(P.vdel==null)P.vdel=0;if(!P.scoop)P.scoop='off';if(!P.resp)P.resp='off';if(!P.bdive)P.bdive='off';if(!P.smode)P.smode='lead';if(!P.grav)P.grav='on';const DEF={rvb:'hall',dlyt:'ping',glue:.45,width:.45,lomono:'on',tex:'off',texv:.4,eqCl:0,eqCb:0,eqLl:0,eqLb:0,eqAl:0,eqAb:0,lzoom:'0',bzoom:'0',lglon:'on',bglon:'on',lsnap:'off',lrl:'2',brl:'2',llfs:.5,llfd:0,blfs:.26,blfd:.31,lfol:'chord',bfol:'chord',lrep:'off',brep:'off',bpre:'custom',agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',lqz:'16',bqz:'16',lglide:0,ltone:1,luni:0,ldly:0,ldt:'8d',lenv:'own',llay:'off',lporta:'legato',bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55};for(const k in DEF)if(P[k]==null)P[k]=DEF[k];if(!P.vibr)P.vibr=5;if(P.trem==null)P.trem=0;if(!P.tremr)P.tremr='8';if(!P.eco)P.eco='auto';if(!P.lat)P.lat='fast';if(!P.msync)P.msync='off';if(P.msoff==null)P.msoff='0';if(!P.llsy)P.llsy='off';if(!P.blsy)P.blsy='off';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.push)P.push='off';if(P.energy==null)P.energy=42;if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
+if(!P.preset)P.preset='custom';if(!P.shsec||P.shsec==='chords')P.shsec='sound';['mxA','mxL','mxR','mxC','mxS'].forEach(k=>{if(P[k]===undefined)P[k]=.5});if(!P.ftype)P.ftype='clean';if(!P.lsus)P.lsus='short';if(!P.astrum)P.astrum='off';if(!P.lcol)P.lcol='dreamy';if(P.vib==null)P.vib=0;if(P.vdel==null)P.vdel=0;if(!P.scoop)P.scoop='off';if(!P.resp)P.resp='off';if(!P.bdive)P.bdive='off';if(!P.smode)P.smode='lead';if(!P.grav)P.grav='on';const DEF={rvb:'hall',dlyt:'ping',glue:.45,width:.45,lomono:'on',tex:'off',texv:.4,eqCl:0,eqCb:0,eqLl:0,eqLb:0,eqAl:0,eqAb:0,lzoom:'0',bzoom:'0',lglon:'on',bglon:'on',lsnap:'off',lrl:'2',brl:'2',llfs:.5,llfd:0,blfs:.26,blfd:.31,lfol:'chord',bfol:'chord',lrep:'off',brep:'off',bpre:'custom',agate:'normal',achance:'100',a2pat:'updn',a2rate:'8',a2oct:'low',a2snd:'soft',lqz:'16',bqz:'16',lglide:0,ltone:1,luni:0,ldly:0,ldt:'8d',lenv:'own',llay:'off',lporta:'legato',bsnd:'reese',bcut:.35,bres:.25,bglide:0,bsub:.55,bdrv:0,bsc:.55};for(const k in DEF)if(P[k]==null)P[k]=DEF[k];if(!P.vibr)P.vibr=5;if(P.trem==null)P.trem=0;if(!P.tremr)P.tremr='8';if(!P.eco)P.eco='auto';if(!P.lat)P.lat='fast';if(!P.msync)P.msync='off';if(!P.mst)P.mst='warm';if(P.mlo==null)P.mlo=0;if(P.mhi==null)P.mhi=0;if(P.msoff==null)P.msoff='0';if(!P.llsy)P.llsy='off';if(!P.blsy)P.blsy='off';if(!P.asnd)P.asnd='saw';if(P.alen===undefined)P.alen=0;if(!P.vce)P.vce='close';if(!P.push)P.push='off';if(P.energy==null)P.energy=42;if(!P.ens)P.ens='off';if(!P.tape)P.tape='off';if(P.drv===undefined)P.drv=.2;
 if(P.lvar===undefined)P.lvar=true;if(!P.srhy)P.srhy='8';if(P.slen===undefined)P.slen=.35;if(!P.gridp)P.gridp='four';if(!P.fill)P.fill='off';if(!P.kit)P.kit='classic';if(P.dvol===undefined)P.dvol=.75;
 const UIR=[];if(!LEADS[P.lead])P.lead='bell';if(!P.lmode)P.lmode='pluck';if(!SOUNDS[P.snd])P.snd='saw';
 let loopOn={};const bsL=[0,0,0,0];
@@ -812,20 +815,39 @@ var MS={acc:null,on:false,ticks:0,step:0,has0:false,ts:[],last:0,name:'',lock:fa
 /* plucked lead notes ring longer the higher you play on the strip, and stop shorter lower down (x0.5 at the bottom, x2 at the top) */
 function ribRel(){return Math.pow(4,ribYv-.5)}
 var curPad=0;
-var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0};
+var PERF={late:0,gap:0,drop:0,load:-1,peak:-1,under:0,w0:0,a0:0,lastW:0,uNow:0,gNow:0},QOS=0;
 function perfReset(){PERF.late=0;PERF.gap=0;PERF.drop=0;PERF.under=0;PERF.w0=0;PERF.lastW=0}
-function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio)});rc.start({updateInterval:1})}}catch(e){}}
+function perfInit(){try{const rc=ctx.renderCapacity;if(rc){rc.addEventListener('update',e=>{PERF.load=e.averageLoad;PERF.peak=Math.max(PERF.peak,e.peakLoad);PERF.under=Math.max(PERF.under,e.underrunRatio);PERF.uNow=e.underrunRatio});rc.start({updateInterval:1})}}catch(e){}}
 /* called on every scheduler tick: the longest wait between ticks, and how far the sound clock fell behind the wall clock (= dropouts) */
 function perfTick(){const w=performance.now();if(document.hidden||!ctx||ctx.state!=='running'){PERF.w0=0;PERF.lastW=0;return}
-  if(PERF.lastW)PERF.gap=Math.max(PERF.gap,w-PERF.lastW);PERF.lastW=w;
+  if(PERF.lastW){PERF.gap=Math.max(PERF.gap,w-PERF.lastW);PERF.gNow=Math.max(PERF.gNow,w-PERF.lastW)}PERF.lastW=w;
   if(!PERF.w0||w-PERF.w0>4000){if(PERF.w0){const d=(w-PERF.w0)-(ctx.currentTime-PERF.a0)*1000;if(d>8)PERF.drop+=d}PERF.w0=w;PERF.a0=ctx.currentTime}}
 function perfText(){if(!ctx)return 'Press Play first, play for a while, then look here.';
   const L=[];L.push(PERF.load>=0?'Sound engine load: <b>'+Math.round(PERF.load*100)+'%</b> now, <b>'+Math.round(PERF.peak*100)+'%</b> at most'+(PERF.under>0?' · ran out of time in '+Math.round(PERF.under*100)+'% of blocks':''):'Sound engine load: this browser does not report it');
   L.push('Sound dropouts: <b>'+Math.round(PERF.drop)+' ms</b> lost in total');L.push('Timer came late: <b>'+PERF.late+'×</b> · longest wait '+Math.round(PERF.gap)+' ms');
   if(MS.on)L.push('MIDI clock: '+(MS.lock&&performance.now()-MS.last<1500?'following <b>'+P.bpm+' bpm</b>'+(MS.name?' from '+MS.name:''):'waiting for a clock'));
+  L.push('Overload guard: '+['resting (full quality)','level 1: lighter picture, wider safety margin','level 2: lighter sound (Eco) as well','level 3: maximum saving'][QOS]);
   L.push('Mode: '+(P.lat==='steady'?'Steady':'Fast')+(ecoOn()?' · Eco':'')+' · '+Math.round((ctx.baseLatency||0)*1000)+' ms buffer · '+ctx.sampleRate+' Hz');
   const tip=PERF.under>.02||PERF.load>.8||PERF.drop>150?'The sound engine is overloaded: use Eco or fewer Stack voices (Sound › Advanced).':PERF.late>3||PERF.gap>120?'The phone was busy elsewhere: Timing › Steady (Sound › Advanced) will help most.':'Looks healthy.';
   return L.join('<br>')+'<br><i>'+tip+'</i>'}
+
+/* ---------- overload guard ----------
+   Once a second, while playing, Gliss checks how the phone is coping (late timers, lost sound, sound engine load).
+   When it struggles, the guard steps up a level and takes weight off; after 20 calm seconds it steps back down.
+     1  the picture redraws half as often, and the scheduler keeps a wider safety margin
+     2  the sound switches to Eco as well (cheaper reverb, lighter drums) unless Phone load is set to Full
+     3  the picture slows right down, the margin grows again, and the texture noise is switched off */
+var GUARD={pl:0,pd:0,bad:0,calm:0};
+function guardSet(n){n=Math.max(0,Math.min(3,n));if(n===QOS)return;const up=n>QOS;QOS=n;const e=QOS>=2;
+  if(autoEco!==e){autoEco=e;try{if(ctx)applyFx()}catch(x){}}
+  try{if(ctx)applyTex()}catch(x){}
+  if(up&&QOS>=2)say(QOS===3?'The phone is overloaded: Gliss is saving as much as it can.':'The phone is busy: Gliss lightened the sound to keep it steady.');else if(!up&&QOS===0)say('Back to full quality.')}
+function guardTick(){if(!ctx||!playing||document.hidden){GUARD.pl=PERF.late;GUARD.pd=PERF.drop;PERF.gNow=0;return}
+  const dl=PERF.late-GUARD.pl,dd=PERF.drop-GUARD.pd,g=PERF.gNow;GUARD.pl=PERF.late;GUARD.pd=PERF.drop;PERF.gNow=0;
+  const very=dl>=3||dd>120||PERF.load>.97||PERF.uNow>.1,bad=very||dl>=1||dd>25||PERF.load>.85||PERF.uNow>.02||g>110;
+  if(bad){GUARD.calm=0;GUARD.bad++;if(very||GUARD.bad>=2){GUARD.bad=0;guardSet(QOS+1)}}
+  else{GUARD.bad=0;if(++GUARD.calm>=20){GUARD.calm=0;guardSet(QOS-1)}}}
+setInterval(guardTick,1000);
 /* ---------- audio graph ---------- */
 function init(){
   ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:P.lat==='steady'?'playback':ecoOn()?'balanced':'interactive'});perfInit();
@@ -1153,7 +1175,7 @@ function applyTex(){if(!ctx)return;const k=P.tex||'off',t=ctx.currentTime;
   if(k!==A.texK){A.texK=k;if(A.texS){try{A.texS.stop()}catch(e){}A.texS=null}
     if(k!=='off'){if(!A.texG){A.texG=ctx.createGain();A.texF=ctx.createBiquadFilter();A.texF.type='highpass';A.texF.frequency.value=90;A.texF.connect(A.texG);A.texG.connect(A.comp)}
       const s=ctx.createBufferSource();s.buffer=texBuf(k);s.loop=true;s.connect(A.texF);s.start();A.texS=s}}
-  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.8,air:.8}[k]||.7),t,.1)}
+  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'||QOS>=3?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.8,air:.8}[k]||.7),t,.1)}
 /* risers and impacts: a reverse cymbal into the drop, and a sub drop on it */
 function revCym(t,dur){if(!ctx)return;const s=ctx.createBufferSource();s.buffer=A.noise;s.loop=true;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(3000,t);hp.frequency.exponentialRampToValueAtTime(7500,t+dur);
   const g=ctx.createGain();g.gain.setValueAtTime(.0008,t);g.gain.exponentialRampToValueAtTime(.38,t+dur);g.gain.setTargetAtTime(0,t+dur,.012);s.connect(hp);hp.connect(g);g.connect(A.drum);if(A.rIn){const sd=ctx.createGain();sd.gain.value=.25;g.connect(sd);sd.connect(A.rIn)}s.start(t);s.stop(t+dur+.1)}
@@ -1169,7 +1191,13 @@ function applyMacros(){
    A.dL.delayTime.setTargetAtTime(dt,t,.05);A.dR.delayTime.setTargetAtTime(P.dlyt==='slap'?.125:dt,t,.05);A.fb.gain.setTargetAtTime(D[1],t,.05);if(A.dLP)A.dLP.frequency.setTargetAtTime(D[2],t,.05);
    if(A.dWob)A.dWob.gain.setTargetAtTime(P.dlyt==='tape'?.0022:0,t,.1)}
   /* master: glue (bus compressor), width (chord chorus), low end in mono */
-  {const gl=P.glue??.45;A.comp.threshold.setTargetAtTime(-16-gl*14,t,.05);A.comp.ratio.setTargetAtTime(1.5+gl*2.5,t,.05);A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3),t,.05);
+  {/* mastering: a style sets how the bus compressor, the tone shelves and the limiter behave; Glue and the two Tone sliders work on top of it.
+      Warm is the sound Gliss always had. Clean compresses less. Punchy lets the hits through and then grabs. Loud squeezes and limits harder. */
+   const gl=P.glue??.45,M={clean:{thr:5,rat:-.6,att:.02,rel:.25,lo:-1,hi:-1,mk:-.12,lt:-1.5,lr:.1},warm:{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08},
+     punchy:{thr:-1,rat:1,att:.035,rel:.12,lo:.5,hi:1,mk:.05,lt:-1.5,lr:.07},loud:{thr:-5,rat:1.5,att:.008,rel:.15,lo:.5,hi:.5,mk:.3,lt:-3,lr:.05}}[P.mst]||{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08};
+   A.comp.threshold.setTargetAtTime(-16-gl*14+M.thr,t,.05);A.comp.ratio.setTargetAtTime(Math.max(1,1.5+gl*2.5+M.rat),t,.05);A.comp.attack.setTargetAtTime(M.att,t,.05);A.comp.release.setTargetAtTime(M.rel,t,.05);
+   A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
+   if(A.mLo){A.mLo.gain.setTargetAtTime(2+M.lo+(P.mlo||0)*6,t,.05);A.mHi.gain.setTargetAtTime(2.5+M.hi+(P.mhi||0)*6,t,.05)}
    if(A.cw)A.cw.gain.setTargetAtTime(.08+(P.width??.45)*.82,t,.05);if(A.loMono){const mo=P.lomono!=='off';A.loMono.gain.setTargetAtTime(mo?1:0,t,.05);A.loSt.gain.setTargetAtTime(mo?0:1,t,.05)}}
   /* per-part EQ: low cut and brightness for chords, lead and arp */
   [['C',A.eqCh,A.eqCs],['L',A.eqLh,A.eqLs],['A',A.eqAh,A.eqAs]].forEach(([k,h,sh])=>{if(!h)return;h.frequency.setTargetAtTime(20*Math.pow(20,P['eq'+k+'l']||0),t,.04);sh.gain.setTargetAtTime((P['eq'+k+'b']||0)*9,t,.04)});
@@ -1710,9 +1738,9 @@ function tick(){
   {const now=ctx.currentTime;
    if(nextT<now-.3)nextT=now+.05;
    else if(nextT<now+.004&&!document.hidden){nextT=now+.02;lateUntil=now+20;lateN++;PERF.late++;
-     if(lateN>=3&&!autoEco&&P.eco!=='off'&&P.eco!=='on'&&!weakDevice){autoEco=true;uiQ.push({t:now,f:()=>say('Eco mode switched on to keep the timing steady.')})}}}
+     }}
   perfTick();
-  while(nextT<ctx.currentTime+(document.hidden?1.2:(P.lat==='steady'?.2:ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0))){
+  while(nextT<ctx.currentTime+(document.hidden?1.2:(P.lat==='steady'?.2:ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0)+(QOS>=3?.12:QOS>=1?.04:0))){
     const sd=60/P.bpm/4,sw=P.swing*.3,dur=sd*(step%2?1-sw:1+sw);
     schedStep(step,nextT,dur);nextT+=dur;step++;
   }
@@ -2325,15 +2353,15 @@ function build(){
   $('#mixbtn').addEventListener('click',()=>{const CH=[['chd','Chords'],['mxA','Arps'],['mxL','Lead'],['mxR','Bass'],['mxC','Second voice'],['mxS','Sparkle'],['dvol','Drums']];
     const sl=(k,n,mn=0,mx=1,st=.01,fmt=v=>Math.round(v*100))=>`<label class="mx"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]??0}" data-k="${k}" data-f="${fmt===undefined?'':''}"><output>${fmt(P[k]??0)}</output></label>`;
     const seg=(k,n,o)=>`<div class="mxs"><span>${n}</span><div class="seg" data-k="${k}">`+o.map(([v,l])=>`<button data-v="${v}" class="${String(P[k])===v?'on':''}">${l}</button>`).join('')+'</div></div>';
-    const cut=v=>Math.round(20*Math.pow(20,v))+' Hz',br=v=>(v>0?'+':'')+Math.round(v*9)+' dB';
+    const cut=v=>Math.round(20*Math.pow(20,v))+' Hz',br=v=>(v>0?'+':'')+Math.round(v*9)+' dB',tdb=v=>(v>0?'+':'')+Math.round(v*6)+' dB';
     const T={lv:'<div class="opt"><div>50 is the normal level for each layer.</div></div><div class="mixl">'+CH.map(([k,n])=>sl(k,n)).join('')+'</div>',
       eq:'<div class="opt"><div>Low cut removes rumble and mud under a part; Bright lifts or softens its top.</div></div><div class="mixl">'+[['C','Chords'],['L','Lead'],['A','Arp']].map(([k,n])=>sl('eq'+k+'l',n+' low cut',0,1,.01,cut)+sl('eq'+k+'b',n+' bright',-1,1,.05,br)).join('')+'</div>',
-      ms:'<div class="mixl">'+sl('glue','Glue')+sl('width','Chord width')+'</div>'+seg('lomono','Low end',[['on','Mono (tight)'],['off','Stereo']])+seg('rvb','Reverb',[['room','Room'],['hall','Hall'],['plate','Plate'],['cath','Cathedral']])+
-        seg('dlyt','Delay',[['ping','Ping-pong'],['tape','Tape'],['dub','Dub'],['slap','Slap']])+seg('tex','Texture',[['off','Off'],['vinyl','Vinyl'],['tape','Tape hiss'],['rain','Rain'],['air','Air']])+'<div class="mixl">'+sl('texv','Texture level')+'</div>'};
-    const draw=tab=>{$('#pbox').innerHTML='<h2>Mixer & master<button class="chip" id="pclose">Done</button></h2><div class="seg mxt">'+[['lv','Levels'],['eq','EQ'],['ms','Master']].map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')+'</div>'+T[tab];
+      sp:seg('rvb','Reverb',[['room','Room'],['hall','Hall'],['plate','Plate'],['cath','Cathedral']])+seg('dlyt','Delay',[['ping','Ping-pong'],['tape','Tape'],['dub','Dub'],['slap','Slap']])+seg('tex','Texture',[['off','Off'],['vinyl','Vinyl'],['tape','Tape hiss'],['rain','Rain'],['air','Air']])+'<div class="mixl">'+sl('texv','Texture level')+sl('space','Chord reverb (Space)')+'</div>',
+      ms:seg('mst','Master style',[['clean','Clean'],['warm','Warm'],['punchy','Punchy'],['loud','Loud']])+'<div class="mixl">'+sl('glue','Glue')+sl('mlo','Tone: low',-1,1,.05,tdb)+sl('mhi','Tone: high',-1,1,.05,tdb)+sl('width','Chord width')+'</div>'+seg('lomono','Low end',[['on','Mono (tight)'],['off','Stereo']])+'<div class="opt"><div id="mmeter" style="font-size:11.5px;line-height:1.35;color:var(--mute)">Press Play to see the levels.</div></div>'};
+    const draw=tab=>{$('#pbox').innerHTML='<h2>Mixer & master<button class="chip" id="pclose">Done</button></h2><div class="seg mxt">'+[['lv','Levels'],['eq','EQ'],['sp','Space'],['ms','Master']].map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')+'</div>'+T[tab];
       $('#pclose').addEventListener('click',()=>{$('#pick').classList.remove('open');UIR.forEach(f=>f())});
       $('#pbox .mxt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){Object.assign(T,{});draw(b.dataset.t)}});
-      $('#pbox').oninput=e=>{const x=e.target;if(!x.dataset||!x.dataset.k)return;const k=x.dataset.k;P[k]=+x.value;const o=x.nextElementSibling;o.textContent=k.startsWith('eq')&&k.endsWith('l')?cut(P[k]):k.startsWith('eq')?br(P[k]):Math.round(P[k]*100);fTouch[k]=performance.now();applyMacros();save()};
+      $('#pbox').oninput=e=>{const x=e.target;if(!x.dataset||!x.dataset.k)return;const k=x.dataset.k;P[k]=+x.value;const o=x.nextElementSibling;o.textContent=k.startsWith('eq')&&k.endsWith('l')?cut(P[k]):k.startsWith('eq')?br(P[k]):k==='mlo'||k==='mhi'?tdb(P[k]):Math.round(P[k]*100);fTouch[k]=performance.now();applyMacros();if(k==='mlo'||k==='mhi')applyFx();save()};
       $('#pbox').querySelectorAll('.mxs .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snapAll('mix settings',true);const k=sg.dataset.k;P[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyFx();applyMacros();save()}))};
     draw('lv');$('#pick').classList.add('open')});
   /* export: WAV recording, the loop as MIDI, and the whole song as a .gliss file to keep or open on another device */
@@ -2477,7 +2505,7 @@ function padFill(){const pd=queued>=0&&queued<6?document.querySelector(`.pad[dat
   if(pd._qi!==queued+'|'+qAt){pd._qi=queued+'|'+qAt;pd._q0=visStep}
   pd.style.setProperty('--qf',Math.max(0,Math.min(1,1-(target-visStep)/len)).toFixed(3))}
 function draw(){
-  requestAnimationFrame(draw);const pn=performance.now();if(pn-lastDraw<31)return;lastDraw=pn;
+  requestAnimationFrame(draw);const pn=performance.now();if(pn-lastDraw<(QOS>=3?160:QOS>=1?62:31))return;lastDraw=pn;
   if(pn-lastTL>60){lastTL=pn;drawTL()}
   padFill();
   if(uiDirty&&pn-lastUI>120){uiDirty=false;lastUI=pn;UIR.forEach(f=>f())}
@@ -2548,7 +2576,7 @@ const TOUR1=[
   ['Loop your chords','Loop records your chords, moves, the filter pad, Energy and Mutes from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter and, for plucked notes, rings longer. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec counts you in with big numbers and ticks, then loops what you play (while stopped, it starts on your first note). Keys sets how many keys a strip has. Sound ▾ has 22 lead sounds; the bass has 16 ready-made presets, from Deep sub to 808 slide.','#pg-play','play'],
   ['Glide','How one chord flows into the next, as a picture. Drag the dot, pick a shape, tap to hear it. Push makes every chord land an 8th note early, for more drive.','#gview','glide'],
-  ['Sound','Sound, Arp and Advanced settings, with presets like FM keys, Choir, Phonk and Afro dusk. Mix ▾ has levels, EQ per part, glue, width, reverb, delay and texture. If the sound stutters: Advanced › Timing › Steady.','#shsec','shape'],
+  ['Sound','Sound, Arp and Advanced settings, with presets like FM keys, Choir, Phonk and Afro dusk. Mix ▾ has Levels, EQ, Space (reverb, delay, texture) and Master (style, glue, tone, meter). If the sound stutters: Advanced › Timing › Steady.','#shsec','shape'],
   ['Beat','Eight kits (try Punchy and Breaks) and fills, a step grid with a second part B, a bass row and a row for your own sample (Sample ▾: record, trim, tune), ready-made patterns, tempo, swing and kick duck. The playing step lights up.','.dgw','drums'],
   ['Keep your music','SONG ▾ on the Jam tab (or Save here) keeps the whole song in four slots or as a file. Export records a WAV or saves a MIDI file of every part. Hold any button while stopped to read what it does.','#expbtn','shape']];
 
@@ -2846,7 +2874,7 @@ const GUIDE=[
   ['How chords flow','<ul><li>The picture shows one chord flowing into the next. <b>Tap it</b> to hear it.</li><li><b>Drag the dot</b> to start gliding earlier.</li><li><b>Arrive</b>: the shape of the lines. <b>Lines move</b>: which note each line goes to.</li><li><b>Timing</b>: motion, glide time, uneven speed, one by one.</li><li><b>Before chord</b>: six pictures of what plays just before a chord lands (nothing, swell, note run, cascade, dip, mix). The note run plays in your arp sound.</li><li><b>Chord starts</b>, <b>Gravity</b> and <b>Push</b> (chords land an 8th note early): tap to change.</li></ul>']]],
  ['Sound and mix',[
   ['Sound tab','<ul><li><b>Sound</b>: preset (sets everything), chord sound (FM piano and Choir aah among them), tremolo, plus space, detune, bloom, vibrato, drive, volume.</li><li><b>Arp</b>: sound, shape (Up, Down, Inclusive, Converge, Thumb, Pattern, Walk, Random…), speed, range, accents, gate and chance.</li><li><b>Arp 2</b>: a second arp with its own shape, speed, place (below, in or above the chord) and sound. Every preset and vibe sets both arps.</li><li><b>Advanced</b>: filter type, ensemble, tape, voicing, unison, eco mode, <b>Timing</b> (Steady stops stutter), <b>MIDI clock</b> (follow another device, with an offset).</li></ul>'],
-  ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Master</b>: glue, width, reverb type, delay type, texture (vinyl, tape, rain, air).</li></ul>']]],
+  ['Mix ▾','<ul><li><b>Levels</b> per part.</li><li><b>EQ</b>: low and high for chords, lead and arp.</li><li><b>Space</b>: reverb, delay, texture.</li><li><b>Master</b>: style (Clean, Warm, Punchy, Loud), glue, tone, width and a live meter.</li><li>When the phone struggles, an <b>overload guard</b> lightens the picture, then the sound, and restores them later.</li></ul>']]],
  ['Beat',[
   ['The Beat tab','<ul><li><b>Beat is on/off</b> and <b>Tap tempo</b>.</li><li><b>Kit</b> (Classic, 808, 909, House, Lo-fi, Brush, Punchy, Breaks) and <b>fills</b>.</li><li>Toolbar: <b>A / B</b> part, how often B plays, <b>Pattern ▾</b>, <b>Sample ▾</b>. All 16 steps on one screen.</li><li>Grid rows: kick, snare, hat, open hat, clap, perc, <b>SMP</b> (your sample), <b>bass</b>. Tap a drum step again for <b>accent</b> (!), again for <b>soft</b>, again to clear. Bass steps: root, fifth, octave.</li><li>Tempo, swing, kick duck below. On part B bars the bassline varies too.</li></ul>'],
   ['Your own sample','<ol><li>Stop the music (or use headphones). Tap <b>Sample ▾</b> on the Beat tab.</li><li><b>● Record</b>: make your sound; it records 1.5 seconds. Or <b>Load file</b>.</li><li>Drag <b>Start</b> and <b>End</b> to trim; the bright part of the picture is what plays.</li><li><b>Tune</b> it up or down, up to 12 semitones. <b>▶ Play</b> to check.</li><li>Tap steps on the <b>SMP</b> row.</li></ol><p>One sample, kept on this device: mono, low quality on purpose. It is in the WAV export.</p>']]],
@@ -3075,6 +3103,16 @@ function midiIn(e){if(!MS.on)return;const st=e.data[0];
     if(playing)stop();start();say(st===0xFA?'Started by MIDI.':'Continued by MIDI (from the top).');return}
   if(st===0xFC){MS.has0=false;if(playing){stop();say('Stopped by MIDI.')}}}
 setTimeout(()=>{try{if(P.msync==='follow')midiSync(true)}catch(e){}},900);
+
+/* ---------- master meter (Mix ▾ › Master): output level, and how hard the glue compressor and the limiter are working ---------- */
+function masterMeter(){const el=document.getElementById('mmeter');if(!el||!el.offsetParent||!ctx||!A.safeOut)return;
+  if(!A.mAn){A.mAn=ctx.createAnalyser();A.mAn.fftSize=2048;A.safeOut.connect(A.mAn);A.mBuf=new Float32Array(2048);A.mPk=0}
+  A.mAn.getFloatTimeDomainData(A.mBuf);let pk=0,sq=0;for(let i=0;i<2048;i++){const v=Math.abs(A.mBuf[i]);if(v>pk)pk=v;sq+=v*v}A.mPk=Math.max(pk,A.mPk*.8);
+  const db=x=>x>1e-5?20*Math.log10(x):-99,bar=(v,max,col)=>'<span style="display:inline-block;vertical-align:middle;width:90px;height:7px;border-radius:4px;background:var(--rail);overflow:hidden;margin:0 6px"><span style="display:block;height:100%;width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+col+'"></span></span>',
+    lv=db(A.mPk),rms=db(Math.sqrt(sq/2048)),cr=-(A.comp.reduction||0),lr=-(A.lim.reduction||0);
+  el.innerHTML='Output'+bar(lv+36,36,lv>-1?'#ff5b6e':'var(--hot)')+'<b>'+(lv<-60?'silent':lv.toFixed(1)+' dB')+'</b> peak · '+(rms<-60?'':rms.toFixed(0)+' dB average')+
+    '<br>Glue'+bar(cr,12,'var(--l3)')+'<b>'+cr.toFixed(1)+' dB</b> held back<br>Limiter'+bar(lr,8,'#ff9f2e')+'<b>'+lr.toFixed(1)+' dB</b> held back'}
+setInterval(masterMeter,120);
 </script>
 </body>
 </html>

@@ -325,7 +325,7 @@ function applyTex(){if(!ctx)return;const k=P.tex||'off',t=ctx.currentTime;
   if(k!==A.texK){A.texK=k;if(A.texS){try{A.texS.stop()}catch(e){}A.texS=null}
     if(k!=='off'){if(!A.texG){A.texG=ctx.createGain();A.texF=ctx.createBiquadFilter();A.texF.type='highpass';A.texF.frequency.value=90;A.texF.connect(A.texG);A.texG.connect(A.comp)}
       const s=ctx.createBufferSource();s.buffer=texBuf(k);s.loop=true;s.connect(A.texF);s.start();A.texS=s}}
-  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.8,air:.8}[k]||.7),t,.1)}
+  if(A.texG)A.texG.gain.setTargetAtTime(k==='off'||QOS>=3?0:(P.texv??.4)*({vinyl:.9,tape:.7,rain:.8,air:.8}[k]||.7),t,.1)}
 /* risers and impacts: a reverse cymbal into the drop, and a sub drop on it */
 function revCym(t,dur){if(!ctx)return;const s=ctx.createBufferSource();s.buffer=A.noise;s.loop=true;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(3000,t);hp.frequency.exponentialRampToValueAtTime(7500,t+dur);
   const g=ctx.createGain();g.gain.setValueAtTime(.0008,t);g.gain.exponentialRampToValueAtTime(.38,t+dur);g.gain.setTargetAtTime(0,t+dur,.012);s.connect(hp);hp.connect(g);g.connect(A.drum);if(A.rIn){const sd=ctx.createGain();sd.gain.value=.25;g.connect(sd);sd.connect(A.rIn)}s.start(t);s.stop(t+dur+.1)}
@@ -341,7 +341,13 @@ function applyMacros(){
    A.dL.delayTime.setTargetAtTime(dt,t,.05);A.dR.delayTime.setTargetAtTime(P.dlyt==='slap'?.125:dt,t,.05);A.fb.gain.setTargetAtTime(D[1],t,.05);if(A.dLP)A.dLP.frequency.setTargetAtTime(D[2],t,.05);
    if(A.dWob)A.dWob.gain.setTargetAtTime(P.dlyt==='tape'?.0022:0,t,.1)}
   /* master: glue (bus compressor), width (chord chorus), low end in mono */
-  {const gl=P.glue??.45;A.comp.threshold.setTargetAtTime(-16-gl*14,t,.05);A.comp.ratio.setTargetAtTime(1.5+gl*2.5,t,.05);A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3),t,.05);
+  {/* mastering: a style sets how the bus compressor, the tone shelves and the limiter behave; Glue and the two Tone sliders work on top of it.
+      Warm is the sound Gliss always had. Clean compresses less. Punchy lets the hits through and then grabs. Loud squeezes and limits harder. */
+   const gl=P.glue??.45,M={clean:{thr:5,rat:-.6,att:.02,rel:.25,lo:-1,hi:-1,mk:-.12,lt:-1.5,lr:.1},warm:{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08},
+     punchy:{thr:-1,rat:1,att:.035,rel:.12,lo:.5,hi:1,mk:.05,lt:-1.5,lr:.07},loud:{thr:-5,rat:1.5,att:.008,rel:.15,lo:.5,hi:.5,mk:.3,lt:-3,lr:.05}}[P.mst]||{thr:0,rat:0,att:.015,rel:.2,lo:0,hi:0,mk:0,lt:-1.5,lr:.08};
+   A.comp.threshold.setTargetAtTime(-16-gl*14+M.thr,t,.05);A.comp.ratio.setTargetAtTime(Math.max(1,1.5+gl*2.5+M.rat),t,.05);A.comp.attack.setTargetAtTime(M.att,t,.05);A.comp.release.setTargetAtTime(M.rel,t,.05);
+   A.mkup.gain.setTargetAtTime(2.38*(1.15+gl*.3)*(1+M.mk),t,.05);A.lim.threshold.setTargetAtTime(M.lt,t,.05);A.lim.release.setTargetAtTime(M.lr,t,.05);
+   if(A.mLo){A.mLo.gain.setTargetAtTime(2+M.lo+(P.mlo||0)*6,t,.05);A.mHi.gain.setTargetAtTime(2.5+M.hi+(P.mhi||0)*6,t,.05)}
    if(A.cw)A.cw.gain.setTargetAtTime(.08+(P.width??.45)*.82,t,.05);if(A.loMono){const mo=P.lomono!=='off';A.loMono.gain.setTargetAtTime(mo?1:0,t,.05);A.loSt.gain.setTargetAtTime(mo?0:1,t,.05)}}
   /* per-part EQ: low cut and brightness for chords, lead and arp */
   [['C',A.eqCh,A.eqCs],['L',A.eqLh,A.eqLs],['A',A.eqAh,A.eqAs]].forEach(([k,h,sh])=>{if(!h)return;h.frequency.setTargetAtTime(20*Math.pow(20,P['eq'+k+'l']||0),t,.04);sh.gain.setTargetAtTime((P['eq'+k+'b']||0)*9,t,.04)});

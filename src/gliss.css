@@ -461,3 +461,6 @@ body.oled .chip,body.oled .pb,body.oled .pad{border-color:#1d1f36!important}
 .recov{flex-direction:column;align-items:center!important;justify-content:flex-start}.recov small{font-size:11px;letter-spacing:.14em;opacity:.85}.recov b{font-size:54px;line-height:1;font-weight:800}.recov.pop b{animation:recpop .28s ease-out}@keyframes recpop{from{transform:scale(1.7);opacity:.4}to{transform:scale(1);opacity:1}}
 /* the playing pad stays yellow, also while it is queued again (tapped or swiped) or while a passing chord plays */
 .pad.cur.queued{background:linear-gradient(165deg,#ffcf7d,#ff9f2e)!important;border-color:#fff!important;border-style:dashed;color:var(--ink)}
+/* mixer: each choice row on one line, so every tab fits without scrolling */
+.mxs{margin:5px 0!important;gap:3px!important}.mxs .seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px!important}.mxs .seg button{height:36px!important;min-height:0!important;padding:0 2px!important;font-size:11px!important;white-space:nowrap}
+#pbox .mixl{gap:5px}

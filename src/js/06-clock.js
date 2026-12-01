@@ -214,9 +214,9 @@ function tick(){
   {const now=ctx.currentTime;
    if(nextT<now-.3)nextT=now+.05;
    else if(nextT<now+.004&&!document.hidden){nextT=now+.02;lateUntil=now+20;lateN++;PERF.late++;
-     if(lateN>=3&&!autoEco&&P.eco!=='off'&&P.eco!=='on'&&!weakDevice){autoEco=true;uiQ.push({t:now,f:()=>say('Eco mode switched on to keep the timing steady.')})}}}
+     }}
   perfTick();
-  while(nextT<ctx.currentTime+(document.hidden?1.2:(P.lat==='steady'?.2:ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0))){
+  while(nextT<ctx.currentTime+(document.hidden?1.2:(P.lat==='steady'?.2:ecoOn()?.14:.09)+(ctx.currentTime<lateUntil?.1:0)+(QOS>=3?.12:QOS>=1?.04:0))){
     const sd=60/P.bpm/4,sw=P.swing*.3,dur=sd*(step%2?1-sw:1+sw);
     schedStep(step,nextT,dur);nextT+=dur;step++;
   }

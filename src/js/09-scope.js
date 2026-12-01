@@ -76,7 +76,7 @@ function padFill(){const pd=queued>=0&&queued<6?document.querySelector(`.pad[dat
   if(pd._qi!==queued+'|'+qAt){pd._qi=queued+'|'+qAt;pd._q0=visStep}
   pd.style.setProperty('--qf',Math.max(0,Math.min(1,1-(target-visStep)/len)).toFixed(3))}
 function draw(){
-  requestAnimationFrame(draw);const pn=performance.now();if(pn-lastDraw<31)return;lastDraw=pn;
+  requestAnimationFrame(draw);const pn=performance.now();if(pn-lastDraw<(QOS>=3?160:QOS>=1?62:31))return;lastDraw=pn;
   if(pn-lastTL>60){lastTL=pn;drawTL()}
   padFill();
   if(uiDirty&&pn-lastUI>120){uiDirty=false;lastUI=pn;UIR.forEach(f=>f())}
@@ -147,7 +147,7 @@ const TOUR1=[
   ['Loop your chords','Loop records your chords, moves, the filter pad, Energy and Mutes from the next bar. While it plays, Loop ▾ has overdub, undo, loop B, chain and edit.','#looprow','jam'],
   ['Play: lead and bass','Slide across a strip to play notes that always fit; higher on the strip sounds brighter and, for plucked notes, rings longer. Under each strip: follow the chords or stay in key, and Hits (hold a note, it repeats in rhythm). Rec counts you in with big numbers and ticks, then loops what you play (while stopped, it starts on your first note). Keys sets how many keys a strip has. Sound ▾ has 22 lead sounds; the bass has 16 ready-made presets, from Deep sub to 808 slide.','#pg-play','play'],
   ['Glide','How one chord flows into the next, as a picture. Drag the dot, pick a shape, tap to hear it. Push makes every chord land an 8th note early, for more drive.','#gview','glide'],
-  ['Sound','Sound, Arp and Advanced settings, with presets like FM keys, Choir, Phonk and Afro dusk. Mix ▾ has levels, EQ per part, glue, width, reverb, delay and texture. If the sound stutters: Advanced › Timing › Steady.','#shsec','shape'],
+  ['Sound','Sound, Arp and Advanced settings, with presets like FM keys, Choir, Phonk and Afro dusk. Mix ▾ has Levels, EQ, Space (reverb, delay, texture) and Master (style, glue, tone, meter). If the sound stutters: Advanced › Timing › Steady.','#shsec','shape'],
   ['Beat','Eight kits (try Punchy and Breaks) and fills, a step grid with a second part B, a bass row and a row for your own sample (Sample ▾: record, trim, tune), ready-made patterns, tempo, swing and kick duck. The playing step lights up.','.dgw','drums'],
   ['Keep your music','SONG ▾ on the Jam tab (or Save here) keeps the whole song in four slots or as a file. Export records a WAV or saves a MIDI file of every part. Hold any button while stopped to read what it does.','#expbtn','shape']];
 
