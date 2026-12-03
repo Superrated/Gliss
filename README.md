@@ -56,6 +56,7 @@ Copyright © 2026 Superrated. Gliss is licensed under the [PolyForm Noncommercia
 
 ## Changelog
 
+- **1.027** — **Stems**: Export › Record stems saves drums, bass, chords, lead, arps, effects and the full mix as separate WAV files in one zip, all the same length (60 s max). Stems are taken before the master and 12 dB lower so nothing clips.
 - **1.026** — **One bassline**: the bassline is always the bass loop on Play. A vibe, the bass row on Beat or a ready-made pattern fills it automatically (the Rec button shows "auto bassline"); record on the bass strip and your take replaces it; delete your loop and the automatic one comes back. Overdub on the automatic loop to change parts of it.
 - **1.025** — Simpler bass: once you record a bass loop, it replaces the automatic bassline (bass row or pattern) completely; clear the loop and the automatic bassline comes back. No more mixing of the two in the gaps.
 - **1.024** — **Contemporary pass**: every vibe sets its stereo width and keeps the low end in mono; Night drive gets a clap, chord sidechain, plate and ping-pong; Lo-fi a gentle pump; Liquid rain more room. **Midnight jazz**: arps start on, a vibraphone-like bell in swung 8ths over two octaves with accents, a soft quarter-note second arp. New arp speed **1/8 swing** (also in Neo-soul).

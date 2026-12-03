@@ -340,6 +340,7 @@ function build(){
   $('#expbtn').addEventListener('click',()=>{
     $('#pbox').innerHTML='<h2>Export<button class="chip" id="pclose">Done</button></h2><div class="lmenu">'+
       `<button class="chip" data-a="wav">${$('#rec').classList.contains('on')?'■ Stop recording':'● Record WAV'}<small>Records what you hear; tap again to stop and save</small></button>`+
+      `<button class="chip" data-a="stems">${stemRec?'■ Stop stems':'● Record stems'}<small>Drums, bass, chords, lead, arps, effects and the mix, each as its own WAV in one zip (60 s max)</small></button>`+
       `<button class="chip" data-a="midi">MIDI file<small>Chords, low notes, lead, lead and bass loops, bassline and drums, each on its own track</small></button>`+
       `<button class="chip" data-a="save">Save song file<small>The whole song as a .gliss file</small></button>`+
       `<button class="chip" data-a="open">Open song file<small>Load a .gliss file</small></button></div><div class="mxs"><span>WAV loudness</span><div class="seg" id="wtgt">${[['played','As played'],['stream','Streaming −14'],['loud','Loud −9']].map(([v,n])=>`<button data-v="${v}" class="${(P.wtgt||'played')===v?'on':''}">${n}</button>`).join('')}</div></div><input type="file" id="gfile" accept=".gliss,.json,application/json" hidden>`;
@@ -348,7 +349,8 @@ function build(){
     $('#gfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let m=null;try{m=JSON.parse(t)}catch(x){}
       if(!m||!window.songLoad(m.song?m:m.data||m,'Opened '+f.name+'.'))say('That file is not a Gliss song.');$('#pick').classList.remove('open')})});
     $('#pbox .lmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
-      if(a==='wav'){$('#pick').classList.remove('open');$('#rec').click()}
+      if(a==='wav'){$('#pick').classList.remove('open');if(stemRec)stemToggle();else $('#rec').click()}
+      else if(a==='stems'){$('#pick').classList.remove('open');stemToggle()}
       else if(a==='midi'){saveMidi();$('#pick').classList.remove('open')}
       else if(a==='open'){$('#pick').classList.remove('open');songFileIn()}
       else if(a==='save'){songFileOut();

@@ -74,6 +74,7 @@ function zipStore(name,data){
   return new Blob([lh.buffer,nm,data,cd.buffer,nm,eo.buffer]);
 }
 function recToggle(){
+  if(stemRec){stemToggle();return}
   const b=$('#rec');
   if(!rec){
     if(!playing)start();

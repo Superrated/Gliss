@@ -111,3 +111,42 @@ function tpLevel(L0,R0,sr,gain){const L=L0.slice(),R=R0.slice();
   let env=1,sum=0;const box=new Float32Array(La).fill(1);sum=La;
   for(let i=0;i<n;i++){env=m[i]<env?m[i]:m[i]+(env-m[i])*rel;sum+=env-box[i%La];box[i%La]=env;const gs=Math.min(env,sum/La);L[i]*=gs;R[i]*=gs}
   return {L,R,lufs:lufsOf(L,R,sr)}}
+
+/* ---------- stems: each part as its own WAV, all in one zip ----------
+   Drums, bass, chords, lead (with its echo, the second voice and the jazz answer), arps, effects (reverb and delay returns)
+   and the full mix, all the same length, so they line up from the first sample in any music program.
+   The stems are taken before the shared master (glue, limiter) and before the filter moves, so mixing them yourself gives
+   you full control; the mix file is exactly what you heard. 60 seconds at most, to keep phones from running out of memory. */
+var stemRec=null;
+const STEMS=[['drums',()=>[A.muD]],['bass',()=>[A.muB]],['chords',()=>[A.brDk,A.ra&&A.ra._to]],['lead',()=>[A.eqLs,A.ldDk,A.co,A.jzM]],['arps',()=>[A.dkA]],['fx',()=>[A.dkR,A.dkD]],['mix',()=>[A.safeOut]]];
+function stemToggle(){const b=$('#rec');
+  if(!stemRec){if(rec){say('A WAV recording is running: stop it first.');return}if(!ctx)init();if(!playing)start();
+    const n=STEMS.length,mg=ctx.createChannelMerger(n*2),sp=ctx.createScriptProcessor(4096,n*2,2),z=ctx.createGain();z.gain.value=0;
+    /* the parts run hotter than the finished mix (the master evens them out), so the stems are recorded 12 dB lower: nothing clips, and they keep their levels relative to each other */
+    const buses=STEMS.map(([nm,f],k)=>{const g=ctx.createGain(),s=ctx.createChannelSplitter(2);if(nm!=='mix')g.gain.value=.25;f().filter(Boolean).forEach(x=>{try{x.connect(g)}catch(e){}});g.connect(s);s.connect(mg,0,2*k);s.connect(mg,1,2*k+1);return {g,src:f().filter(Boolean)}});
+    const sr=ctx.sampleRate,max=sr*60,r=stemRec={mg,sp,z,buses,n:0,max,d:STEMS.map(()=>[]),sr};
+    /* each block is turned into 16-bit right away (with a little noise to smooth the rounding), interleaved left/right */
+    sp.onaudioprocess=e=>{if(r.n>=r.max){if(!r.full){r.full=true;uiQ.push({t:0,f:()=>stemToggle()})}return}const N=e.inputBuffer.length;
+      for(let k=0;k<n;k++){const l=e.inputBuffer.getChannelData(2*k),rr=e.inputBuffer.getChannelData(2*k+1),o=new Int16Array(N*2);
+        for(let i=0;i<N;i++){o[2*i]=Math.max(-32767,Math.min(32767,Math.round(l[i]*32766+Math.random()-Math.random())));o[2*i+1]=Math.max(-32767,Math.min(32767,Math.round(rr[i]*32766+Math.random()-Math.random())))}r.d[k].push(o)}r.n+=N};
+    mg.connect(sp);sp.connect(z);z.connect(ctx.destination);b.classList.add('on');b.textContent='Stems';say('Recording stems. Press Rec again to stop and save (60 seconds at most).');return}
+  const r=stemRec;stemRec=null;b.classList.remove('on');b.textContent='Rec';
+  try{r.buses.forEach(x=>{x.src.forEach(s=>{try{s.disconnect(x.g)}catch(e){}});x.g.disconnect()});r.mg.disconnect();r.sp.disconnect();r.z.disconnect()}catch(e){}
+  if(!r.n){say('Nothing was recorded.');return}if(!dl){say('Saving is not available here.');return}
+  const files=STEMS.map(([nm],k)=>['gliss-'+(k+1)+'-'+nm+'.wav',wav16(r.d[k],r.sr)]);
+  dl.save({filename:'gliss-stems.zip',data:zipMany(files)}).then(()=>say('Saved gliss-stems.zip: '+STEMS.length+' WAV files, '+(r.n/r.sr).toFixed(0)+' s each.'))
+    .catch(e=>say(e&&e.code==='declined'?'Not saved.':e&&e.code==='host_unavailable'?'This app cannot save files. Open Gliss in a browser to save.':'Could not save the file here.'))}
+function wav16(chunks,sr){const n=chunks.reduce((a,c)=>a+c.length,0),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  const o=new Int16Array(b,44);let p=0;for(const c of chunks){o.set(c,p);p+=c.length}return new Uint8Array(b)}
+/* a zip with several files, stored without compression (WAV hardly compresses anyway) */
+function zipMany(files){const T=zipStore.t||(zipStore.t=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})());
+  const parts=[],cds=[];let off=0;
+  for(const [name,data] of files){let crc=0xFFFFFFFF;for(let i=0;i<data.length;i++)crc=T[(crc^data[i])&255]^(crc>>>8);crc=(crc^0xFFFFFFFF)>>>0;
+    const nm=new TextEncoder().encode(name),lh=new DataView(new ArrayBuffer(30)),cd=new DataView(new ArrayBuffer(46));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
+    parts.push(lh.buffer,nm,data);cds.push(cd.buffer,nm);off+=30+nm.length+data.length}
+  const cdSize=cds.reduce((a,x)=>a+(x.byteLength||x.length),0),eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cdSize,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...cds,eo.buffer])}
